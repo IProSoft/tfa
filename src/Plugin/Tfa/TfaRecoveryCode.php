@@ -339,7 +339,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
     ];
 
     // Don't show codes to other users.
-    if ($this->currentUser->id() !== $this->uid) {
+    if ((int) $this->currentUser->id() !== (int) $this->uid) {
       unset($ret['show_codes']);
     }
 

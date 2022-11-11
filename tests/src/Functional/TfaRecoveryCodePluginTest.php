@@ -42,6 +42,13 @@ class TfaRecoveryCodePluginTest extends TfaTestBase {
   /**
    * {@inheritdoc}
    */
+  protected static $modules = [
+    'tfa_test_user',
+  ];
+
+  /**
+   * {@inheritdoc}
+   */
   public function setUp(): void {
     parent::setUp();
 

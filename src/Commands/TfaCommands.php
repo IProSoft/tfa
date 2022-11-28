@@ -39,9 +39,9 @@ class TfaCommands extends DrushCommands implements SanitizePluginInterface {
    * {@inheritdoc}
    */
   public function sanitize($result, CommandData $commandData) {
-    // DBTNG does not support expressions in delete queries.
-    $sql = "DELETE FROM users_data WHERE LEFT(name, 4) = 'tfa_'";
-    $this->database->query($sql);
+    $this->database->delete('users_data')
+      ->condition('name', 'tfa_%', 'LIKE')
+      ->execute();
     $this->logger()->success('Removed recovery codes and other user-specific TFA data.');
   }
 

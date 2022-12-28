@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\tfa\Functional;
 
+use Drupal\tfa_test_plugins\Plugin\Tfa\TfaTestLoginPlugin;
+
 /**
  * Tests for the tfa login process.
  *
@@ -111,6 +113,7 @@ class TfaLoginTest extends TfaTestBase {
     $assert_session->pageTextContains('Status: TFA enabled');
     $assert_session->linkExists('Reset test application');
     $assert_session->pageTextContains('Number of times validation skipped: 0 of 3');
+
     // Check that tfa is presented.
     $this->drupalLogout();
     $edit = [
@@ -121,6 +124,44 @@ class TfaLoginTest extends TfaTestBase {
     $this->submitForm($edit, 'Log in');
     $assert_session->statusCodeEquals(200);
     $assert_session->addressMatches('/\/tfa\/' . $this->webUser->id() . '/');
+
+    // We should not see any login plugin forms yet.
+    $assert_session->elementNotExists('css', '[name="tfa_test_login_plugin_checkbox"]');
+    $assert_session->pageTextNotContains('This is a test plugin!');
+    $assert_session->elementNotExists('css', '[name="trust_browser"]');
+    $assert_session->pageTextNotContains('Remember this browser for 30 days?');
+
+    // Set login allowed and verify we still don't skip TFA since the login
+    // plugin is not enabled.
+    TfaTestLoginPlugin::setIsLoginAllowed();
+    $this->drupalGet('user/login');
+    $this->submitForm($edit, 'Log in');
+    $assert_session->statusCodeEquals(200);
+    $assert_session->addressMatches('/\/tfa\/' . $this->webUser->id() . '/');
+
+    // Enable test login plugin.
+    \Drupal::configFactory()->getEditable('tfa.settings')->set('login_plugins', [
+      'tfa_test_login_plugin' => 'tfa_test_login_plugin',
+    ])->save();
+
+    TfaTestLoginPlugin::setIsLoginAllowed(FALSE);
+    $this->drupalGet('user/login');
+    $this->submitForm($edit, 'Log in');
+    $assert_session->statusCodeEquals(200);
+    $assert_session->addressMatches('/\/tfa\/' . $this->webUser->id() . '/');
+    // Form element should only exist for our enabled plugin.
+    $assert_session->elementExists('css', '[name="tfa_test_login_plugin_checkbox"]');
+    $assert_session->pageTextContains('This is a test plugin!');
+    $assert_session->elementNotExists('css', '[name="trust_browser"]');
+    $assert_session->pageTextNotContains('Remember this browser for 30 days?');
+
+    // Test skipping TFA via login plugin.
+    TfaTestLoginPlugin::setIsLoginAllowed();
+    $this->drupalGet('user/login');
+    $this->submitForm($edit, 'Log in');
+    $assert_session->statusCodeEquals(200);
+    $assert_session->addressMatches('/\/user\/' . $this->webUser->id() . '/');
+    $this->drupalLogout();
 
     // Check tfa setup as another user.
     $another_user = $this->createUser();

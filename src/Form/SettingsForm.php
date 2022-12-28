@@ -92,7 +92,7 @@ class SettingsForm extends ConfigFormBase {
     $form = [];
 
     // Get Login Plugins.
-    $login_plugins = $this->pluginManager->getLoginDefinitions();
+    $login_plugins = $this->pluginManager->getLoginDefinitions(FALSE);
 
     // Get Send Plugins.
     $send_plugins = $this->pluginManager->getSendDefinitions();

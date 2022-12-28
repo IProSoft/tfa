@@ -138,10 +138,8 @@ class TfaOverviewForm extends FormBase {
           ];
 
           foreach ($login_plugins as $plugin_id => $plugin) {
-            if (!empty($config->get('login_plugins')[$plugin_id])) {
-              $output['login'][$plugin_id] = $this->tfaPluginSetupFormOverview($plugin, $user, TRUE);
-              $output['login']['#access'] = TRUE;
-            }
+            $output['login'][$plugin_id] = $this->tfaPluginSetupFormOverview($plugin, $user, TRUE);
+            $output['login']['#access'] = TRUE;
           }
         }
 

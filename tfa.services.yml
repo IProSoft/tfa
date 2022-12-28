@@ -2,6 +2,8 @@ services:
   plugin.manager.tfa:
     class: Drupal\tfa\TfaPluginManager
     parent: default_plugin_manager
+    arguments:
+      - '@config.factory'
   tfa.route_subscriber:
     class: Drupal\tfa\Routing\TfaRouteSubscriber
     tags:

@@ -135,7 +135,7 @@ class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface, TfaS
   public function getForm(array $form, FormStateInterface $form_state) {
     $form['trust_browser'] = [
       '#type' => 'checkbox',
-      '#title' => $this->t('Remember this browser for @time days?', ['@time' => $this->expiration]),
+      '#title' => $this->t('Remember this browser for @time?', ['@time' => $this->formatPlural($this->expiration, '1 day', '@count days')]),
       '#description' => $this->t('Not recommended if you are on a public or shared computer.'),
     ];
     return $form;
@@ -340,10 +340,10 @@ class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface, TfaS
       '#type' => 'markup',
       '#markup' => '<p>' . $this->t("Trusted browsers are a method for
       simplifying login by avoiding verification code entry for a set amount of
-      time, @time days from marking a browser as trusted. After @time days, to
+      time, @time from marking a browser as trusted. After @time, to
       log in you'll need to enter a verification code with your username and
       password during which you can again mark the browser as trusted.",
-      ['@time' => $this->expiration]) . '</p>',
+      ['@time' => $this->formatPlural($this->expiration, '1 day', '@count days')]) . '</p>',
     ];
     // Present option to trust this browser if it's not currently trusted.
     $id = $this->request->cookies->get($this->cookieName);

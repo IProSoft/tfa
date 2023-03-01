@@ -59,6 +59,9 @@ up the key module:
 * Install the Key module.
 * Generate a new key on the command line in OSX:
     `dd if=/dev/urandom bs=32 count=1 | base64 -i - > path/to/my/encrypt.key`
+* This generates a 256-bit key that is base64 encoded and saves it as the file indicated in the command. 
+* Add base64 flag during key generation , as it allows user to easily copy and paste the key and also encodes the key generated.
+
 * Visit the Keys module's configuration page and "Add Key"
     * Name your Key
     * Key type: "Encryption"
@@ -73,12 +76,18 @@ can be reused throughout Drupal. The TFA module requires an encryption profile
 to be defined to be configured properly.
 
 * Install the Encrypt module
-* Visit the Encrypt module's configuration page and "Add Encryption Profile"
-    * Label your Encryption Profile
-    * Encryption method: "Authenticated AES (Real AES)" - or the encryption
-      method of your choice.
-    * Encryption Key: Select the Key you created in the previous step.
-    * Save
+* Navigate to `Configuration > System > Keys (/admin/config/system/keys) and click “Add Key”`
+    * Provide your new key with `Name` and `Description` that identifies what the key is used for. In my case, I’ve named my key `TFA Login Key` and given it the description of “Key for TFA Login”.
+    * `Key Type`: choose “Encryption”. This will change the form and provide a new field named “Key Size”.
+    * `Key Size`: select “256”
+    * `Key Provider`: choose “File”.
+    * `File Location`: provide the absolute path to the key you generated above. ie, path/to/my/encrypt.key
+    * Check Base64-Encoded so the module knows this key is encoded.
+    * Save your new Key.
+* If the form saves without error, then you’re done setting up the Key module ?. If you receive an error about the key being an incorrect size, it is likely due to the method in which you generated the key. Try generating your key again using the command mentioned above.
+
+![Screenshot](https://www.drupal.org/files/issues/2023-03-01/key-module-new-key.png)
+
 
 ##### TFA Configuration
 

@@ -64,9 +64,9 @@ up the key module:
 
 * Visit the Keys module's configuration page and "Add Key"
     * Name your Key
-    * Key type: "Encryption"
-    * Provider: "File"
-    * File location: `path/to/my/encrypt.key` as generated above.
+    * `Key type`: "Encryption"
+    * `Provider`: "File"
+    * `File location`: `path/to/my/encrypt.key` as generated above.
     * Save
 
 ##### [Encrypt](https://www.drupal.org/project/encrypt)
@@ -84,9 +84,33 @@ to be defined to be configured properly.
     * `File Location`: provide the absolute path to the key you generated above. ie, path/to/my/encrypt.key
     * Check Base64-Encoded so the module knows this key is encoded.
     * Save your new Key.
-* If the form saves without error, then you’re done setting up the Key module ?. If you receive an error about the key being an incorrect size, it is likely due to the method in which you generated the key. Try generating your key again using the command mentioned above.
+* If the form saves without error, then you’re done setting up the Key module. If you receive an error about the key being an incorrect size, it is likely due to the method in which you generated the key. Try generating your key again using the command mentioned above.
 
-![Screenshot](https://www.drupal.org/files/issues/2023-03-01/key-module-new-key.png)
+![key module new key](https://www.drupal.org/files/issues/2023-03-01/key-module-new-key.png)
+
+##### Encrypt: Creating a reusable Encryption profile
+
+* Since the Real AES module only provides an encryption method to Drupal, there is no additional setup required for that module and we can move on to configuring the Encrypt module.
+* Now we need to create an encryption profile that uses our new Key and the Real AES encryption method. Once we do so, that encryption profile becomes available for use by other modules, and also as a service within your code.
+
+    * Navigate to `Configuration > System > Encryption profiles` (/admin/config/system/encryption/profiles) and click `Add Encryption Profile`
+    * Create a label for your new encryption profile such as `TFA Login Encryption Profile`. Any name will do that allows you to reliably identify this profile.
+    * `Encryption Method`: choose `Authenticated AES (Real AES)`, and this will reload part of the form, allowing you to select a Key.
+    * `Encryption Key`: choose the Key you created in the previous section.
+    * Save your new Encryption Profile.
+
+![Encryption Profile](https://www.drupal.org/files/issues/2023-03-01/encryption-profile.png)
+
+
+* Once saved you will be redirected to the list of your encryption profiles. Before we go further, let’s test this out.
+
+* Next to your encryption profile, choose the operation “Test”.
+* On the next page, provide some random text to the “Text to encrypt” field and click “Encrypt”. In the “Encrypted text” field you should see a long random string of characters. This is your text encrypted.
+* Copy the encrypted text and paste it into the “Text to decrypt” field, then click “Decrypt”.
+* Now you should see your original text in the “Decrypted text” field.
+* If your original text is the same as your decrypted text, then both your Key and Encryption Profile are setup correctly and ready to be used.
+
+![Encryption Profile Test](https://www.drupal.org/files/issues/2023-03-02/encryption-profile-test.png)
 
 
 ##### TFA Configuration

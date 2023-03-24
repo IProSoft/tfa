@@ -374,8 +374,10 @@ class TfaSetupForm extends FormBase {
           '@uid' => $account->id(),
         ]);
 
-        $params = ['account' => $account];
-        $this->mailManager->mail('tfa', 'tfa_enabled_configuration', $account->getEmail(), $account->getPreferredLangcode(), $params);
+        if ($account->getEmail()) {
+          $params = ['account' => $account];
+          $this->mailManager->mail('tfa', 'tfa_enabled_configuration', $account->getEmail(), $account->getPreferredLangcode(), $params);
+        }
       }
     }
   }

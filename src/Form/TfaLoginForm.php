@@ -148,18 +148,40 @@ class TfaLoginForm extends UserLoginForm {
     $remaining = $this->remainingSkips();
     if ($remaining) {
       $user = $this->getUser();
-      $tfa_setup_link = Url::fromRoute('tfa.overview', [
-        'user' => $user->id(),
-      ])->toString();
-      $message = $this->formatPlural(
-        $remaining - 1,
-        'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempt left. After this you will be unable to login.',
-        'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempts left. After this you will be unable to login.',
-        ['@remaining' => $remaining - 1, '@link' => $tfa_setup_link]
-      );
-      $this->messenger()->addError($message);
+
       $this->hasSkipped();
       $this->doUserLogin();
+      $redirect_config = $this->config('tfa.settings')->get('users_without_tfa_redirect') ?: 'front';
+
+      if ($redirect_config === 'setup') {
+        // Display a warning message to the user.
+        $message = $this->formatPlural(
+          $remaining,
+          'You are required to setup two-factor authentication. If you do not setup two-factor authentication, you will be unable to login the next time.',
+          'You are required to setup two-factor authentication. You have @remaining attempts left. After this you will be unable to login.',
+          ['@remaining' => $remaining - 1]
+        );
+        $this->messenger()->addWarning($message);
+
+        // Redirect user directly to the TFA account setup overview page.
+        $this->getRequest()->query->remove('destination');
+        $form_state->setRedirect('tfa.overview', ['user' => $user->id()]);
+        return;
+      }
+
+      if ($redirect_config !== 'front_no_message') {
+        // Display a warning message to the user.
+        $tfa_setup_link = Url::fromRoute('tfa.overview', [
+          'user' => $user->id(),
+        ])->toString();
+        $message = $this->formatPlural(
+          $remaining - 1,
+          'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempt left. After this you will be unable to login.',
+          'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempts left. After this you will be unable to login.',
+          ['@remaining' => $remaining - 1, '@link' => $tfa_setup_link]
+        );
+        $this->messenger()->addError($message);
+      }
       $form_state->setRedirect('<front>');
     }
     else {

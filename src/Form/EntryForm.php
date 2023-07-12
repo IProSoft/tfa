@@ -12,6 +12,7 @@ use Drupal\tfa\TfaValidationPluginManager;
 use Drupal\user\UserDataInterface;
 use Drupal\user\Entity\User;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * TFA entry form.
@@ -82,6 +83,13 @@ class EntryForm extends FormBase {
   protected $userData;
 
   /**
+   * The current request.
+   *
+   * @var \Symfony\Component\HttpFoundation\Request
+   */
+  protected $request;
+
+  /**
    * EntryForm constructor.
    *
    * @param \Drupal\tfa\TfaValidationPluginManager $tfa_validation_manager
@@ -94,14 +102,17 @@ class EntryForm extends FormBase {
    *   The date service.
    * @param \Drupal\user\UserDataInterface $user_data
    *   User data service.
+   * @param \Symfony\Component\HttpFoundation\Request $request
+   *   Current request.
    */
-  public function __construct(TfaValidationPluginManager $tfa_validation_manager, TfaLoginPluginManager $tfa_login_manager, FloodInterface $flood, DateFormatterInterface $date_formatter, UserDataInterface $user_data) {
+  public function __construct(TfaValidationPluginManager $tfa_validation_manager, TfaLoginPluginManager $tfa_login_manager, FloodInterface $flood, DateFormatterInterface $date_formatter, UserDataInterface $user_data, Request $request) {
     $this->tfaValidationManager = $tfa_validation_manager;
     $this->tfaLoginManager = $tfa_login_manager;
     $this->tfaSettings = $this->config('tfa.settings');
     $this->flood = $flood;
     $this->dateFormatter = $date_formatter;
     $this->userData = $user_data;
+    $this->request = $request;
   }
 
   /**
@@ -118,7 +129,8 @@ class EntryForm extends FormBase {
       $container->get('plugin.manager.tfa.login'),
       $container->get('flood'),
       $container->get('date.formatter'),
-      $container->get('user.data')
+      $container->get('user.data'),
+      $container->get('request_stack')->getCurrentRequest()
     );
   }
 
@@ -176,13 +188,21 @@ class EntryForm extends FormBase {
         continue;
       }
 
+      $url = Url::fromRoute('tfa.entry', [
+        'uid' => $uid,
+        'hash' => $hash,
+        'plugin' => $user_enabled_validation_plugin,
+      ]);
+
+      if ($pass_reset_token = $this->request->query->get('pass-reset-token')) {
+        $url->setOption('query', [
+          'pass-reset-token' => $pass_reset_token,
+        ]);
+      }
+
       $other_validation_plugin_links[$user_enabled_validation_plugin] = [
         'title' => $validation_plugin_definitions[$user_enabled_validation_plugin]['label'],
-        'url' => Url::fromRoute('tfa.entry', [
-          'uid' => $uid,
-          'hash' => $hash,
-          'plugin' => $user_enabled_validation_plugin,
-        ]),
+        'url' => $url,
       ];
     }
     // Show other enabled and configured validation plugins.
@@ -278,7 +298,24 @@ class EntryForm extends FormBase {
     // @todo This could be improved with EventDispatcher.
     $this->finalize();
     $this->flood->clear('tfa.failed_validation', $this->floodIdentifier);
-    $form_state->setRedirect('<front>');
+    // Password reset token from the request parameter.
+    $token = $this->getRequest()->get('pass-reset-token');
+    // Check if user is using one time login.
+    if ($token) {
+      $this->messenger()->addStatus($this->t('You have just used your one-time login link. It is no longer necessary to use this link to log in. Please change your password.'));
+      // Clear any flood events for this user.
+      $this->flood->clear('user.password_request_user', $user->id());
+      // User uses a one-time login link,
+      // so the user should be redirected to user edit form,
+      // after validating the TFA.
+      $form_state->setRedirect('entity.user.edit_form', ['user' => $user->id()], [
+        'query' => ['pass-reset-token' => $token],
+        'absolute' => TRUE,
+      ]);
+    }
+    else {
+      $form_state->setRedirect('<front>');
+    }
   }
 
   /**

@@ -12,6 +12,7 @@ use Drupal\tfa\TfaValidationPluginManager;
 use Drupal\user\UserDataInterface;
 use Drupal\user\Entity\User;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -124,10 +125,17 @@ class EntryForm extends FormBase {
    * @return static
    */
   public static function create(ContainerInterface $container) {
+    try {
+      $flood_service = $container->get('user.flood_control');
+    }
+    catch (ServiceNotFoundException $e) {
+      $flood_service = $container->get('flood');
+    }
+
     return new static(
       $container->get('plugin.manager.tfa.validation'),
       $container->get('plugin.manager.tfa.login'),
-      $container->get('flood'),
+      $flood_service,
       $container->get('date.formatter'),
       $container->get('user.data'),
       $container->get('request_stack')->getCurrentRequest()

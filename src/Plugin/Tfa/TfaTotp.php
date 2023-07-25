@@ -7,6 +7,7 @@ use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
+use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Url;
 use Drupal\encrypt\EncryptionProfileInterface;
@@ -116,6 +117,13 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   protected EncryptServiceInterface $encryptService;
 
   /**
+   * The lock service.
+   *
+   * @var \Drupal\Core\Lock\LockBackendInterface
+   */
+  protected $lock;
+
+  /**
    * Constructs a new Tfa plugin object.
    *
    * @param array $configuration
@@ -136,8 +144,10 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
    *   The datetime service.
    * @param \Drupal\user\UserStorageInterface $user_storage
    *   The user storage.
+   * @param \Drupal\Core\Lock\LockBackendInterface $lock
+   *   The lock service.
    */
-  public function __construct(array $configuration, string $plugin_id, $plugin_definition, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EncryptServiceInterface $encrypt_service, ConfigFactoryInterface $config_factory, TimeInterface $time, UserStorageInterface $user_storage) {
+  public function __construct(array $configuration, string $plugin_id, $plugin_definition, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EncryptServiceInterface $encrypt_service, ConfigFactoryInterface $config_factory, TimeInterface $time, UserStorageInterface $user_storage, LockBackendInterface $lock) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
 
     $this->auth = new \StdClass();
@@ -160,6 +170,7 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
     $this->issuer = $settings['issuer'];
     $this->time = $time;
     $this->userStorage = $user_storage;
+    $this->lock = $lock;
 
     $this->encryptionProfile = $encryption_profile_manager->getEncryptionProfile($config_factory->get('tfa.settings')->get('encryption'));
     $this->encryptService = $encrypt_service;
@@ -181,7 +192,8 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
       $container->get('encryption'),
       $container->get('config.factory'),
       $container->get('datetime.time'),
-      $container->get('entity_type.manager')->getStorage('user')
+      $container->get('entity_type.manager')->getStorage('user'),
+      $container->get('lock')
     );
   }
 
@@ -272,7 +284,12 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
    */
   public function validateForm(array $form, FormStateInterface $form_state): bool {
     $values = $form_state->getValues();
+    $totp_validation_lock_id = 'tfa_validation_totp_' . $this->uid;
+    while (!$this->lock->acquire($totp_validation_lock_id)) {
+      $this->lock->wait($totp_validation_lock_id);
+    }
     if (!$this->validate($values['code'])) {
+      $this->lock->release($totp_validation_lock_id);
       $this->errorMessages['code'] = $this->t('Invalid application code. Please try again.');
       if ($this->alreadyAccepted) {
         $form_state->clearErrors();
@@ -283,6 +300,7 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
     else {
       // Store accepted code to prevent replay attacks.
       $this->storeAcceptedCode($values['code']);
+      $this->lock->release($totp_validation_lock_id);
       return TRUE;
     }
   }
@@ -291,10 +309,16 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
    * {@inheritdoc}
    */
   public function validateRequest(#[\SensitiveParameter] string $code): bool {
+    $hotp_validation_lock_id = 'tfa_validation_hotp_' . $this->uid;
+    while (!$this->lock->acquire($hotp_validation_lock_id)) {
+      $this->lock->wait($hotp_validation_lock_id);
+    }
     if ($this->validate($code)) {
       $this->storeAcceptedCode($code);
+      $this->lock->release($hotp_validation_lock_id);
       return TRUE;
     }
+    $this->lock->release($hotp_validation_lock_id);
     return FALSE;
   }
 
@@ -307,7 +331,23 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
     if (!$this->alreadyAcceptedCode($code)) {
       // Get OTP seed.
       $seed = $this->getSeed();
-      return ($seed && $this->auth->otp->checkTotp(Encoding::base32DecodeUpper($seed), $code, $this->timeSkew));
+
+      // Get the last validated time window.
+      $last_accepted_window = $this->getUserData('tfa', 'tfa_totp_time_window', $this->uid) ?: 1;
+
+      // We use checkHotpResync() because it provides a method to obtain the
+      // validated counter which corresponds to the accepted time window.
+      $validated_window = FALSE;
+      $current_window_base = floor((time() / 30)) - $this->timeSkew;
+      $token_valid = ($seed && ($validated_window = $this->auth->otp->checkHotpResync(Encoding::base32DecodeUpper($seed), $current_window_base, $code, $this->timeSkew * 2)));
+      if ($token_valid && $validated_window > $last_accepted_window) {
+        $this->setUserData('tfa', ['tfa_totp_time_window' => $validated_window], $this->uid);
+        return TRUE;
+      }
+      elseif ($token_valid && $validated_window <= $last_accepted_window) {
+        $this->alreadyAccepted = TRUE;
+        return FALSE;
+      }
     }
     return FALSE;
   }
@@ -455,7 +495,12 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
    */
   protected function validateSetup(string $code): bool {
     $code = preg_replace('/\s+/', '', $code);
-    return $this->auth->otp->checkTotp(Encoding::base32DecodeUpper($this->seed), $code, $this->timeSkew);
+    $current_window_base = floor((time() / 30)) - $this->timeSkew;
+    $token_valid = ($this->seed && ($validated_window = $this->auth->otp->checkHotpResync(Encoding::base32DecodeUpper($this->seed), $current_window_base, $code, $this->timeSkew * 2)));
+    if ($token_valid) {
+      $this->setUserData('tfa', ['tfa_totp_time_window' => $validated_window], $this->uid);
+    }
+    return $token_valid;
   }
 
   /**

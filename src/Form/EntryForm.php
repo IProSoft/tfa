@@ -6,6 +6,7 @@ use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Url;
 use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\tfa\TfaPluginManager;
@@ -83,6 +84,13 @@ final class EntryForm extends FormBase {
   protected UserStorageInterface $userStorage;
 
   /**
+   * The lock service.
+   *
+   * @var \Drupal\Core\Lock\LockBackendInterface
+   */
+  protected $lock;
+
+  /**
    * EntryForm constructor.
    *
    * @param \Drupal\tfa\TfaPluginManager $tfa_plugin_manager
@@ -95,14 +103,17 @@ final class EntryForm extends FormBase {
    *   User data service.
    * @param \Drupal\user\UserStorageInterface $user_storage
    *   The user storage.
+   * @param \Drupal\Core\Lock\LockBackendInterface $lock
+   *   The lock service.
    */
-  public function __construct(TfaPluginManager $tfa_plugin_manager, UserFloodControlInterface $user_flood_control, DateFormatterInterface $date_formatter, UserDataInterface $user_data, UserStorageInterface $user_storage) {
+  public function __construct(TfaPluginManager $tfa_plugin_manager, UserFloodControlInterface $user_flood_control, DateFormatterInterface $date_formatter, UserDataInterface $user_data, UserStorageInterface $user_storage, LockBackendInterface $lock) {
     $this->tfaPluginManager = $tfa_plugin_manager;
     $this->tfaSettings = $this->config('tfa.settings');
     $this->flood = $user_flood_control;
     $this->dateFormatter = $date_formatter;
     $this->userData = $user_data;
     $this->userStorage = $user_storage;
+    $this->lock = $lock;
   }
 
   /**
@@ -119,7 +130,8 @@ final class EntryForm extends FormBase {
       $container->get('user.flood_control'),
       $container->get('date.formatter'),
       $container->get('user.data'),
-      $container->get('entity_type.manager')->getStorage('user')
+      $container->get('entity_type.manager')->getStorage('user'),
+      $container->get('lock')
     );
   }
 
@@ -245,7 +257,12 @@ final class EntryForm extends FormBase {
       return;
     }
 
+    $validation_lock_id = 'tfa_validate_' . $this->currentUser()->id();
+    while (!$this->lock->acquire($validation_lock_id)) {
+      $this->lock->wait($validation_lock_id);
+    }
     $validated = $this->tfaValidationPlugin->validateForm($form, $form_state);
+    $this->lock->release($validation_lock_id);
     if (!$validated) {
       // @todo Either define getErrorMessages in the TfaValidationInterface, or don't use it.
       // For now, let's just check that it exists before assuming.

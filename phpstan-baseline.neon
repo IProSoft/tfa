@@ -741,6 +741,11 @@ parameters:
 			path: src/TfaBasePlugin.php
 
 		-
+			message: "#^Parameter \\#1 \\$data of static method Drupal\\\\Component\\\\Utility\\\\Crypt\\:\\:hashBase64\\(\\) expects string, string\\|null given\\.$#"
+			count: 1
+			path: src/TfaBasePlugin.php
+
+		-
 			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/TfaBasePlugin.php

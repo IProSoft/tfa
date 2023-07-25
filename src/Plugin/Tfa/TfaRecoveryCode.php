@@ -4,6 +4,7 @@ namespace Drupal\tfa\Plugin\Tfa;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
@@ -64,6 +65,13 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
   protected AccountProxyInterface $currentUser;
 
   /**
+   * The lock service.
+   *
+   * @var \Drupal\Core\Lock\LockBackendInterface
+   */
+  protected $lock;
+
+  /**
    * Constructs a new Tfa plugin object.
    *
    * @param array $configuration
@@ -82,8 +90,10 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
    *   The configuration factory.
    * @param \Drupal\Core\Session\AccountProxyInterface $current_user
    *   The current user.
+   * @param \Drupal\Core\Lock\LockBackendInterface $lock
+   *   The lock service.
    */
-  public function __construct(array $configuration, string $plugin_id, $plugin_definition, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EncryptServiceInterface $encrypt_service, ConfigFactoryInterface $config_factory, AccountProxyInterface $current_user) {
+  public function __construct(array $configuration, string $plugin_id, $plugin_definition, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EncryptServiceInterface $encrypt_service, ConfigFactoryInterface $config_factory, AccountProxyInterface $current_user, LockBackendInterface $lock) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
 
     $this->userData = $user_data;
@@ -94,6 +104,7 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
       $this->codeLimit = $codes_amount;
     }
     $this->currentUser = $current_user;
+    $this->lock = $lock;
   }
 
   /**
@@ -108,7 +119,8 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
       $container->get('encrypt.encryption_profile.manager'),
       $container->get('encryption'),
       $container->get('config.factory'),
-      $container->get('current_user')
+      $container->get('current_user'),
+      $container->get('lock')
     );
   }
 
@@ -266,9 +278,14 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
    * {@inheritdoc}
    */
   protected function validate(string $code): bool {
+    $recovery_validation_lock_id = 'tfa_validation_recovery_codes_' . $this->uid;
+    while (!$this->lock->acquire($recovery_validation_lock_id)) {
+      $this->lock->wait($recovery_validation_lock_id);
+    }
     // Get codes and compare.
     $codes = $this->getCodes();
     if (empty($codes)) {
+      $this->lock->release($recovery_validation_lock_id);
       $this->errorMessages['recovery_code'] = $this->t('You have no unused codes available.');
       return FALSE;
     }
@@ -279,9 +296,11 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
       if (hash_equals(trim(str_replace(' ', '', $stored)), $code)) {
         unset($codes[$id]);
         $this->storeCodes($codes);
+        $this->lock->release($recovery_validation_lock_id);
         return TRUE;
       }
     }
+    $this->lock->release($recovery_validation_lock_id);
     $this->errorMessages['recovery_code'] = $this->t('Invalid recovery code.');
     return FALSE;
   }

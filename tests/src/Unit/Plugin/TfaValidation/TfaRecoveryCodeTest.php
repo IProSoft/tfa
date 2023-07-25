@@ -6,6 +6,7 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\Form\FormState;
+use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\encrypt\EncryptionProfileInterface;
 use Drupal\encrypt\EncryptionProfileManagerInterface;
@@ -114,6 +115,9 @@ class TfaRecoveryCodeTest extends UnitTestCase {
     $container->set('string_translation', $this->getStringTranslationStub());
     \Drupal::setContainer($container);
 
+    $lock_mock = $this->createMock(LockBackendInterface::class);
+    $lock_mock->method('acquire')->willReturn(TRUE);
+
     return new TfaRecoveryCode(
       $this->configuration,
       'tfa_recovery_code',
@@ -122,7 +126,8 @@ class TfaRecoveryCodeTest extends UnitTestCase {
       $this->encryptionProfileManager->reveal(),
       $this->encryptionService->reveal(),
       $container->get('config.factory'),
-      $this->currentUser->reveal()
+      $this->currentUser->reveal(),
+      $lock_mock
     );
   }
 

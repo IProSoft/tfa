@@ -91,6 +91,13 @@ class EntryForm extends FormBase {
   protected $request;
 
   /**
+   * The lock service.
+   *
+   * @var \Drupal\Core\Lock\LockBackendInterface
+   */
+  protected $lock;
+
+  /**
    * EntryForm constructor.
    *
    * @param \Drupal\tfa\TfaValidationPluginManager $tfa_validation_manager
@@ -105,8 +112,10 @@ class EntryForm extends FormBase {
    *   User data service.
    * @param \Symfony\Component\HttpFoundation\Request $request
    *   Current request.
+   * @param \Drupal\Core\Lock\LockBackendInterface|null $lock
+   *   The lock service.
    */
-  public function __construct(TfaValidationPluginManager $tfa_validation_manager, TfaLoginPluginManager $tfa_login_manager, FloodInterface $flood, DateFormatterInterface $date_formatter, UserDataInterface $user_data, Request $request) {
+  public function __construct(TfaValidationPluginManager $tfa_validation_manager, TfaLoginPluginManager $tfa_login_manager, FloodInterface $flood, DateFormatterInterface $date_formatter, UserDataInterface $user_data, Request $request, $lock = NULL) {
     $this->tfaValidationManager = $tfa_validation_manager;
     $this->tfaLoginManager = $tfa_login_manager;
     $this->tfaSettings = $this->config('tfa.settings');
@@ -114,6 +123,12 @@ class EntryForm extends FormBase {
     $this->dateFormatter = $date_formatter;
     $this->userData = $user_data;
     $this->request = $request;
+    if (!$lock) {
+      @trigger_error('Constructing ' . __CLASS__ . ' without the lock service parameter is deprecated in TFA 8.x-1.3 and will be required before TFA 2.0.0.', E_USER_DEPRECATED);
+      // @phpcs:ignore DrupalPractice.Objects.GlobalDrupal.GlobalDrupal
+      $lock = \Drupal::service('lock');
+    }
+    $this->lock = $lock;
   }
 
   /**
@@ -138,7 +153,8 @@ class EntryForm extends FormBase {
       $flood_service,
       $container->get('date.formatter'),
       $container->get('user.data'),
-      $container->get('request_stack')->getCurrentRequest()
+      $container->get('request_stack')->getCurrentRequest(),
+      $container->get('lock')
     );
   }
 
@@ -270,7 +286,12 @@ class EntryForm extends FormBase {
       return;
     }
 
+    $validation_lock_id = 'tfa_validate_' . $this->currentUser()->id();
+    while (!$this->lock->acquire($validation_lock_id)) {
+      $this->lock->wait($validation_lock_id);
+    }
     $validated = $this->tfaValidationPlugin->validateForm($form, $form_state);
+    $this->lock->release($validation_lock_id);
     if (!$validated) {
       // @todo Either define getErrorMessages in the TfaValidationInterface, or don't use it.
       // For now, let's just check that it exists before assuming.

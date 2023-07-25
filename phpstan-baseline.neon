@@ -435,6 +435,11 @@ parameters:
 			path: src/Form/EntryForm.php
 
 		-
+			message: "#^\\\\Drupal calls should be avoided in classes, use dependency injection instead$#"
+			count: 1
+			path: src/Form/EntryForm.php
+
+		-
 			message: """
 				#^Call to deprecated method getDefinitions\\(\\) of class Drupal\\\\tfa\\\\TfaLoginPluginManager\\:
 				in tfa\\:8\\.x\\-1\\.0\\-alpha7 and is removed from tfa\\:8\\.x\\-2\\.0\\. Please
@@ -1181,6 +1186,11 @@ parameters:
 			path: src/Plugin/TfaBasePlugin.php
 
 		-
+			message: "#^Parameter \\#1 \\$data of static method Drupal\\\\Component\\\\Utility\\\\Crypt\\:\\:hashBase64\\(\\) expects string, string\\|null given\\.$#"
+			count: 1
+			path: src/Plugin/TfaBasePlugin.php
+
+		-
 			message: "#^Parameter \\#1 \\$encryption_profile_id of method Drupal\\\\encrypt\\\\EncryptionProfileManagerInterface\\:\\:getEncryptionProfile\\(\\) expects string, mixed given\\.$#"
 			count: 1
 			path: src/Plugin/TfaBasePlugin.php
@@ -1496,6 +1506,11 @@ parameters:
 			path: src/Plugin/TfaValidation/TfaHotpValidation.php
 
 		-
+			message: "#^\\\\Drupal calls should be avoided in classes, use dependency injection instead$#"
+			count: 1
+			path: src/Plugin/TfaValidation/TfaHotpValidation.php
+
+		-
 			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaRecoveryCode\\:\\:deleteCodes\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaRecoveryCode.php
@@ -1537,6 +1552,11 @@ parameters:
 
 		-
 			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaRecoveryCode\\:\\:\\$codeLimit \\(int\\) does not accept mixed\\.$#"
+			count: 1
+			path: src/Plugin/TfaValidation/TfaRecoveryCode.php
+
+		-
+			message: "#^\\\\Drupal calls should be avoided in classes, use dependency injection instead$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaRecoveryCode.php
 
@@ -1617,6 +1637,11 @@ parameters:
 
 		-
 			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$timeSkew \\(int\\) does not accept int\\|string\\|true\\.$#"
+			count: 1
+			path: src/Plugin/TfaValidation/TfaTotpValidation.php
+
+		-
+			message: "#^\\\\Drupal calls should be avoided in classes, use dependency injection instead$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaTotpValidation.php
 

@@ -309,15 +309,12 @@ class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
   protected function validate($code) {
     // Strip whitespace.
     $code = preg_replace('/\s+/', '', $code);
-    if ($this->alreadyAcceptedCode($code)) {
-      $this->isValid = FALSE;
-    }
-    else {
+    if (!$this->alreadyAcceptedCode($code)) {
       // Get OTP seed.
       $seed = $this->getSeed();
-      $this->isValid = ($seed && $this->auth->otp->checkTotp(Encoding::base32DecodeUpper($seed), $code, $this->timeSkew));
+      return ($seed && $this->auth->otp->checkTotp(Encoding::base32DecodeUpper($seed), $code, $this->timeSkew));
     }
-    return $this->isValid;
+    return FALSE;
   }
 
   /**

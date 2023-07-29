@@ -271,7 +271,6 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
    * {@inheritdoc}
    */
   protected function validate($code) {
-    $this->isValid = FALSE;
     // Get codes and compare.
     $codes = $this->getCodes();
     if (empty($codes)) {
@@ -283,14 +282,13 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
     foreach ($codes as $id => $stored) {
       // Remove spaces from stored code.
       if (hash_equals(trim(str_replace(' ', '', $stored)), $code)) {
-        $this->isValid = TRUE;
         unset($codes[$id]);
         $this->storeCodes($codes);
-        return $this->isValid;
+        return TRUE;
       }
     }
     $this->errorMessages['recovery_code'] = $this->t('Invalid recovery code.');
-    return $this->isValid;
+    return FALSE;
   }
 
   /* ================================== SETUP ================================== */

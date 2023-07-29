@@ -306,17 +306,14 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
   protected function validate($code) {
     // Strip whitespace.
     $code = preg_replace('/\s+/', '', $code);
-    if ($this->alreadyAcceptedCode($code)) {
-      $this->isValid = FALSE;
-    }
-    else {
+    if (!$this->alreadyAcceptedCode($code)) {
       // Get OTP seed.
       $seed = $this->getSeed();
       $counter = $this->getHotpCounter();
-      $this->isValid = ($seed && ($counter = $this->auth->otp->checkHotpResync(Encoding::base32DecodeUpper($seed), $counter, $code, $this->counterWindow)));
       $this->setUserData('tfa', [$this->pluginId . '_counter' => ++$counter], $this->uid);
+      return ($seed && ($counter = $this->auth->otp->checkHotpResync(Encoding::base32DecodeUpper($seed), $counter, $code, $this->counterWindow)));
     }
-    return $this->isValid;
+    return FALSE;
   }
 
   /**

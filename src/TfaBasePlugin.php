@@ -42,7 +42,7 @@ abstract class TfaBasePlugin extends PluginBase implements TfaPluginInterface, C
   /**
    * Whether the code has been used before.
    *
-   * @var string
+   * @var bool
    */
   protected $alreadyAccepted;
 

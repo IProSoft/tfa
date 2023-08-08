@@ -50,7 +50,7 @@ abstract class TfaBasePlugin extends PluginBase {
   /**
    * Whether the code has been used before.
    *
-   * @var string
+   * @var bool
    */
   protected $alreadyAccepted;
 

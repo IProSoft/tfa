@@ -67,13 +67,6 @@ class TfaTotpValidation extends TfaBasePlugin implements TfaValidationInterface,
   protected $issuer;
 
   /**
-   * Whether the code has already been used or not.
-   *
-   * @var bool
-   */
-  protected $alreadyAccepted;
-
-  /**
    * The Datetime service.
    *
    * @var \Drupal\Component\Datetime\TimeInterface

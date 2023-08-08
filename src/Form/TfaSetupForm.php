@@ -178,7 +178,7 @@ class TfaSetupForm extends FormBase {
     // Always require a password on the first time through.
     if (empty($storage)) {
       // Allow administrators to change TFA settings for another account.
-      if ($account->id() == $user->id() && $account->hasPermission('administer tfa for other users')) {
+      if ($account->id() != $user->id() && $account->hasPermission('administer tfa for other users')) {
         $current_pass_description = $this->t('Enter your current password to
         alter TFA settings for account %name.', ['%name' => $user->getAccountName()]);
       }

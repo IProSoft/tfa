@@ -128,6 +128,8 @@ class TfaLoginTest extends TfaTestBase {
     $this->drupalGet('user/' . $another_user->id() . '/security/tfa');
     $assert_session->statusCodeEquals(200);
     $this->clickLink('Set up test application');
+    $assert_session->statusCodeEquals(200);
+    $assert_session->pageTextContains('Enter your current password to alter TFA settings for account ' . $another_user->getAccountName());
     $edit = [
       'current_pass' => $this->superAdmin->passRaw,
     ];

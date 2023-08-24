@@ -41,12 +41,31 @@ parameters:
 			path: src/Controller/TfaLoginController.php
 
 		-
-			message: "#^Cannot access offset 'data' on mixed\\.$#"
+			message: "#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#"
 			count: 1
 			path: src/Controller/TfaUserAuthenticationController.php
 
 		-
+			message: """
+				#^Call to deprecated method getDefinitions\\(\\) of class Drupal\\\\tfa\\\\TfaValidationPluginManager\\:
+				in tfa\\:8\\.x\\-1\\.0\\-alpha7 and is removed from tfa\\:8\\.x\\-2\\.0\\. Please
+				specify the setupPluginId property in the plugin annotation\\.$#
+			"""
+			count: 1
+			path: src/Controller/TfaUserAuthenticationController.php
+
+		-
+			message: "#^Cannot access offset 'data' on mixed\\.$#"
+			count: 2
+			path: src/Controller/TfaUserAuthenticationController.php
+
+		-
 			message: "#^Cannot access offset 'name' on mixed\\.$#"
+			count: 1
+			path: src/Controller/TfaUserAuthenticationController.php
+
+		-
+			message: "#^Cannot access offset 'plugins' on mixed\\.$#"
 			count: 1
 			path: src/Controller/TfaUserAuthenticationController.php
 
@@ -117,12 +136,12 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$message of method Drupal\\\\Core\\\\Messenger\\\\MessengerInterface\\:\\:addError\\(\\) expects Drupal\\\\Component\\\\Render\\\\MarkupInterface\\|string, mixed given\\.$#"
-			count: 1
+			count: 2
 			path: src/Controller/TfaUserAuthenticationController.php
 
 		-
 			message: "#^Parameter \\#1 \\$plugin_id of method Drupal\\\\tfa\\\\TfaValidationPluginManager\\:\\:createInstance\\(\\) expects string, mixed given\\.$#"
-			count: 1
+			count: 2
 			path: src/Controller/TfaUserAuthenticationController.php
 
 		-
@@ -142,6 +161,16 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$value of function intval expects array\\|bool\\|float\\|int\\|resource\\|string\\|null, mixed given\\.$#"
+			count: 1
+			path: src/Controller/TfaUserAuthenticationController.php
+
+		-
+			message: "#^Parameter \\#2 \\$array of function array_key_exists expects array, mixed given\\.$#"
+			count: 1
+			path: src/Controller/TfaUserAuthenticationController.php
+
+		-
+			message: "#^Parameter \\#2 \\$uid of method Drupal\\\\user\\\\UserDataInterface\\:\\:get\\(\\) expects int\\|null, int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/Controller/TfaUserAuthenticationController.php
 
@@ -171,7 +200,26 @@ parameters:
 			path: src/Controller/TfaUserAuthenticationController.php
 
 		-
+			message: "#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#"
+			count: 1
+			path: src/Controller/TfaUserControllerBase.php
+
+		-
+			message: """
+				#^Call to deprecated method getDefinitions\\(\\) of class Drupal\\\\tfa\\\\TfaValidationPluginManager\\:
+				in tfa\\:8\\.x\\-1\\.0\\-alpha7 and is removed from tfa\\:8\\.x\\-2\\.0\\. Please
+				specify the setupPluginId property in the plugin annotation\\.$#
+			"""
+			count: 1
+			path: src/Controller/TfaUserControllerBase.php
+
+		-
 			message: "#^Cannot access offset 'data' on mixed\\.$#"
+			count: 2
+			path: src/Controller/TfaUserControllerBase.php
+
+		-
+			message: "#^Cannot access offset 'plugins' on mixed\\.$#"
 			count: 1
 			path: src/Controller/TfaUserControllerBase.php
 
@@ -247,12 +295,12 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$message of method Drupal\\\\Core\\\\Messenger\\\\MessengerInterface\\:\\:addError\\(\\) expects Drupal\\\\Component\\\\Render\\\\MarkupInterface\\|string, mixed given\\.$#"
-			count: 1
+			count: 2
 			path: src/Controller/TfaUserControllerBase.php
 
 		-
 			message: "#^Parameter \\#1 \\$plugin_id of method Drupal\\\\tfa\\\\TfaValidationPluginManager\\:\\:createInstance\\(\\) expects string, mixed given\\.$#"
-			count: 1
+			count: 2
 			path: src/Controller/TfaUserControllerBase.php
 
 		-
@@ -276,7 +324,17 @@ parameters:
 			path: src/Controller/TfaUserControllerBase.php
 
 		-
+			message: "#^Parameter \\#2 \\$array of function array_key_exists expects array, mixed given\\.$#"
+			count: 1
+			path: src/Controller/TfaUserControllerBase.php
+
+		-
 			message: "#^Parameter \\#2 \\$identifier of method Drupal\\\\Core\\\\Flood\\\\FloodInterface\\:\\:clear\\(\\) expects string\\|null, int\\|string\\|null given\\.$#"
+			count: 1
+			path: src/Controller/TfaUserControllerBase.php
+
+		-
+			message: "#^Parameter \\#2 \\$uid of method Drupal\\\\user\\\\UserDataInterface\\:\\:get\\(\\) expects int\\|null, int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/Controller/TfaUserControllerBase.php
 
@@ -312,12 +370,17 @@ parameters:
 
 		-
 			message: "#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#"
-			count: 1
+			count: 2
 			path: src/Form/EntryForm.php
 
 		-
 			message: "#^Call to an undefined method object\\:\\:getForm\\(\\)\\.$#"
 			count: 1
+			path: src/Form/EntryForm.php
+
+		-
+			message: "#^Call to an undefined method object\\:\\:ready\\(\\)\\.$#"
+			count: 2
 			path: src/Form/EntryForm.php
 
 		-
@@ -346,7 +409,7 @@ parameters:
 
 		-
 			message: "#^Cannot access offset mixed on mixed\\.$#"
-			count: 1
+			count: 2
 			path: src/Form/EntryForm.php
 
 		-
@@ -371,6 +434,11 @@ parameters:
 
 		-
 			message: "#^Method Drupal\\\\tfa\\\\Form\\\\EntryForm\\:\\:buildForm\\(\\) has parameter \\$uid with no type specified\\.$#"
+			count: 1
+			path: src/Form/EntryForm.php
+
+		-
+			message: "#^Method Drupal\\\\tfa\\\\Form\\\\EntryForm\\:\\:buildForm\\(\\) should return array but returns Symfony\\\\Component\\\\HttpFoundation\\\\RedirectResponse\\.$#"
 			count: 1
 			path: src/Form/EntryForm.php
 
@@ -401,7 +469,7 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$plugin_id of method Drupal\\\\tfa\\\\TfaValidationPluginManager\\:\\:createInstance\\(\\) expects string, mixed given\\.$#"
-			count: 1
+			count: 2
 			path: src/Form/EntryForm.php
 
 		-
@@ -612,7 +680,26 @@ parameters:
 			path: src/Form/TfaDisableForm.php
 
 		-
+			message: "#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#"
+			count: 1
+			path: src/Form/TfaLoginForm.php
+
+		-
+			message: """
+				#^Call to deprecated method getDefinitions\\(\\) of class Drupal\\\\tfa\\\\TfaValidationPluginManager\\:
+				in tfa\\:8\\.x\\-1\\.0\\-alpha7 and is removed from tfa\\:8\\.x\\-2\\.0\\. Please
+				specify the setupPluginId property in the plugin annotation\\.$#
+			"""
+			count: 1
+			path: src/Form/TfaLoginForm.php
+
+		-
 			message: "#^Cannot access offset 'data' on mixed\\.$#"
+			count: 2
+			path: src/Form/TfaLoginForm.php
+
+		-
+			message: "#^Cannot access offset 'plugins' on mixed\\.$#"
 			count: 1
 			path: src/Form/TfaLoginForm.php
 
@@ -703,12 +790,12 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$message of method Drupal\\\\Core\\\\Messenger\\\\MessengerInterface\\:\\:addError\\(\\) expects Drupal\\\\Component\\\\Render\\\\MarkupInterface\\|string, mixed given\\.$#"
-			count: 1
+			count: 2
 			path: src/Form/TfaLoginForm.php
 
 		-
 			message: "#^Parameter \\#1 \\$plugin_id of method Drupal\\\\tfa\\\\TfaValidationPluginManager\\:\\:createInstance\\(\\) expects string, mixed given\\.$#"
-			count: 1
+			count: 2
 			path: src/Form/TfaLoginForm.php
 
 		-
@@ -733,6 +820,16 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$value of function intval expects array\\|bool\\|float\\|int\\|resource\\|string\\|null, mixed given\\.$#"
+			count: 1
+			path: src/Form/TfaLoginForm.php
+
+		-
+			message: "#^Parameter \\#2 \\$array of function array_key_exists expects array, mixed given\\.$#"
+			count: 1
+			path: src/Form/TfaLoginForm.php
+
+		-
+			message: "#^Parameter \\#2 \\$uid of method Drupal\\\\user\\\\UserDataInterface\\:\\:get\\(\\) expects int\\|null, int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/Form/TfaLoginForm.php
 
@@ -1964,7 +2061,57 @@ parameters:
 			path: tests/src/Functional/TfaHttpLoginTest.php
 
 		-
+			message: "#^Cannot access offset 'data' on mixed\\.$#"
+			count: 1
+			path: tests/src/Functional/TfaLoginTest.php
+
+		-
+			message: "#^Cannot access offset 'saved' on mixed\\.$#"
+			count: 1
+			path: tests/src/Functional/TfaLoginTest.php
+
+		-
+			message: "#^Cannot access offset 'status' on mixed\\.$#"
+			count: 1
+			path: tests/src/Functional/TfaLoginTest.php
+
+		-
+			message: "#^Cannot access offset 'validation_skipped' on mixed\\.$#"
+			count: 1
+			path: tests/src/Functional/TfaLoginTest.php
+
+		-
+			message: "#^Method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaLoginTest\\:\\:deleteUserData\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: tests/src/Functional/TfaLoginTest.php
+
+		-
+			message: "#^Method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaLoginTest\\:\\:setUserData\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: tests/src/Functional/TfaLoginTest.php
+
+		-
+			message: "#^Method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaLoginTest\\:\\:testDefaultPluginDisabled\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: tests/src/Functional/TfaLoginTest.php
+
+		-
 			message: "#^Method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaLoginTest\\:\\:testTfaLogin\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: tests/src/Functional/TfaLoginTest.php
+
+		-
+			message: "#^Method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaLoginTest\\:\\:tfaSaveTfaData\\(\\) has no return type specified\\.$#"
+			count: 1
+			path: tests/src/Functional/TfaLoginTest.php
+
+		-
+			message: "#^Method PHPUnit\\\\Framework\\\\Assert\\:\\:matchesRegularExpression\\(\\) invoked with 2 parameters, 1 required\\.$#"
+			count: 1
+			path: tests/src/Functional/TfaLoginTest.php
+
+		-
+			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaLoginTest.php
 
@@ -2354,13 +2501,18 @@ parameters:
 			path: tests/src/Unit/Plugin/TfaValidation/TfaRecoveryCodeTest.php
 
 		-
+			message: "#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#"
+			count: 1
+			path: tests/src/Unit/TfaContextTest.php
+
+		-
 			message: "#^Call to an undefined method Prophecy\\\\Prophecy\\\\ObjectProphecy\\:\\:createInstance\\(\\)\\.$#"
 			count: 2
 			path: tests/src/Unit/TfaContextTest.php
 
 		-
 			message: "#^Call to an undefined method Prophecy\\\\Prophecy\\\\ObjectProphecy\\:\\:get\\(\\)\\.$#"
-			count: 22
+			count: 24
 			path: tests/src/Unit/TfaContextTest.php
 
 		-
@@ -2385,7 +2537,7 @@ parameters:
 
 		-
 			message: "#^Call to an undefined method class@anonymous/tests/src/Unit/TfaContextTest\\.php\\:108\\:\\:config\\(\\)\\.$#"
-			count: 1
+			count: 2
 			path: tests/src/Unit/TfaContextTest.php
 
 		-
@@ -2395,7 +2547,7 @@ parameters:
 
 		-
 			message: "#^Call to an undefined method class@anonymous/tests/src/Unit/TfaContextTest\\.php\\:108\\:\\:messenger\\(\\)\\.$#"
-			count: 3
+			count: 4
 			path: tests/src/Unit/TfaContextTest.php
 
 		-
@@ -2419,7 +2571,21 @@ parameters:
 			path: tests/src/Unit/TfaContextTest.php
 
 		-
+			message: """
+				#^Call to deprecated method getDefinitions\\(\\) of class Drupal\\\\tfa\\\\TfaValidationPluginManager\\:
+				in tfa\\:8\\.x\\-1\\.0\\-alpha7 and is removed from tfa\\:8\\.x\\-2\\.0\\. Please
+				specify the setupPluginId property in the plugin annotation\\.$#
+			"""
+			count: 1
+			path: tests/src/Unit/TfaContextTest.php
+
+		-
 			message: "#^Cannot access offset 'data' on mixed\\.$#"
+			count: 2
+			path: tests/src/Unit/TfaContextTest.php
+
+		-
+			message: "#^Cannot access offset 'plugins' on mixed\\.$#"
 			count: 1
 			path: tests/src/Unit/TfaContextTest.php
 
@@ -2505,7 +2671,7 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$plugin_id of method Drupal\\\\tfa\\\\TfaValidationPluginManager\\:\\:createInstance\\(\\) expects string, mixed given\\.$#"
-			count: 1
+			count: 2
 			path: tests/src/Unit/TfaContextTest.php
 
 		-
@@ -2520,6 +2686,16 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$value of function intval expects array\\|bool\\|float\\|int\\|resource\\|string\\|null, mixed given\\.$#"
+			count: 1
+			path: tests/src/Unit/TfaContextTest.php
+
+		-
+			message: "#^Parameter \\#2 \\$array of function array_key_exists expects array, mixed given\\.$#"
+			count: 1
+			path: tests/src/Unit/TfaContextTest.php
+
+		-
+			message: "#^Parameter \\#2 \\$uid of method Drupal\\\\user\\\\UserDataInterface\\:\\:get\\(\\) expects int\\|null, int\\|string\\|null given\\.$#"
 			count: 1
 			path: tests/src/Unit/TfaContextTest.php
 

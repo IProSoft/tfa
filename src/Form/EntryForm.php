@@ -13,6 +13,7 @@ use Drupal\user\UserDataInterface;
 use Drupal\user\Entity\User;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -184,6 +185,31 @@ class EntryForm extends FormBase {
 
     // Get current validation plugin form.
     $this->tfaValidationPlugin = $this->tfaValidationManager->createInstance($validation_plugin, ['uid' => $uid]);
+
+    // If the current plugin isn't ready we need to find another plugin.
+    if (!$this->tfaValidationPlugin->ready()) {
+      // Find a new plugin.
+      $enabled_plugins = $this->config('tfa.settings')->get('allowed_validation_plugins');
+      foreach ($enabled_plugins as $plugin_name) {
+        if (!empty($user_enabled_validation_plugins[$plugin_name]) && $plugin_name != $validation_plugin) {
+          /** @var \Drupal\tfa\Plugin\TfaValidationInterface $plugin */
+          $plugin = $this->tfaValidationManager->createInstance($plugin_name, ['uid' => $uid]);
+          if ($plugin->ready()) {
+            $validation_plugin = $plugin_name;
+            $this->tfaValidationPlugin = $plugin;
+            break;
+          }
+        }
+      }
+      if (!$this->tfaValidationPlugin->ready()) {
+        // This should never happen. The EntryForm should never be rendered if
+        // no plugins are ready.
+        $message = $this->t('An unexpected error occurred attempting to display the TFA Entry form.');
+        $this->messenger()->addError($message);
+        return new RedirectResponse(Url::fromRoute('user.login')->toString());
+      }
+    }
+
     $form = $this->tfaValidationPlugin->getForm($form, $form_state);
 
     $this->tfaLoginPlugins = $this->tfaLoginManager->getPlugins(['uid' => $uid]);

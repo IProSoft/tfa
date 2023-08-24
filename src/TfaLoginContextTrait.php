@@ -3,6 +3,7 @@
 namespace Drupal\tfa;
 
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Site\Settings;
 use Drupal\user\UserInterface;
 use Psr\Log\LoggerInterface;
 use Drupal\Core\Url;
@@ -129,7 +130,26 @@ trait TfaLoginContextTrait {
         }
       }
       catch (PluginException $e) {
-        return FALSE;
+        // No error as we want to try other plugins.
+      }
+    }
+
+    // Check alternate plugins.
+    $enabled_plugins = $this->tfaSettings->get('allowed_validation_plugins');
+    foreach ($enabled_plugins as $plugin_name) {
+      if ($plugin_name == $default_validation_plugin) {
+        // We checked the default plugin already.
+        continue;
+      }
+      try {
+        /** @var \Drupal\tfa\Plugin\TfaValidationInterface $validation_plugin */
+        $validation_plugin = $this->tfaValidationManager->createInstance($plugin_name, ['uid' => $this->user->id()]);
+        if ($validation_plugin->ready()) {
+          return TRUE;
+        }
+      }
+      catch (PluginException $e) {
+        // No error as we want to try other plugins.
       }
     }
 
@@ -218,10 +238,35 @@ trait TfaLoginContextTrait {
    *   otherwise return false.
    */
   public function canLoginWithoutTfa(LoggerInterface $logger) {
+    $user = $this->getUser();
+
+    // Users that have configured a TFA method should not be allowed to skip.
+    $user_settings = $this->userData->get('tfa', $user->id(), 'tfa_user_settings');
+    $user_enabled_validation_plugins = $user_settings['data']['plugins'] ?? [];
+    $enabled_validation_plugins = $this->tfaSettings->get('allowed_validation_plugins');
+    $enabled_validation_plugins = is_array($enabled_validation_plugins) ? $enabled_validation_plugins : [];
+    foreach ($this->tfaValidationManager->getDefinitions() as $plugin_id => $definition) {
+      if (
+        Settings::get('tfa.only_restrict_with_enabled_plugins', FALSE) === TRUE
+        && !array_key_exists($plugin_id, $enabled_validation_plugins)
+      ) {
+        // Skip checking admin disabled plugins.
+        continue;
+      }
+      if (array_key_exists($plugin_id, $user_enabled_validation_plugins)) {
+        /** @var \Drupal\tfa\Plugin\TfaValidationInterface $plugin */
+        $plugin = $this->tfaValidationManager->createInstance($plugin_id, ['uid' => $user->id()]);
+        if ($plugin->ready()) {
+          $message = $this->config('tfa.settings')->get('help_text');
+          $this->messenger()->addError($message);
+          $logger->notice('@name has attempted login without using a configured second factor authentication plugin.', ['@name' => $user->getAccountName()]);
+          return FALSE;
+        }
+      }
+    }
     // User may be able to skip TFA, depending on module settings and number of
     // prior attempts.
     $remaining = $this->remainingSkips();
-    $user = $this->getUser();
     if ($remaining) {
       $tfa_setup_link = Url::fromRoute('tfa.overview', [
         'user' => $user->id(),

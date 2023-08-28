@@ -228,7 +228,12 @@ class EntryForm extends FormBase {
 
     // Build a list of links for using other enabled validation methods.
     $other_validation_plugin_links = [];
+    $allowed_validation_plugins = $this->tfaSettings->get('allowed_validation_plugins');
     foreach ($user_enabled_validation_plugins as $user_enabled_validation_plugin) {
+      // Only show allowed plugins.
+      if (!array_key_exists($user_enabled_validation_plugin, $allowed_validation_plugins)) {
+        continue;
+      }
       // Do not show the current plugin.
       if ($validation_plugin == $user_enabled_validation_plugin) {
         continue;

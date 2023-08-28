@@ -62,6 +62,13 @@ class GenericValidation extends ServiceDefinitionBase implements ContainerFactor
   protected $lock;
 
   /**
+   * The config factory.
+   *
+   * @var \Drupal\Core\Config\ConfigFactoryInterface
+   */
+  protected $configFactory;
+
+  /**
    * TFA Web Services constructor.
    *
    * @param array $configuration
@@ -76,8 +83,10 @@ class GenericValidation extends ServiceDefinitionBase implements ContainerFactor
    *   Validation plugin manager.
    * @param \Drupal\Core\Lock\LockBackendInterface|null $lock
    *   The lock service.
+   * @param \Drupal\Core\Config\ConfigFactoryInterface|null $config_factory
+   *   Config factory.
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, UserDataInterface $user_data, TfaValidationPluginManager $tfa_validation_manager, $lock = NULL) {
+  public function __construct(array $configuration, $plugin_id, $plugin_definition, UserDataInterface $user_data, TfaValidationPluginManager $tfa_validation_manager, $lock = NULL, $config_factory = NULL) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->userData = $user_data;
     $this->tfaValidationManager = $tfa_validation_manager;
@@ -86,6 +95,10 @@ class GenericValidation extends ServiceDefinitionBase implements ContainerFactor
       $lock = \Drupal::service('lock');
     }
     $this->lock = $lock;
+    if (!$config_factory) {
+      $config_factory = \Drupal::service('config.factory');
+    }
+    $this->configFactory = $config_factory;
   }
 
   /**
@@ -99,6 +112,7 @@ class GenericValidation extends ServiceDefinitionBase implements ContainerFactor
       $container->get('user.data'),
       $container->get('plugin.manager.tfa.validation'),
       $container->get('lock'),
+      $container->get('config.factory')
     );
   }
 
@@ -121,6 +135,11 @@ class GenericValidation extends ServiceDefinitionBase implements ContainerFactor
     $plugin_id = $request->get('plugin_id');
 
     if ($uid && $code && $plugin_id) {
+      $allowed_validation_plugins = $this->configFactory->get('tfa.settings')->get('allowed_validation_plugins');
+      if (!array_key_exists($plugin_id, $allowed_validation_plugins)) {
+        throw new AccessDeniedHttpException('Invalid plugin_id.');
+      }
+
       $this->validationPlugin = $this->tfaValidationManager->createInstance($plugin_id, ['uid' => $uid]);
       $validation_lock_id = 'tfa_validate_' . $uid;
       while (!$this->lock->acquire($validation_lock_id)) {

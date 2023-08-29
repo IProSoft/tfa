@@ -195,8 +195,9 @@ class TfaDisableForm extends FormBase {
    *   The current state of the form.
    */
   public function cancelForm(array &$form, FormStateInterface $form_state) {
+    $account = $form_state->get('account');
     $this->messenger()->addWarning($this->t('TFA Disable cancelled.'));
-    $form_state->setRedirect('tfa.overview', ['user' => $this->currentUser()->id()]);
+    $form_state->setRedirect('tfa.overview', ['user' => $account->id()]);
   }
 
 }

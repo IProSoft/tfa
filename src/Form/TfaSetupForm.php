@@ -161,7 +161,9 @@ class TfaSetupForm extends FormBase {
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state, User $user = NULL, $method = 'tfa_totp', $reset = 0) {
-    if (!$this->tfaSetup->hasDefinition($method . '_setup')) {
+    $plugin = $this->findPlugin($method);
+    $setup_plugin_id = $plugin['setupPluginId'];
+    if (!$this->tfaSetup->hasDefinition($setup_plugin_id)) {
       throw new NotFoundHttpException($this->t('Plugin @plugin not found.', ['@plugin' => $method]));
     }
     /** @var \Drupal\user\Entity\User $account */
@@ -223,8 +225,7 @@ class TfaSetupForm extends FormBase {
 
       // Record methods progressed.
       $storage['steps'][] = $method;
-      $plugin = $this->findPlugin($method);
-      $setup_plugin = $this->tfaSetup->createInstance($plugin['setupPluginId'], ['uid' => $user->id()]);
+      $setup_plugin = $this->tfaSetup->createInstance($setup_plugin_id, ['uid' => $user->id()]);
       $tfa_setup = new TfaSetup($setup_plugin);
       $form = $tfa_setup->getForm($form, $form_state, $reset);
       $storage[$method] = $tfa_setup;

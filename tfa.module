@@ -51,7 +51,7 @@ function tfa_entity_operation(EntityInterface $entity) {
 
   if ($entity instanceof UserInterface) {
     $url = Url::fromRoute('tfa.overview', ['user' => $entity->id()]);
-    if ($url->access($entity) === TRUE) {
+    if ($url->access() === TRUE) {
       $operations['tfa'] = [
         'title' => t('TFA'),
         'url' => $url,

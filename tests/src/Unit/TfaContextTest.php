@@ -4,9 +4,7 @@ namespace Drupal\Tests\tfa\Unit;
 
 use Drupal\tfa\Plugin\TfaLoginInterface;
 use Drupal\user\UserStorageInterface;
-use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\Core\Config\ConfigFactoryInterface;
-use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Tests\UnitTestCase;
 use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\tfa\TfaLoginContextTrait;
@@ -20,7 +18,6 @@ use Drupal\user\UserInterface;
  * @group tfa
  */
 class TfaContextTest extends UnitTestCase {
-  use ProphecyTrait;
 
   /**
    * The user storage.
@@ -39,28 +36,21 @@ class TfaContextTest extends UnitTestCase {
   /**
    * The config factory.
    *
-   * @var \Drupal\Core\Config\ConfigFactoryInterface
+   * @var \Drupal\Core\Config\ConfigFactoryInterface&\PHPUnit\Framework\MockObject\MockObject
    */
   protected $configFactory;
 
   /**
-   * Tfa settings config object.
-   *
-   * @var \Drupal\Core\Config\ImmutableConfig
-   */
-  protected $tfaSettings;
-
-  /**
    * Entity for the user that is attempting to login.
    *
-   * @var \Drupal\user\UserInterface
+   * @var \Drupal\user\UserInterface&\PHPUnit\Framework\MockObject\MockObject
    */
   protected $user;
 
   /**
    * User data service.
    *
-   * @var \Drupal\user\UserDataInterface
+   * @var \Drupal\user\UserDataInterface&\PHPUnit\Framework\MockObject\MockObject
    */
   protected $userData;
 
@@ -72,27 +62,25 @@ class TfaContextTest extends UnitTestCase {
 
     // Setup default mocked services. These can be overridden by
     // re-instantiating them as needed prior to calling ::getFixture().
-    $validation_plugin = $this->prophesize(TfaValidationInterface::class)->reveal();
-    $login_plugin = $this->prophesize(TfaLoginInterface::class)->reveal();
-    $this->tfaPluginManager = $this->prophesize(TfaPluginManager::class);
-    $this->tfaPluginManager->getLoginDefinitions()->willReturn(['bar' => 'bar']);
-    $this->tfaPluginManager->createInstance('foo', ['uid' => 3])->willReturn($validation_plugin);
-    $this->tfaPluginManager->createInstance('bar', ['uid' => 3])->willReturn($login_plugin);
-    $this->tfaPluginManager = $this->tfaPluginManager->reveal();
-    $this->tfaSettings = $this->prophesize(ImmutableConfig::class)->reveal();
-    $this->configFactory = $this->prophesize(ConfigFactoryInterface::class);
-    $this->configFactory->get('tfa.settings')->willReturn($this->tfaSettings);
-    $this->configFactory = $this->configFactory->reveal();
+    $validation_plugin = $this->createMock(TfaValidationInterface::class);
+    $login_plugin = $this->createMock(TfaLoginInterface::class);
+    $this->tfaPluginManager = $this->createMock(TfaPluginManager::class);
+    $this->tfaPluginManager->method('getLoginDefinitions')->willReturn(['bar' => 'bar']);
+    $this->tfaPluginManager->method('createInstance')->willReturnMap(
+      [
+        ['foo', ['uid' => 3], $validation_plugin],
+        ['bar', ['uid' => 3], $login_plugin],
+      ],
+    );
+    $this->configFactory = $this->getConfigFactoryStub(['tfa.settings' => []]);
 
-    $this->user = $this->prophesize(UserInterface::class);
-    $this->user->id()->willReturn(3);
-    $this->user = $this->user->reveal();
+    $this->user = $this->createMock(UserInterface::class);
+    $this->user->method('id')->willReturn(3);
 
-    $this->userStorage = $this->prophesize(UserStorageInterface::class);
-    $this->userStorage->load(3)->willReturn($this->user);
-    $this->userStorage = $this->userStorage->reveal();
+    $this->userStorage = $this->createMock(UserStorageInterface::class);
+    $this->userStorage->method('load')->with(3)->willReturnReference($this->user);
 
-    $this->userData = $this->prophesize(UserDataInterface::class)->reveal();
+    $this->userData = $this->createMock(UserDataInterface::class);
   }
 
   /**
@@ -148,60 +136,52 @@ class TfaContextTest extends UnitTestCase {
     $this->assertTrue($fixture->isTfaDisabled());
 
     // User has setup TFA.
-    $user_data = $this->prophesize(UserDataInterface::class);
-    $user_data->get('tfa', 3, 'tfa_user_settings')->willReturn([
+    $this->userData = $this->createMock(UserDataInterface::class);
+    $this->userData->method('get')->with('tfa', 3, 'tfa_user_settings')->willReturn([
       'status' => 1,
       'saved' => FALSE,
       'data' => ['plugins' => ['foo']],
       'validation_skipped' => 1,
     ]);
-    $this->userData = $user_data->reveal();
-    $settings = $this->prophesize(ImmutableConfig::class);
-    $settings->get('enabled')->willReturn(TRUE);
-    $settings->get('default_validation_plugin')->willReturn('foo');
-    $config_factory = $this->prophesize(ConfigFactoryInterface::class);
-    $config_factory->get('tfa.settings')->willReturn($settings->reveal());
-    $this->configFactory = $config_factory->reveal();
+    $settings = [
+      'enabled' => TRUE,
+      'default_validation_plugin' => 'foo',
+    ];
+    $this->configFactory = $this->getConfigFactoryStub(['tfa.settings' => $settings]);
     $fixture = $this->getFixture();
     $this->assertFalse($fixture->isTfaDisabled());
 
     // Not setup, no required roles matching the user.
-    $user_data->get('tfa', 3, 'tfa_user_settings')->willReturn([
+    $this->userData = $this->createMock(UserDataInterface::class);
+    $this->userData->method('get')->with('tfa', 3, 'tfa_user_settings')->willReturn([
       'status' => 0,
       'saved' => FALSE,
       'data' => ['plugins' => ['foo']],
       'validation_skipped' => 1,
     ]);
-    $this->userData = $user_data->reveal();
-    $settings = $this->prophesize(ImmutableConfig::class);
-    $settings->get('enabled')->willReturn(TRUE);
-    $settings->get('default_validation_plugin')->willReturn('foo');
-    $settings->get('required_roles')->willReturn(['foo' => 'foo']);
-    $config_factory = $this->prophesize(ConfigFactoryInterface::class);
-    $config_factory->get('tfa.settings')->willReturn($settings->reveal());
-    $this->configFactory = $config_factory->reveal();
-    $user = $this->prophesize(UserInterface::class);
-    $user->id()->willReturn(3);
-    $user->getRoles()->willReturn(['bar' => 'bar']);
-    $this->user = $user->reveal();
-    $user_storage = $this->prophesize(UserStorageInterface::class);
-    $user_storage->load(3)->willReturn($this->user);
-    $this->userStorage = $user_storage->reveal();
+    $settings = [
+      'enabled' => TRUE,
+      'default_validation_plugin' => 'foo',
+      'required_roles' => ['foo' => 'foo'],
+    ];
+    $this->configFactory = $this->getConfigFactoryStub(['tfa.settings' => $settings]);
+    $this->user = $this->createMock(UserInterface::class);
+    $this->user->method('id')->willReturn(3);
+    $this->user->method('getRoles')->willReturn(['bar' => 'bar']);
     $fixture = $this->getFixture();
     $this->assertTrue($fixture->isTfaDisabled());
 
     // Setup, matching roles.
-    $user_data->get('tfa', 3, 'tfa_user_settings')->willReturn([
+    $this->userData = $this->createMock(UserDataInterface::class);
+    $this->userData->method('get')->with('tfa', 3, 'tfa_user_settings')->willReturn([
       'status' => 1,
       'saved' => FALSE,
       'data' => ['plugins' => ['foo']],
       'validation_skipped' => 1,
     ]);
-    $this->userData = $user_data->reveal();
-    $user = $this->prophesize(UserInterface::class);
-    $user->id()->willReturn(3);
-    $user->getRoles()->willReturn(['foo' => 'foo', 'bar' => 'bar']);
-    $this->user = $user->reveal();
+    $this->user = $this->createMock(UserInterface::class);
+    $this->user->method('id')->willReturn(3);
+    $this->user->method('getRoles')->willReturn(['foo' => 'foo', 'bar' => 'bar']);
     $fixture = $this->getFixture();
     $this->assertFalse($fixture->isTfaDisabled());
   }
@@ -211,35 +191,32 @@ class TfaContextTest extends UnitTestCase {
    */
   public function testIsReady() {
     // Not ready.
-    $settings = $this->prophesize(ImmutableConfig::class);
-    $settings->get('default_validation_plugin')->willReturn(FALSE);
-    $config_factory = $this->prophesize(ConfigFactoryInterface::class);
-    $config_factory->get('tfa.settings')->willReturn($settings->reveal());
-    $this->configFactory = $config_factory->reveal();
+    $settings = [
+      'default_validation_plugin' => FALSE,
+    ];
+    $this->configFactory = $this->getConfigFactoryStub(['tfa.settings' => $settings]);
     $fixture = $this->getFixture();
     $this->assertFalse($fixture->isReady());
 
     // Is ready.
-    $settings->get('default_validation_plugin')->willReturn('foo');
-    $config_factory = $this->prophesize(ConfigFactoryInterface::class);
-    $config_factory->get('tfa.settings')->willReturn($settings->reveal());
-    $this->configFactory = $config_factory->reveal();
-    $validator = $this->prophesize(TfaValidationInterface::class);
-    $validator->ready()->willReturn(TRUE);
-    $manager = $this->prophesize(TfaPluginManager::class);
-    $manager->createInstance('foo', ['uid' => 3])->willReturn($validator->reveal());
-    $manager->getLoginDefinitions()->willReturn([]);
-    $this->tfaPluginManager = $manager->reveal();
+    $settings = [
+      'default_validation_plugin' => 'foo',
+    ];
+    $this->configFactory = $this->getConfigFactoryStub(['tfa.settings' => $settings]);
+    $validator = $this->createMock(TfaValidationInterface::class);
+    $validator->method('ready')->willReturn(TRUE);
+    $this->tfaPluginManager = $this->createMock(TfaPluginManager::class);
+    $this->tfaPluginManager->method('createInstance')->with('foo', ['uid' => 3])->willReturn($validator);
+    $this->tfaPluginManager->method('getLoginDefinitions')->willReturn([]);
     $fixture = $this->getFixture();
     $this->assertTrue($fixture->isReady());
 
     // Plugin set, but not ready.
-    $validator = $this->prophesize(TfaValidationInterface::class);
-    $validator->ready()->willReturn(FALSE);
-    $manager = $this->prophesize(TfaPluginManager::class);
-    $manager->createInstance('foo', ['uid' => 3])->willReturn($validator->reveal());
-    $manager->getLoginDefinitions()->willReturn([]);
-    $this->tfaPluginManager = $manager->reveal();
+    $validator = $this->createMock(TfaValidationInterface::class);
+    $validator->method('ready')->willReturn(FALSE);
+    $this->tfaPluginManager = $this->createMock(TfaPluginManager::class);
+    $this->tfaPluginManager->method('createInstance')->with('foo', ['uid' => 3])->willReturn($validator);
+    $this->tfaPluginManager->method('getLoginDefinitions')->willReturn([]);
     $fixture = $this->getFixture();
     $this->assertFalse($fixture->isReady());
   }
@@ -249,43 +226,39 @@ class TfaContextTest extends UnitTestCase {
    */
   public function testRemainingSkips() {
     // No allowed skips.
-    $settings = $this->prophesize(ImmutableConfig::class);
-    $settings->get('default_validation_plugin')->willReturn(FALSE);
-    $settings->get('validation_skip')->willReturn(0);
-    $config_factory = $this->prophesize(ConfigFactoryInterface::class);
-    $config_factory->get('tfa.settings')->willReturn($settings->reveal());
-    $this->configFactory = $config_factory->reveal();
+    $settings = [
+      'default_validation_plugin' => FALSE,
+      'validation_skip' => 0,
+    ];
+    $this->configFactory = $this->getConfigFactoryStub(['tfa.settings' => $settings]);
     $fixture = $this->getFixture();
     $this->assertFalse($fixture->remainingSkips());
 
     // 3 allowed skips, user hasn't skipped any.
-    $settings->get('validation_skip')->willReturn(3);
-    $config_factory = $this->prophesize(ConfigFactoryInterface::class);
-    $config_factory->get('tfa.settings')->willReturn($settings->reveal());
-    $this->configFactory = $config_factory->reveal();
+    $settings['validation_skip'] = 3;
+    $this->configFactory = $this->getConfigFactoryStub(['tfa.settings' => $settings]);
     $fixture = $this->getFixture();
     $this->assertEquals(3, $fixture->remainingSkips());
 
     // 3 allowed skips, user has skipped 2.
-    $user_data = $this->prophesize(UserDataInterface::class);
-    $user_data->get('tfa', 3, 'tfa_user_settings')->willReturn([
+    $this->userData = $this->createMock(UserDataInterface::class);
+    $this->userData->method('get')->with('tfa', 3, 'tfa_user_settings')->willReturn([
       'status' => 1,
       'saved' => FALSE,
       'data' => ['plugins' => ['foo']],
       'validation_skipped' => 2,
     ]);
-    $this->userData = $user_data->reveal();
     $fixture = $this->getFixture();
     $this->assertEquals(1, $fixture->remainingSkips());
 
     // User has exceeded attempts, check for 0 return.
-    $user_data->get('tfa', 3, 'tfa_user_settings')->willReturn([
+    $this->userData = $this->createMock(UserDataInterface::class);
+    $this->userData->method('get')->with('tfa', 3, 'tfa_user_settings')->willReturn([
       'status' => 1,
       'saved' => FALSE,
       'data' => ['plugins' => ['foo']],
       'validation_skipped' => 9,
     ]);
-    $this->userData = $user_data->reveal();
     $fixture = $this->getFixture();
     $this->assertEquals(0, $fixture->remainingSkips());
   }

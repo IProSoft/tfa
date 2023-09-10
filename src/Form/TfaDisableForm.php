@@ -179,8 +179,10 @@ class TfaDisableForm extends FormBase {
     ]);
 
     // E-mail account to inform user that it has been disabled.
-    $params = ['account' => $account];
-    $this->mailManager->mail('tfa', 'tfa_disabled_configuration', $account->getEmail(), $account->getPreferredLangcode(), $params);
+    if ($account->getEmail()) {
+      $params = ['account' => $account];
+      $this->mailManager->mail('tfa', 'tfa_disabled_configuration', $account->getEmail(), $account->getPreferredLangcode(), $params);
+    }
 
     $this->messenger()->addStatus($this->t('TFA has been disabled.'));
     $form_state->setRedirect('tfa.overview', ['user' => $account->id()]);

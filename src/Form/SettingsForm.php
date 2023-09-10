@@ -3,12 +3,14 @@
 namespace Drupal\tfa\Form;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Url;
 use Drupal\encrypt\EncryptionProfileManagerInterface;
 use Drupal\tfa\TfaPluginManager;
+use Drupal\user\RoleInterface;
 use Drupal\user\UserDataInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -39,6 +41,13 @@ class SettingsForm extends ConfigFormBase {
   protected $encryptionProfileManager;
 
   /**
+   * Entity Type Manager service.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  protected $entityTypeManager;
+
+  /**
    * The admin configuration form constructor.
    *
    * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
@@ -49,13 +58,16 @@ class SettingsForm extends ConfigFormBase {
    *   The user data service.
    * @param \Drupal\encrypt\EncryptionProfileManagerInterface $encryption_profile_manager
    *   Encrypt profile manager.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
+   *   Entity Type Manager service.
    */
-  public function __construct(ConfigFactoryInterface $config_factory, TfaPluginManager $plugin_manager, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager) {
+  public function __construct(ConfigFactoryInterface $config_factory, TfaPluginManager $plugin_manager, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EntityTypeManagerInterface $entity_type_manager) {
     parent::__construct($config_factory);
     $this->pluginManager = $plugin_manager;
     $this->encryptionProfileManager = $encryption_profile_manager;
     // User Data service to store user-based data in key value pairs.
     $this->userData = $user_data;
+    $this->entityTypeManager = $entity_type_manager;
   }
 
   /**
@@ -66,7 +78,8 @@ class SettingsForm extends ConfigFormBase {
       $container->get('config.factory'),
       $container->get('plugin.manager.tfa'),
       $container->get('user.data'),
-      $container->get('encrypt.encryption_profile.manager')
+      $container->get('encrypt.encryption_profile.manager'),
+      $container->get('entity_type.manager')
     );
   }
 
@@ -133,12 +146,37 @@ class SettingsForm extends ConfigFormBase {
       'visible' => [':input[name="tfa_enabled"]' => ['checked' => TRUE]],
     ];
 
+    /** @var \Drupal\user\RoleStorageInterface $role_storage */
+    $role_storage = $this->entityTypeManager->getStorage('user_role');
+    /** @var \Drupal\user\RoleInterface|null $roles */
+    $roles = $role_storage->loadMultiple();
+    $roles_available = [];
+
+    foreach ($roles as $role) {
+      if ($role->id() == RoleInterface::ANONYMOUS_ID) {
+        continue;
+      }
+
+      if ($role->hasPermission('setup own tfa')) {
+        $roles_available[$role->id()] = $role->label();
+      }
+      else {
+        $roles_available[$role->id()] = $this->t(
+          '@role_name - Role does not have access to configure own tokens, verify <a href=":permissions_link">permissions</a>',
+          [
+            '@role_name' => $role->label(),
+            ':permissions_link' => Url::fromRoute('user.admin_permissions', [], ['fragment' => 'module-tfa'])->toString(),
+          ]
+        );
+      }
+    }
+
     $form['tfa_required_roles'] = [
       '#type' => 'checkboxes',
       '#title' => $this->t('Roles required to set up TFA'),
-      '#options' => array_map('\Drupal\Component\Utility\Html::escape', user_role_names(TRUE)),
+      '#options' => $roles_available,
       '#default_value' => $config->get('required_roles') ?: [],
-      '#description' => $this->t('Require users with these roles to set up TFA'),
+      '#description' => $this->t('Require users with these roles to set up TFA. Note: If a role does not have the "setup own tfa" permission users will be unable to configure a TFA token without administrator assistance. The account will be locked out once the skip limit is reached unless a token is configured through other methods.'),
       '#states' => $enabled_state,
       '#required' => FALSE,
     ];

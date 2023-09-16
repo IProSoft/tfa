@@ -18,7 +18,7 @@ class TfaCommands extends DrushCommands implements SanitizePluginInterface {
    *
    * @var \Drupal\Core\Database\Connection
    */
-  protected $database;
+  protected Connection $database;
 
   /**
    * TfaCommands constructor.
@@ -38,7 +38,7 @@ class TfaCommands extends DrushCommands implements SanitizePluginInterface {
    *
    * {@inheritdoc}
    */
-  public function sanitize($result, CommandData $commandData) {
+  public function sanitize($result, CommandData $commandData): void {
     $this->database->delete('users_data')
       ->condition('name', 'tfa_%', 'LIKE')
       ->execute();
@@ -52,7 +52,7 @@ class TfaCommands extends DrushCommands implements SanitizePluginInterface {
    *
    * {@inheritdoc}
    */
-  public function messages(&$messages, InputInterface $input) {
+  public function messages(array &$messages, InputInterface $input) {
     $messages[] = dt('Remove recovery codes and other user-specific TFA data.');
   }
 

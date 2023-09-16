@@ -10,8 +10,8 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\tfa\TfaUserDataTrait;
 use Drupal\tfa\TfaPluginManager;
 use Drupal\tfa\TfaSetup;
-use Drupal\user\Entity\User;
 use Drupal\user\UserDataInterface;
+use Drupal\user\UserInterface;
 use Drupal\user\UserStorageInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -28,28 +28,28 @@ class TfaSetupForm extends FormBase {
    *
    * @var \Drupal\tfa\TfaPluginManager
    */
-  protected $tfaPluginManager;
+  protected TfaPluginManager $tfaPluginManager;
 
   /**
    * The password hashing service.
    *
    * @var \Drupal\Core\Password\PasswordInterface
    */
-  protected $passwordChecker;
+  protected PasswordInterface $passwordChecker;
 
   /**
    * The mail manager.
    *
    * @var \Drupal\Core\Mail\MailManagerInterface
    */
-  protected $mailManager;
+  protected MailManagerInterface $mailManager;
 
   /**
    * The user storage.
    *
    * @var \Drupal\user\UserStorageInterface
    */
-  protected $userStorage;
+  protected UserStorageInterface $userStorage;
 
   /**
    * TFA Setup form constructor.
@@ -76,7 +76,7 @@ class TfaSetupForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('plugin.manager.tfa'),
       $container->get('user.data'),
@@ -89,14 +89,14 @@ class TfaSetupForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function getFormId() {
+  public function getFormId(): string {
     return 'tfa_setup';
   }
 
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state, User $user = NULL, $method = 'tfa_totp', $reset = 0) {
+  public function buildForm(array $form, FormStateInterface $form_state, UserInterface $user = NULL, string $method = 'tfa_totp', int $reset = 0): array {
     /** @var \Drupal\user\Entity\User $account */
     $account = $this->userStorage->load($this->currentUser()->id());
 
@@ -193,7 +193,7 @@ class TfaSetupForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function validateForm(array &$form, FormStateInterface $form_state) {
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
     /** @var \Drupal\user\Entity\User $user */
     $user = $this->userStorage->load($this->currentUser()->id());
     $storage = $form_state->getStorage();
@@ -240,7 +240,7 @@ class TfaSetupForm extends FormBase {
    * @param \Drupal\Core\Form\FormStateInterface $form_state
    *   The current state of the form.
    */
-  public function cancelForm(array &$form, FormStateInterface $form_state) {
+  public function cancelForm(array &$form, FormStateInterface $form_state): void {
     $account = $form['account']['#value'];
     $storage = $form_state->getStorage();
     $label = $storage['plugin_label'] ?? '';
@@ -251,7 +251,7 @@ class TfaSetupForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function submitForm(array &$form, FormStateInterface $form_state) {
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
     $account = $form['account']['#value'];
     $storage = $form_state->getStorage();
     $values = $form_state->getValues();
@@ -317,7 +317,7 @@ class TfaSetupForm extends FormBase {
   /**
    * Steps eligible for TFA setup.
    */
-  protected function tfaFullSetupSteps() {
+  protected function tfaFullSetupSteps(): array {
     $config = $this->config('tfa.settings');
     $steps = [
       $config->get('default_validation_plugin'),
@@ -345,7 +345,7 @@ class TfaSetupForm extends FormBase {
    * @param bool $skipped_step
    *   Whether the step was skipped.
    */
-  protected function tfaNextSetupStep(FormStateInterface &$form_state, $this_step, TfaSetup $step_class, $skipped_step = FALSE) {
+  protected function tfaNextSetupStep(FormStateInterface &$form_state, string $this_step, TfaSetup $step_class, bool $skipped_step = FALSE): void {
     $storage = $form_state->getStorage();
     // Remove this step from steps left.
     $storage['steps_left'] = array_diff($storage['steps_left'], [$this_step]);

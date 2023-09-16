@@ -24,21 +24,21 @@ class SettingsForm extends ConfigFormBase {
    *
    * @var \Drupal\tfa\TfaPluginManager
    */
-  protected $pluginManager;
+  protected TfaPluginManager $pluginManager;
 
   /**
    * Provides the user data service object.
    *
    * @var \Drupal\user\UserDataInterface
    */
-  protected $userData;
+  protected UserDataInterface $userData;
 
   /**
    * Encryption profile manager to fetch the existing encryption profiles.
    *
    * @var \Drupal\encrypt\EncryptionProfileManagerInterface
    */
-  protected $encryptionProfileManager;
+  protected EncryptionProfileManagerInterface $encryptionProfileManager;
 
   /**
    * Entity Type Manager service.
@@ -73,7 +73,7 @@ class SettingsForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('config.factory'),
       $container->get('plugin.manager.tfa'),
@@ -86,21 +86,21 @@ class SettingsForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public function getFormId() {
+  public function getFormId(): string {
     return 'tfa_settings_form';
   }
 
   /**
    * {@inheritdoc}
    */
-  protected function getEditableConfigNames() {
+  protected function getEditableConfigNames(): array {
     return ['tfa.settings'];
   }
 
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state) {
+  public function buildForm(array $form, FormStateInterface $form_state): array {
     $config = $this->config('tfa.settings');
     $form = [];
 
@@ -453,7 +453,7 @@ class SettingsForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
-  public function submitForm(array &$form, FormStateInterface $form_state) {
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
     $default_validation_plugin = $form_state->getValue('tfa_default_validation_plugin');
     $allowed_validation_plugins = $form_state->getValue('tfa_allowed_validation_plugins');
     // Default validation plugin must always be allowed.

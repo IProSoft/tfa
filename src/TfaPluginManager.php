@@ -4,6 +4,7 @@ namespace Drupal\tfa;
 
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Plugin\DefaultPluginManager;
 
@@ -17,7 +18,7 @@ class TfaPluginManager extends DefaultPluginManager {
    *
    * @var \Drupal\Core\Config\ImmutableConfig
    */
-  protected $tfaSettings;
+  protected ImmutableConfig $tfaSettings;
 
   /**
    * Constructs TfaPluginManager object.
@@ -51,7 +52,7 @@ class TfaPluginManager extends DefaultPluginManager {
    * @return array
    *   Array of validation plugin definitions.
    */
-  public function getValidationDefinitions() {
+  public function getValidationDefinitions(): array {
     return $this->getClassDefinitions('\Drupal\tfa\Plugin\TfaValidationInterface');
   }
 
@@ -64,7 +65,7 @@ class TfaPluginManager extends DefaultPluginManager {
    * @return array
    *   Array of login plugin definitions.
    */
-  public function getLoginDefinitions(bool $active_only = TRUE) {
+  public function getLoginDefinitions(bool $active_only = TRUE): array {
     $plugins = $this->getClassDefinitions('\Drupal\tfa\Plugin\TfaLoginInterface');
     if ($active_only) {
       $login_plugins = $this->tfaSettings->get('login_plugins');
@@ -81,7 +82,7 @@ class TfaPluginManager extends DefaultPluginManager {
    * @return array
    *   Array of send plugin definitions.
    */
-  public function getSendDefinitions() {
+  public function getSendDefinitions(): array {
     return $this->getClassDefinitions('\Drupal\tfa\Plugin\TfaSendInterface');
   }
 
@@ -94,7 +95,7 @@ class TfaPluginManager extends DefaultPluginManager {
    * @return array
    *   Array of plugin definitions.
    */
-  public function getClassDefinitions(string $class) {
+  public function getClassDefinitions(string $class): array {
     $all_plugins = $this->getDefinitions();
     $plugins = [];
 

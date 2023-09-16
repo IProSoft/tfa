@@ -3,6 +3,8 @@
 namespace Drupal\tfa\Form;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Routing\RedirectDestinationInterface;
+use Drupal\Core\TempStore\PrivateTempStore;
 use Drupal\Core\Url;
 use Drupal\tfa\TfaLoginContextTrait;
 use Drupal\tfa\TfaLoginTrait;
@@ -23,19 +25,19 @@ class TfaLoginForm extends UserLoginForm {
    *
    * @var \Drupal\Core\Routing\RedirectDestinationInterface
    */
-  protected $destination;
+  protected RedirectDestinationInterface $destination;
 
   /**
    * The private temporary store.
    *
    * @var \Drupal\Core\TempStore\PrivateTempStore
    */
-  protected $privateTempStore;
+  protected PrivateTempStore $privateTempStore;
 
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): static {
     $instance = parent::create($container);
 
     $instance->tfaPluginManager = $container->get('plugin.manager.tfa');
@@ -52,7 +54,7 @@ class TfaLoginForm extends UserLoginForm {
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state) {
+  public function buildForm(array $form, FormStateInterface $form_state): array {
     $form = parent::buildForm($form, $form_state);
     $form['#submit'][] = '::tfaLoginFormRedirect';
     $form['#cache'] = ['max-age' => 0];
@@ -67,7 +69,7 @@ class TfaLoginForm extends UserLoginForm {
    *
    * {@inheritdoc}
    */
-  public function submitForm(array &$form, FormStateInterface $form_state) {
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
     // The user ID must not be NULL.
     if (empty($uid = $form_state->get('uid'))) {
       return;
@@ -108,7 +110,7 @@ class TfaLoginForm extends UserLoginForm {
    * @param \Drupal\Core\Form\FormStateInterface $form_state
    *   The state of the login form.
    */
-  protected function loginWithTfa(FormStateInterface $form_state) {
+  protected function loginWithTfa(FormStateInterface $form_state): void {
     $user = $this->getUser();
     if ($this->pluginAllowsLogin()) {
       $this->doUserLogin();
@@ -142,7 +144,7 @@ class TfaLoginForm extends UserLoginForm {
    * @param \Drupal\Core\Form\FormStateInterface $form_state
    *   The state of the login form.
    */
-  protected function loginWithoutTfa(FormStateInterface $form_state) {
+  protected function loginWithoutTfa(FormStateInterface $form_state): void {
     // User may be able to skip TFA, depending on module settings and number of
     // prior attempts.
     $remaining = $this->remainingSkips();
@@ -192,7 +194,7 @@ class TfaLoginForm extends UserLoginForm {
    * @param \Drupal\Core\Form\FormStateInterface $form_state
    *   The current form state.
    */
-  public function tfaLoginFormRedirect(array $form, FormStateInterface $form_state) {
+  public function tfaLoginFormRedirect(array $form, FormStateInterface $form_state): void {
     $route = $form_state->getValue('tfa_redirect');
     if (isset($route)) {
       $form_state->setRedirect($route);

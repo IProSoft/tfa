@@ -94,7 +94,7 @@ class TfaRecoveryCodeTest extends UnitTestCase {
    *
    * @throws \Exception
    */
-  protected function getFixture() {
+  protected function getFixture(): TfaRecoveryCode {
     // The plugin calls out to the global \Drupal object, so mock that here.
     $config_factory = $this->getConfigFactoryStub(['tfa.settings' => $this->tfaSettings]);
     $container = new ContainerBuilder();
@@ -119,7 +119,13 @@ class TfaRecoveryCodeTest extends UnitTestCase {
    * @covers ::getCodes
    * @covers ::validate
    */
-  public function testReadyCodesValidate() {
+  public function testReadyCodesValidate(): void {
+    $this->tfaSettings = [
+      'encryption' => 'foo',
+      'default_validation_plugin' => 'bar',
+    ];
+    $this->encryptionProfileManager->method('getEncryptionProfile')->with('foo')->willReturn($this->encryptionProfile);
+
     // No codes, means it isn't ready.
     $fixture = $this->getFixture();
     $this->assertFalse($fixture->ready());
@@ -138,7 +144,6 @@ class TfaRecoveryCodeTest extends UnitTestCase {
       'encryption' => 'foo',
       'default_validation_plugin' => 'bar',
     ];
-    $this->encryptionProfileManager->method('getEncryptionProfile')->with('foo')->willReturn($this->encryptionProfile);
     $fixture = $this->getFixture();
     $this->assertTrue($fixture->ready());
 

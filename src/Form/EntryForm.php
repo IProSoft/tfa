@@ -2,10 +2,12 @@
 
 namespace Drupal\tfa\Form;
 
+use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Url;
+use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\tfa\TfaPluginManager;
 use Drupal\user\UserDataInterface;
 use Drupal\user\UserFloodControlInterface;
@@ -22,63 +24,63 @@ class EntryForm extends FormBase {
    *
    * @var \Drupal\tfa\TfaPluginManager
    */
-  protected $tfaPluginManager;
+  protected TfaPluginManager $tfaPluginManager;
 
   /**
    * The validation plugin object.
    *
    * @var \Drupal\tfa\Plugin\TfaValidationInterface
    */
-  protected $tfaValidationPlugin;
+  protected TfaValidationInterface $tfaValidationPlugin;
 
   /**
    * The login plugins.
    *
-   * @var \Drupal\tfa\Plugin\TfaLoginInterface
+   * @var \Drupal\tfa\Plugin\TfaLoginInterface[]
    */
-  protected $tfaLoginPlugins;
+  protected array $tfaLoginPlugins = [];
 
   /**
    * TFA configuration object.
    *
    * @var \Drupal\Core\Config\ImmutableConfig
    */
-  protected $tfaSettings;
+  protected ImmutableConfig $tfaSettings;
 
   /**
    * The user flood control service.
    *
    * @var \Drupal\user\UserFloodControlInterface
    */
-  protected $flood;
+  protected UserFloodControlInterface $flood;
 
   /**
    * The flood control identifier.
    *
    * @var string
    */
-  protected $floodIdentifier;
+  protected string $floodIdentifier;
 
   /**
    * The date formatter service.
    *
    * @var \Drupal\Core\Datetime\DateFormatterInterface
    */
-  protected $dateFormatter;
+  protected DateFormatterInterface $dateFormatter;
 
   /**
    * User data service.
    *
    * @var \Drupal\user\UserDataInterface
    */
-  protected $userData;
+  protected UserDataInterface $userData;
 
   /**
    * The user storage.
    *
    * @var \Drupal\user\UserStorageInterface
    */
-  protected $userStorage;
+  protected UserStorageInterface $userStorage;
 
   /**
    * EntryForm constructor.
@@ -111,7 +113,7 @@ class EntryForm extends FormBase {
    *
    * @return static
    */
-  public static function create(ContainerInterface $container) {
+  public static function create(ContainerInterface $container): static {
     return new static(
       $container->get('plugin.manager.tfa'),
       $container->get('user.flood_control'),
@@ -124,14 +126,14 @@ class EntryForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function getFormId() {
+  public function getFormId(): string {
     return 'tfa_entry_form';
   }
 
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state, $uid = NULL, string $hash = '') {
+  public function buildForm(array $form, FormStateInterface $form_state, ?int $uid = NULL, string $hash = ''): array {
     $alternate_plugin = $this->getRequest()->get('plugin');
     $validation_plugin_definitions = $this->tfaPluginManager->getValidationDefinitions();
     $user_settings = $this->userData->get('tfa', $uid, 'tfa_user_settings');
@@ -217,7 +219,7 @@ class EntryForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function validateForm(array &$form, FormStateInterface $form_state) {
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
     $values = $form_state->getValues();
     $window = ($this->tfaSettings->get('tfa_flood_window')) ?: 300;
     $threshold = ($this->tfaSettings->get('tfa_flood_threshold')) ?: 6;
@@ -262,7 +264,7 @@ class EntryForm extends FormBase {
    *
    * {@inheritdoc}
    */
-  public function submitForm(array &$form, FormStateInterface $form_state) {
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
     $user = $form_state->getValue('account');
     // @todo This could be improved with EventDispatcher.
     if (!empty($this->tfaLoginPlugins)) {
@@ -285,7 +287,7 @@ class EntryForm extends FormBase {
   /**
    * Run TFA process finalization.
    */
-  protected function finalize() {
+  protected function finalize(): void {
     // Invoke plugin finalize.
     if (method_exists($this->tfaValidationPlugin, 'finalize')) {
       $this->tfaValidationPlugin->finalize();

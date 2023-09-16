@@ -40,14 +40,14 @@ class TfaTestLoginPlugin extends TfaBasePlugin implements TfaLoginInterface {
   /**
    * {@inheritdoc}
    */
-  public function loginAllowed() {
+  public function loginAllowed(): bool {
     return self::isLoginAllowed();
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getForm(array $form, FormStateInterface $form_state) {
+  public function getForm(array $form, FormStateInterface $form_state): array {
     $form['tfa_test_login_plugin_checkbox'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('This is a test plugin!'),
@@ -58,7 +58,8 @@ class TfaTestLoginPlugin extends TfaBasePlugin implements TfaLoginInterface {
   /**
    * {@inheritdoc}
    */
-  public function validateForm(array $form, FormStateInterface $form_state) {
+  public function validateForm(array $form, FormStateInterface $form_state): bool {
+    return TRUE;
   }
 
 }

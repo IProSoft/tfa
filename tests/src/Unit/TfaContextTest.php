@@ -122,7 +122,7 @@ class TfaContextTest extends UnitTestCase {
   /**
    * @covers ::getUser
    */
-  public function testGetUser() {
+  public function testGetUser(): void {
     $fixture = $this->getFixture();
     $this->assertEquals(3, $fixture->getUser()->id());
   }
@@ -130,7 +130,7 @@ class TfaContextTest extends UnitTestCase {
   /**
    * @covers ::isTfaDisabled
    */
-  public function testIsTfaDisabled() {
+  public function testIsTfaDisabled(): void {
     // Defaults to true with empty mocked services.
     $fixture = $this->getFixture();
     $this->assertTrue($fixture->isTfaDisabled());
@@ -189,7 +189,7 @@ class TfaContextTest extends UnitTestCase {
   /**
    * @covers ::isReady
    */
-  public function testIsReady() {
+  public function testIsReady(): void {
     // Not ready.
     $settings = [
       'default_validation_plugin' => FALSE,
@@ -224,7 +224,7 @@ class TfaContextTest extends UnitTestCase {
   /**
    * @covers ::remainingSkips
    */
-  public function testRemainingSkips() {
+  public function testRemainingSkips(): void {
     // No allowed skips.
     $settings = [
       'default_validation_plugin' => FALSE,

@@ -3,6 +3,7 @@
 namespace Drupal\tfa;
 
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Config\ImmutableConfig;
 use Drupal\user\UserInterface;
 
 /**
@@ -25,21 +26,21 @@ trait TfaLoginContextTrait {
    *
    * @var \Drupal\tfa\TfaPluginManager
    */
-  protected $tfaPluginManager;
+  protected TfaPluginManager $tfaPluginManager;
 
   /**
    * Tfa settings config object.
    *
    * @var \Drupal\Core\Config\ImmutableConfig
    */
-  protected $tfaSettings;
+  protected ImmutableConfig $tfaSettings;
 
   /**
    * Entity for the user that is attempting to login.
    *
-   * @var \Drupal\user\UserInterface
+   * @var \Drupal\user\UserInterface|null
    */
-  protected $user;
+  protected ?UserInterface $user;
 
   /**
    * Set the user object.
@@ -47,17 +48,17 @@ trait TfaLoginContextTrait {
    * @param \Drupal\user\UserInterface $user
    *   The entity object of the user attempting to log in.
    */
-  public function setUser(UserInterface $user) {
+  public function setUser(UserInterface $user): void {
     $this->user = $user;
   }
 
   /**
    * Get the user object.
    *
-   * @return \Drupal\user\UserInterface
+   * @return \Drupal\user\UserInterface|null
    *   The entity object of the user attempting to log in.
    */
-  public function getUser() {
+  public function getUser(): ?UserInterface {
     return $this->user;
   }
 
@@ -67,7 +68,7 @@ trait TfaLoginContextTrait {
    * @return bool
    *   TRUE if TFA is disabled.
    */
-  public function isTfaDisabled() {
+  public function isTfaDisabled(): bool {
     // Global TFA settings take precedence.
     if (!($this->tfaSettings->get('enabled')) || empty($this->tfaSettings->get('default_validation_plugin'))) {
       return TRUE;
@@ -90,7 +91,7 @@ trait TfaLoginContextTrait {
    * @return bool
    *   TRUE if Validation Plugin exists and is ready for use.
    */
-  public function isReady() {
+  public function isReady(): bool {
     // If possible, set up an instance of tfaValidationPlugin and the user's
     // list of plugins.
     $default_validation_plugin = $this->tfaSettings->get('default_validation_plugin');
@@ -117,7 +118,7 @@ trait TfaLoginContextTrait {
    *   FALSE if users are never allowed to log in without setting up TFA.
    *   The remaining number of times user may log in without setting up TFA.
    */
-  public function remainingSkips() {
+  public function remainingSkips(): int|FALSE {
     $allowed_skips = intval($this->tfaSettings->get('validation_skip'));
     // Skipping TFA setup is not allowed.
     if (!$allowed_skips) {
@@ -132,7 +133,7 @@ trait TfaLoginContextTrait {
   /**
    * Increment the count of user logins without setting up TFA.
    */
-  public function hasSkipped() {
+  public function hasSkipped(): void {
     $user_tfa_data = $this->tfaGetTfaData($this->user->id());
     $validation_skipped = $user_tfa_data['validation_skipped'] ?? 0;
     $user_tfa_data['validation_skipped'] = $validation_skipped + 1;
@@ -147,7 +148,7 @@ trait TfaLoginContextTrait {
    * @return bool
    *   TRUE if login allowed otherwise FALSE.
    */
-  public function pluginAllowsLogin() {
+  public function pluginAllowsLogin(): bool {
     $login_definitions = $this->tfaPluginManager->getLoginDefinitions();
     if (!empty($login_definitions)) {
       foreach ($login_definitions as $plugin_id => $definition) {
@@ -170,7 +171,7 @@ trait TfaLoginContextTrait {
   /**
    * Wrapper for user_login_finalize().
    */
-  public function doUserLogin() {
+  public function doUserLogin(): void {
     // @todo Set a hash mark to indicate TFA authorization has passed.
     user_login_finalize($this->user);
   }

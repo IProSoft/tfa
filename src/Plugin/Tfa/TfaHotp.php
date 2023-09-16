@@ -9,6 +9,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Url;
+use Drupal\encrypt\EncryptionProfileInterface;
 use Drupal\encrypt\EncryptionProfileManagerInterface;
 use Drupal\encrypt\EncryptServiceInterface;
 use Drupal\encrypt\Exception\EncryptException;
@@ -45,72 +46,72 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
   /**
    * Object containing the external validation library.
    *
-   * @var object
+   * @var \StdClass
    */
-  public $auth;
+  public \StdClass $auth;
 
   /**
    * The counter window in which the validation should be done.
    *
    * @var int
    */
-  protected $counterWindow;
+  protected int $counterWindow;
 
   /**
    * Whether or not the prefix should use the site name.
    *
    * @var bool
    */
-  protected $siteNamePrefix;
+  protected bool $siteNamePrefix;
 
   /**
    * Name prefix.
    *
    * @var string
    */
-  protected $namePrefix;
+  protected string $namePrefix;
 
   /**
    * Configurable name of the issuer.
    *
    * @var string
    */
-  protected $issuer;
+  protected string $issuer;
 
   /**
    * The Datetime service.
    *
    * @var \Drupal\Component\Datetime\TimeInterface
    */
-  protected $time;
+  protected TimeInterface $time;
 
   /**
    * The user storage.
    *
    * @var \Drupal\user\UserStorageInterface
    */
-  protected $userStorage;
+  protected UserStorageInterface $userStorage;
 
   /**
    * Un-encrypted seed.
    *
    * @var string
    */
-  protected $seed;
+  protected string $seed;
 
   /**
    * Encryption profile.
    *
-   * @var \Drupal\encrypt\EncryptionProfileManagerInterface
+   * @var \Drupal\encrypt\EncryptionProfileInterface|null
    */
-  protected $encryptionProfile;
+  protected ?EncryptionProfileInterface $encryptionProfile;
 
   /**
    * Encryption service.
    *
-   * @var \Drupal\encrypt\EncryptService
+   * @var \Drupal\encrypt\EncryptServiceInterface
    */
-  protected $encryptService;
+  protected EncryptServiceInterface $encryptService;
 
   /**
    * Constructs a new Tfa plugin object.
@@ -134,7 +135,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
    * @param \Drupal\user\UserStorageInterface $user_storage
    *   The user storage.
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EncryptServiceInterface $encrypt_service, ConfigFactoryInterface $config_factory, TimeInterface $time, UserStorageInterface $user_storage) {
+  public function __construct(array $configuration, string $plugin_id, $plugin_definition, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EncryptServiceInterface $encrypt_service, ConfigFactoryInterface $config_factory, TimeInterface $time, UserStorageInterface $user_storage) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
 
     $this->auth = new \StdClass();
@@ -167,7 +168,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     return new static(
       $configuration,
       $plugin_id,
@@ -184,14 +185,14 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
   /**
    * {@inheritdoc}
    */
-  public function ready() {
+  public function ready(): bool {
     return ($this->getSeed() !== FALSE);
   }
 
   /**
    * {@inheritdoc}
    */
-  public function getForm(array $form, FormStateInterface $form_state) {
+  public function getForm(array $form, FormStateInterface $form_state): array {
     $message = $this->t('Verification code is application generated and @length digits long.', ['@length' => $this->codeLength]);
     if ($this->getUserData('tfa', 'tfa_recovery_code', $this->uid)) {
       $message .= '<br/>' . $this->t("Can't access your account? Use one of your recovery codes.");
@@ -223,7 +224,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
    * @return array
    *   Form array specific for this validation plugin.
    */
-  public function buildConfigurationForm() {
+  public function buildConfigurationForm(): array {
     $settings_form['counter_window'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Counter Window'),
@@ -266,7 +267,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
   /**
    * {@inheritdoc}
    */
-  public function validateForm(array $form, FormStateInterface $form_state) {
+  public function validateForm(array $form, FormStateInterface $form_state): bool {
     $values = $form_state->getValues();
     if (!$this->validate($values['code'])) {
       $this->errorMessages['code'] = $this->t('Invalid application code. Please try again.');
@@ -292,7 +293,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
    * @return bool
    *   True if validation was successful otherwise false.
    */
-  public function validateRequest($code) {
+  public function validateRequest($code): bool {
     if ($this->validate($code)) {
       $this->storeAcceptedCode($code);
       return TRUE;
@@ -303,7 +304,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
   /**
    * {@inheritdoc}
    */
-  protected function validate($code) {
+  protected function validate($code): bool {
     // Strip whitespace.
     $code = preg_replace('/\s+/', '', $code);
     if (!$this->alreadyAcceptedCode($code)) {
@@ -319,10 +320,10 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
   /**
    * Get seed for this account.
    *
-   * @return string
+   * @return false|string
    *   Decrypted account OTP seed or FALSE if none exists.
    */
-  protected function getSeed() {
+  protected function getSeed(): FALSE|string {
     // Lookup seed for account and decrypt.
     $result = $this->getUserData('tfa', $this->pluginId . '_seed', $this->uid);
 
@@ -345,7 +346,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
    * @throws \Drupal\encrypt\Exception\EncryptException
    *   Can throw an EncryptException.
    */
-  public function storeSeed($seed) {
+  public function storeSeed(string $seed): void {
     // Encrypt seed for storage.
     $encrypted = $this->encryptService->encrypt($seed, $this->encryptionProfile);
 
@@ -369,7 +370,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
   /**
    * Delete the seed of the current validated user.
    */
-  protected function deleteSeed() {
+  protected function deleteSeed(): void {
     $this->deleteUserData('tfa', $this->pluginId . '_seed', $this->uid);
   }
 
@@ -379,7 +380,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
    * @return int
    *   The current value of the HOTP counter, or 1 if no value was found.
    */
-  public function getHotpCounter() {
+  public function getHotpCounter(): int {
     return ($this->getUserData('tfa', $this->pluginId . '_counter', $this->uid)) ?: 1;
   }
 
@@ -388,7 +389,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
   /**
    * {@inheritdoc}
    */
-  public function getSetupForm(array $form, FormStateInterface $form_state) {
+  public function getSetupForm(array $form, FormStateInterface $form_state): array {
     $help_links = $this->getHelpLinks();
 
     $items = [];
@@ -442,7 +443,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
   /**
    * {@inheritdoc}
    */
-  public function validateSetupForm(array $form, FormStateInterface $form_state) {
+  public function validateSetupForm(array $form, FormStateInterface $form_state): bool {
     if (!$this->validateSetup($form_state->getValue('code'))) {
       $this->errorMessages['code'] = $this->t('Invalid application code. Please try again.');
       return FALSE;
@@ -452,9 +453,12 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
   }
 
   /**
-   * {@inheritdoc}
+   * Validate a token before it is saved.
+   *
+   * @param string $code
+   *   The code being validated.
    */
-  protected function validateSetup($code) {
+  protected function validateSetup(string $code): bool {
     // The counter is set as 1 because that is the initial value.
     // This ensures that things work even if we reset the application.
     $code = preg_replace('/\s+/', '', $code);
@@ -466,7 +470,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
   /**
    * {@inheritdoc}
    */
-  public function submitSetupForm(array $form, FormStateInterface $form_state) {
+  public function submitSetupForm(array $form, FormStateInterface $form_state): bool {
     // Write seed for user.
     try {
       $this->storeSeed($this->seed);
@@ -483,7 +487,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
    * @return string
    *   QR-code uri.
    */
-  protected function getQrCodeUri() {
+  protected function getQrCodeUri(): string {
     return (new QRCode)->render('otpauth://hotp/' . $this->accountName() . '?secret=' . $this->seed . '&counter=1&issuer=' . urlencode($this->issuer));
   }
 
@@ -493,7 +497,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
    * @return string
    *   Un-encrypted seed.
    */
-  protected function createSeed() {
+  protected function createSeed(): string {
     return $this->auth->ga->generateRandom();
   }
 
@@ -503,7 +507,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
    * @param string $seed
    *   The OTP secret key.
    */
-  public function setSeed($seed) {
+  public function setSeed(string $seed): void {
     $this->seed = $seed;
   }
 
@@ -513,7 +517,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
    * @return string
    *   URL encoded string.
    */
-  protected function accountName() {
+  protected function accountName(): string {
     /** @var \Drupal\user\Entity\User $account */
     $account = $this->userStorage->load($this->configuration['uid']);
     $prefix = $this->siteNamePrefix ? preg_replace('@[^a-z0-9-]+@', '-', strtolower(\Drupal::config('system.site')->get('name'))) : $this->namePrefix;
@@ -523,7 +527,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
   /**
    * {@inheritdoc}
    */
-  public function getOverview(array $params) {
+  public function getOverview(array $params): array {
     $plugin_text = $this->t('Validation Plugin: @plugin',
       [
         '@plugin' => str_replace(' Setup', '', $this->getLabel()),

@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\tfa\Functional;
 
+use Drupal\tfa\Plugin\Tfa\TfaHotp;
+use Drupal\user\Entity\User;
 use ParagonIE\ConstantTime\Encoding;
 
 /**
@@ -16,21 +18,21 @@ class TfaHotpSetupPluginTest extends TfaTestBase {
    *
    * @var \Drupal\user\Entity\User
    */
-  public $userAccount;
+  public User $userAccount;
 
   /**
    * Validation plugin ID.
    *
    * @var string
    */
-  public $validationPluginId = 'tfa_hotp';
+  public string $validationPluginId = 'tfa_hotp';
 
   /**
    * Instance of the setup plugin for the $validationPluginId.
    *
    * @var \Drupal\tfa\Plugin\Tfa\TfaHotp
    */
-  public $setupPlugin;
+  public TfaHotp $setupPlugin;
 
   /**
    * {@inheritdoc}
@@ -60,7 +62,7 @@ class TfaHotpSetupPluginTest extends TfaTestBase {
   /**
    * Test that the overview page exists for a standard user.
    */
-  public function testTfaOverviewExists() {
+  public function testTfaOverviewExists(): void {
     $this->drupalGet('user/' . $this->userAccount->id() . '/security/tfa');
     $assert = $this->assertSession();
     $assert->statusCodeEquals(200);
@@ -70,7 +72,7 @@ class TfaHotpSetupPluginTest extends TfaTestBase {
   /**
    * Test setting up the tfa_test_plugins_validation plugin as a generic user.
    */
-  public function testPluginSetup() {
+  public function testPluginSetup(): void {
     $this->drupalGet('user/' . $this->userAccount->id() . '/security/tfa/' . $this->validationPluginId);
     $assert = $this->assertSession();
     $assert->statusCodeEquals(200);

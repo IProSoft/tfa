@@ -9,6 +9,7 @@ use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Url;
+use Drupal\encrypt\EncryptionProfileInterface;
 use Drupal\encrypt\EncryptionProfileManagerInterface;
 use Drupal\encrypt\EncryptServiceInterface;
 use Drupal\tfa\Plugin\TfaSetupInterface;
@@ -39,28 +40,28 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
    *
    * @var int
    */
-  protected $codeLimit = 10;
+  protected int $codeLimit = 10;
 
   /**
    * Encryption profile.
    *
-   * @var \Drupal\encrypt\EncryptionProfileManagerInterface
+   * @var \Drupal\encrypt\EncryptionProfileInterface|null
    */
-  protected $encryptionProfile;
+  protected ?EncryptionProfileInterface $encryptionProfile;
 
   /**
    * Encryption service.
    *
-   * @var \Drupal\encrypt\EncryptService
+   * @var \Drupal\encrypt\EncryptServiceInterface
    */
-  protected $encryptService;
+  protected EncryptServiceInterface $encryptService;
 
   /**
    * Current user.
    *
    * @var \Drupal\Core\Session\AccountProxyInterface
    */
-  protected $currentUser;
+  protected AccountProxyInterface $currentUser;
 
   /**
    * Constructs a new Tfa plugin object.
@@ -82,7 +83,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
    * @param \Drupal\Core\Session\AccountProxyInterface $current_user
    *   The current user.
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EncryptServiceInterface $encrypt_service, ConfigFactoryInterface $config_factory, AccountProxyInterface $current_user) {
+  public function __construct(array $configuration, string $plugin_id, $plugin_definition, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EncryptServiceInterface $encrypt_service, ConfigFactoryInterface $config_factory, AccountProxyInterface $current_user) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
 
     $this->userData = $user_data;
@@ -98,7 +99,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     return new static(
       $configuration,
       $plugin_id,
@@ -114,7 +115,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
   /**
    * {@inheritdoc}
    */
-  public function ready() {
+  public function ready(): bool {
     $codes = $this->getCodes();
     return !empty($codes);
   }
@@ -130,7 +131,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
    * @return bool
    *   Returns true if the access is allowed.
    */
-  public function allowUserSetupAccess(RouteMatchInterface $route, AccountInterface $account) {
+  public function allowUserSetupAccess(RouteMatchInterface $route, AccountInterface $account): bool {
     // Only allow user setup access to the 'show codes' if user is self.
     return (($route->getRouteName() !== 'tfa.validation.setup') || ($this->uid === $account->id()));
   }
@@ -138,7 +139,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
   /**
    * {@inheritdoc}
    */
-  public function getForm(array $form, FormStateInterface $form_state) {
+  public function getForm(array $form, FormStateInterface $form_state): array {
     $form['code'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Enter one of your recovery codes'),
@@ -161,7 +162,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
    * @return array
    *   Form array specific for this validation plugin.
    */
-  public function buildConfigurationForm() {
+  public function buildConfigurationForm(): array {
     $settings_form['recovery_codes_amount'] = [
       '#type' => 'number',
       '#title' => $this->t('Recovery Codes Amount'),
@@ -178,7 +179,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
   /**
    * {@inheritdoc}
    */
-  public function validateForm(array $form, FormStateInterface $form_state) {
+  public function validateForm(array $form, FormStateInterface $form_state): bool {
     $values = $form_state->getValues();
     return $this->validate($values['code']);
   }
@@ -192,7 +193,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
    * @return bool
    *   True if validation was successful otherwise false.
    */
-  public function validateRequest($code) {
+  public function validateRequest($code): bool {
     if ($this->validate($code)) {
       $this->storeAcceptedCode($code);
       return TRUE;
@@ -209,7 +210,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
    *
    * @throws \Exception
    */
-  public function generateCodes() {
+  public function generateCodes(): array {
     $codes = [];
 
     for ($i = 0; $i < $this->codeLimit; $i++) {
@@ -231,7 +232,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
    * @throws \Drupal\encrypt\Exception\EncryptionMethodCanNotDecryptException
    * @throws \Drupal\encrypt\Exception\EncryptException
    */
-  public function getCodes() {
+  public function getCodes(): array {
     $codes = $this->getUserData('tfa', $this->pluginId, $this->uid) ?: [];
     array_walk($codes, function (&$v, $k) {
       $v = $this->encryptService->decrypt($v, $this->encryptionProfile);
@@ -247,7 +248,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
    *
    * @throws \Drupal\encrypt\Exception\EncryptException
    */
-  public function storeCodes(array $codes) {
+  public function storeCodes(array $codes): void {
     $this->deleteCodes();
 
     // Encrypt code for storage.
@@ -262,7 +263,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
   /**
    * Delete existing codes.
    */
-  protected function deleteCodes() {
+  protected function deleteCodes(): void {
     // Delete any existing codes.
     $this->deleteUserData('tfa', $this->pluginId, $this->uid);
   }
@@ -270,7 +271,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
   /**
    * {@inheritdoc}
    */
-  protected function validate($code) {
+  protected function validate(string $code): bool {
     // Get codes and compare.
     $codes = $this->getCodes();
     if (empty($codes)) {
@@ -296,7 +297,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
   /**
    * {@inheritdoc}
    */
-  public function getOverview(array $params) {
+  public function getOverview(array $params): array {
     $ret = [
       'heading' => [
         '#type' => 'html_tag',
@@ -357,7 +358,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
    * @return array
    *   Form API array.
    */
-  public function getSetupForm(array $form, FormStateInterface $form_state, $reset = 0) {
+  public function getSetupForm(array $form, FormStateInterface $form_state, int $reset = 0): array {
     $codes = $this->getCodes();
 
     // If $reset has a value, we're setting up new codes.
@@ -400,7 +401,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
   /**
    * {@inheritdoc}
    */
-  public function validateSetupForm(array $form, FormStateInterface $form_state) {
+  public function validateSetupForm(array $form, FormStateInterface $form_state): bool {
     if (!empty($form_state->getValue('recovery_codes'))) {
       return TRUE;
     }
@@ -411,7 +412,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, T
   /**
    * {@inheritdoc}
    */
-  public function submitSetupForm(array $form, FormStateInterface $form_state) {
+  public function submitSetupForm(array $form, FormStateInterface $form_state): bool {
     $this->storeCodes($form_state->getValue('recovery_codes'));
     return TRUE;
   }

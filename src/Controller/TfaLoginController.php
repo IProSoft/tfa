@@ -8,7 +8,7 @@ use Drupal\Core\Session\AccountInterface;
 use Drupal\tfa\TfaLoginTrait;
 use Drupal\user\Entity\User;
 use Drupal\user\UserInterface;
-
+use Symfony\Component\DependencyInjection\ContainerInterface;
 /**
  * Provides access control on the verification form.
  *
@@ -16,6 +16,35 @@ use Drupal\user\UserInterface;
  */
 class TfaLoginController {
   use TfaLoginTrait;
+
+ /**
+   * The tempstore service.
+   *
+   * @var \Drupal\Core\TempStore\PrivateTempStore
+   */
+  private $tempStore;
+
+   /**
+   * The TFA plugin manager.
+   *
+   * @var \Drupal\tfa\Plugin\TfaValidationPluginManager
+   */
+  private $tfaPluginManager;
+
+  /**
+   * Constructs a new TfaLoginController object.
+   *
+   * @param \Drupal\Core\Routing\RouteMatchInterface $route
+   *   The route to be checked.
+   * @param \Drupal\Core\Session\AccountInterface $account
+   *   The current logged-in user, if any.
+   * @param \Symfony\Component\DependencyInjection\ContainerInterface $container
+   *   The dependency injection container.
+   */
+  public function __construct(RouteMatchInterface $route, AccountInterface $account, ContainerInterface $container) {
+    $this->tempStore = $container->get('tempstore.private');
+    $this->tfaPluginManager = $container->get('plugin.manager.tfa');
+  }
 
   /**
    * Denies access unless user matches hash value.
@@ -38,7 +67,7 @@ class TfaLoginController {
     $uid = (int) $route->getParameter('uid');
 
     // If stored uid is invalid, the tfa process didn't start in this session.
-    $temp_store = \Drupal::service('tempstore.private')->get('tfa');
+    $temp_store =  $this->tempStore;
     $uid_check = $temp_store->get('tfa-entry-uid');
     if (!is_numeric($uid_check) || ($uid !== (int) $uid_check)) {
       return $access->andIf(AccessResult::forbidden('Invalid session.'));
@@ -120,7 +149,7 @@ class TfaLoginController {
     if (!$is_self) {
       $method = $route->getParameter('method');
       if (!empty($method)) {
-        $plugin = \Drupal::service('plugin.manager.tfa')->createInstance($method, ['uid' => $target_user->id()]);
+        $plugin =  $this->tfaPluginManager->createInstance($method, ['uid' => $target_user->id()]);
         if (method_exists($plugin, 'allowUserSetupAccess')) {
           $ret = $plugin->allowUserSetupAccess($route, $account);
           if ($ret === FALSE) {

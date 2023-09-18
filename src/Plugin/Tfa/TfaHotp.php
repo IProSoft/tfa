@@ -114,6 +114,13 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
   protected EncryptServiceInterface $encryptService;
 
   /**
+   * The configuration factory.
+   *
+   * @var \Drupal\Core\Config\ConfigFactoryInterface
+   */
+  protected $configFactory;
+
+  /**
    * Constructs a new Tfa plugin object.
    *
    * @param array $configuration
@@ -141,6 +148,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
     $this->auth = new \StdClass();
     $this->auth->otp = new Otp();
     $this->auth->ga = new GoogleAuthenticator();
+    $this->configFactory = $config_factory;
     $plugin_settings = $config_factory->get('tfa.settings')->get('validation_plugin_settings');
     $settings = $plugin_settings[$plugin_id] ?? [];
     $settings = array_replace([
@@ -520,7 +528,7 @@ class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupI
   protected function accountName(): string {
     /** @var \Drupal\user\Entity\User $account */
     $account = $this->userStorage->load($this->configuration['uid']);
-    $prefix = $this->siteNamePrefix ? preg_replace('@[^a-z0-9-]+@', '-', strtolower(\Drupal::config('system.site')->get('name'))) : $this->namePrefix;
+    $prefix = $this->siteNamePrefix ? preg_replace('@[^a-z0-9-]+@', '-', strtolower($this->configFactory->get('system.site')->get('name'))) : $this->namePrefix;
     return urlencode((!empty($prefix) ? $prefix . '-' : '') . $account->getAccountName());
   }
 

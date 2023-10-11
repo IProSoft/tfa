@@ -6,7 +6,8 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RedirectDestinationInterface;
 use Drupal\Core\TempStore\PrivateTempStore;
 use Drupal\Core\Url;
-use Drupal\tfa\TfaLoginContextTrait;
+use Drupal\tfa\TfaLoginContext;
+use Drupal\tfa\TfaLoginContextFactory;
 use Drupal\tfa\TfaLoginTrait;
 use Drupal\user\Form\UserLoginForm;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -17,7 +18,6 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * @noinspection PhpInternalEntityUsedInspection
  */
 class TfaLoginForm extends UserLoginForm {
-  use TfaLoginContextTrait;
   use TfaLoginTrait;
 
   /**
@@ -35,18 +35,28 @@ class TfaLoginForm extends UserLoginForm {
   protected PrivateTempStore $privateTempStore;
 
   /**
+   * TFA context factory.
+   *
+   * @var \Drupal\tfa\TfaLoginContextFactory
+   */
+  protected TfaLoginContextFactory $tfaLoginContextFactory;
+
+  /**
+   * The TfaLoginContext for the request.
+   *
+   * @var \Drupal\tfa\TfaLoginContext
+   */
+  protected TfaLoginContext $loginContext;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): static {
     $instance = parent::create($container);
 
-    $instance->tfaPluginManager = $container->get('plugin.manager.tfa');
-    $instance->tfaSettings = $container->get('config.factory')->get('tfa.settings');
-
-    $instance->userData = $container->get('user.data');
-
     $instance->destination = $container->get('redirect.destination');
     $instance->privateTempStore = $container->get('tempstore.private')->get('tfa');
+    $instance->tfaLoginContextFactory = $container->get('tfa.login_context_factory');
 
     return $instance;
   }
@@ -78,7 +88,7 @@ class TfaLoginForm extends UserLoginForm {
     // Similar to tfa_user_login() but not required to force user logout.
     /** @var \Drupal\user\UserInterface $user */
     $user = $this->userStorage->load($uid);
-    $this->setUser($user);
+    $this->loginContext = $this->tfaLoginContextFactory->createContextFromUser($user);
 
     /* Uncomment when things go wrong and you get logged out.
     user_login_finalize($user);
@@ -87,13 +97,13 @@ class TfaLoginForm extends UserLoginForm {
      */
 
     // Stop processing if Tfa is not enabled.
-    if ($this->isTfaDisabled()) {
+    if ($this->loginContext->isTfaDisabled()) {
       parent::submitForm($form, $form_state);
     }
     else {
       // Setup TFA.
-      if ($this->isReady()) {
-        $this->loginWithTfa($form_state);
+      if ($this->loginContext->isReady()) {
+        $this->loginWithTfa($form_state, $this->loginContext);
       }
       else {
         $this->loginWithoutTfa($form_state);
@@ -111,9 +121,9 @@ class TfaLoginForm extends UserLoginForm {
    *   The state of the login form.
    */
   protected function loginWithTfa(FormStateInterface $form_state): void {
-    $user = $this->getUser();
-    if ($this->pluginAllowsLogin()) {
-      $this->doUserLogin();
+    $user = $this->loginContext->getUser();
+    if ($this->loginContext->pluginAllowsLogin()) {
+      $this->loginContext->doUserLogin();
       $this->messenger()->addStatus($this->t('You have logged in on a trusted browser.'));
       $form_state->setRedirect('<front>');
     }
@@ -147,9 +157,9 @@ class TfaLoginForm extends UserLoginForm {
   protected function loginWithoutTfa(FormStateInterface $form_state): void {
     // User may be able to skip TFA, depending on module settings and number of
     // prior attempts.
-    $remaining = $this->remainingSkips();
+    $remaining = $this->loginContext->remainingSkips();
     if ($remaining) {
-      $user = $this->getUser();
+      $user = $this->loginContext->getUser();
       if ($user->hasPermission('setup own tfa')) {
         $tfa_setup_link = Url::fromRoute('tfa.overview', [
           'user' => $user->id(),
@@ -171,8 +181,8 @@ class TfaLoginForm extends UserLoginForm {
         );
         $this->messenger()->addError($message);
       }
-      $this->hasSkipped();
-      $this->doUserLogin();
+      $this->loginContext->hasSkipped();
+      $this->loginContext->doUserLogin();
       $form_state->setRedirect('<front>');
     }
     else {

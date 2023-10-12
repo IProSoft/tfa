@@ -9,6 +9,8 @@ use Drupal\Core\Form\FormStateInterface;
  *
  * Validation plugins interact with the Tfa form processes to provide code entry
  * and validate submitted codes.
+ *
+ * @api
  */
 interface TfaValidationInterface {
 

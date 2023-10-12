@@ -15,7 +15,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 /**
  * TFA account setup overview page.
  */
-class TfaOverviewForm extends FormBase {
+final class TfaOverviewForm extends FormBase {
   use TfaUserDataTrait;
 
   /**

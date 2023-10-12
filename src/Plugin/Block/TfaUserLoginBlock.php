@@ -22,7 +22,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   category = @Translation("Forms")
  * )
  */
-class TfaUserLoginBlock extends UserLoginBlock {
+final class TfaUserLoginBlock extends UserLoginBlock {
 
   /**
    * The config factory.

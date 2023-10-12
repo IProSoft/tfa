@@ -9,6 +9,8 @@ use Drupal\Core\Form\FormStateInterface;
  *
  * Login plugins interact with the Tfa loginAllowed() process prior to starting
  * a TFA process.
+ *
+ * @api
  */
 interface TfaLoginInterface {
 

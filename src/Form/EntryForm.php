@@ -17,7 +17,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 /**
  * TFA entry form.
  */
-class EntryForm extends FormBase {
+final class EntryForm extends FormBase {
 
   /**
    * The TFA plugin manager.

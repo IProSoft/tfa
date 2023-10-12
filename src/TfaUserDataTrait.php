@@ -6,6 +6,8 @@ use Drupal\user\UserDataInterface;
 
 /**
  * Provides methods to save tfa user settings.
+ *
+ * @api
  */
 trait TfaUserDataTrait {
 

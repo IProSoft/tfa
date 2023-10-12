@@ -10,6 +10,8 @@ use Drupal\Core\Plugin\DefaultPluginManager;
 
 /**
  * Tfa plugin manager.
+ *
+ * @internal
  */
 class TfaPluginManager extends DefaultPluginManager {
 

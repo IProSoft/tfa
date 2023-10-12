@@ -28,7 +28,7 @@ use Symfony\Component\Serializer\SerializerInterface;
  *   path = "auth/tfa"
  * )
  */
-class GenericValidation extends ServiceDefinitionBase implements ContainerFactoryPluginInterface {
+final class GenericValidation extends ServiceDefinitionBase implements ContainerFactoryPluginInterface {
   use DependencySerializationTrait;
 
   /**

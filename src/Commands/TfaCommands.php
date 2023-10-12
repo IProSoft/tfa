@@ -11,7 +11,7 @@ use Symfony\Component\Console\Input\InputInterface;
 /**
  * A Drush command file.
  */
-class TfaCommands extends DrushCommands implements SanitizePluginInterface {
+final class TfaCommands extends DrushCommands implements SanitizePluginInterface {
 
   /**
    * Database service.

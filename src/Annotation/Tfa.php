@@ -10,7 +10,7 @@ use Drupal\Core\Annotation\Translation;
  *
  * @Annotation
  */
-class Tfa extends Plugin {
+final class Tfa extends Plugin {
 
   /**
    * The plugin ID.

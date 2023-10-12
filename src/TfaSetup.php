@@ -7,8 +7,10 @@ use Drupal\tfa\Plugin\TfaSetupInterface;
 
 /**
  * TFA Setup.
+ *
+ * @internal
  */
-class TfaSetup {
+final class TfaSetup {
 
   /**
    * Current setup plugin.

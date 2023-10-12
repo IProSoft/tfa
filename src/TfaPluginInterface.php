@@ -4,6 +4,8 @@ namespace Drupal\tfa;
 
 /**
  * Interface for tfa plugins.
+ *
+ * @api
  */
 interface TfaPluginInterface {
 

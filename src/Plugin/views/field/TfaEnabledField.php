@@ -17,7 +17,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *
  * @ViewsField("tfa_enabled_field")
  */
-class TfaEnabledField extends Boolean {
+final class TfaEnabledField extends Boolean {
 
   /**
    * Provides the user data service object.

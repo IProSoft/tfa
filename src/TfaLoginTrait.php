@@ -7,6 +7,8 @@ use Drupal\user\UserInterface;
 
 /**
  * Provides methods for logging in users.
+ *
+ * @internal
  */
 trait TfaLoginTrait {
 

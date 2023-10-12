@@ -28,7 +28,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
  *   }
  * )
  */
-class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface, TfaSetupInterface, ContainerFactoryPluginInterface {
+final class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface, TfaSetupInterface, ContainerFactoryPluginInterface {
 
   /**
    * Trust browser.

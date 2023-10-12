@@ -12,7 +12,7 @@ use Symfony\Component\Routing\RouteCollection;
  *
  * @package Drupal\tfa\Routing
  */
-class TfaRouteSubscriber extends RouteSubscriberBase {
+final class TfaRouteSubscriber extends RouteSubscriberBase {
 
   /**
    * Overrides user.login route with our custom login form.

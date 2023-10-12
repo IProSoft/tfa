@@ -15,7 +15,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 /**
  * TFA disable form router.
  */
-class TfaDisableForm extends FormBase {
+final class TfaDisableForm extends FormBase {
   use TfaUserDataTrait;
 
   /**

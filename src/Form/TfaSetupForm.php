@@ -19,7 +19,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * TFA setup form router.
  */
-class TfaSetupForm extends FormBase {
+final class TfaSetupForm extends FormBase {
   use TfaUserDataTrait;
   use StringTranslationTrait;
 

@@ -14,7 +14,7 @@ use Drupal\user\UserInterface;
  *
  * @package Drupal\tfa\Controller
  */
-class TfaLoginController {
+final class TfaLoginController {
   use TfaLoginTrait;
 
   /**

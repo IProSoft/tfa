@@ -12,10 +12,10 @@ tfa.settings:
         type: string
         label: 'Role'
     send_plugins:
-     type: sequence
-     label: 'Enabled send plugins'
-     sequence:
-       type: tfa.send.config.[%key]
+      type: sequence
+      label: 'Enabled send plugins'
+      sequence:
+        type: tfa.send.config.[%key]
     login_plugins:
       type: sequence
       label: 'Enabled Login plugins'

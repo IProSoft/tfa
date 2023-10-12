@@ -2,19 +2,19 @@
 
 namespace Drupal\tfa\Plugin\TfaSetup;
 
+use chillerlan\QRCode\QRCode;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
-use Drupal\tfa\Plugin\TfaValidation\TfaHotpValidation;
-use ParagonIE\ConstantTime\Encoding;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Url;
 use Drupal\encrypt\EncryptionProfileManagerInterface;
 use Drupal\encrypt\EncryptServiceInterface;
 use Drupal\tfa\Plugin\TfaSetupInterface;
+use Drupal\tfa\Plugin\TfaValidation\TfaHotpValidation;
 use Drupal\user\Entity\User;
 use Drupal\user\UserDataInterface;
-use chillerlan\QRCode\QRCode;
+use ParagonIE\ConstantTime\Encoding;
 
 /**
  * HOTP setup class to setup HOTP validation.

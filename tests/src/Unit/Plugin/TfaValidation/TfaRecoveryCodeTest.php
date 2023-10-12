@@ -2,7 +2,6 @@
 
 namespace Drupal\Tests\tfa\Unit\Plugin\TfaValidation;
 
-use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
@@ -14,6 +13,7 @@ use Drupal\encrypt\EncryptServiceInterface;
 use Drupal\Tests\UnitTestCase;
 use Drupal\tfa\Plugin\TfaValidation\TfaRecoveryCode;
 use Drupal\user\UserDataInterface;
+use Prophecy\PhpUnit\ProphecyTrait;
 
 /**
  * @coversDefaultClass \Drupal\tfa\Plugin\TfaValidation\TfaRecoveryCode

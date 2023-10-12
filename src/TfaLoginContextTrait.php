@@ -3,9 +3,9 @@
 namespace Drupal\tfa;
 
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Url;
 use Drupal\user\UserInterface;
 use Psr\Log\LoggerInterface;
-use Drupal\Core\Url;
 
 /**
  * Provide context for the current login attempt.

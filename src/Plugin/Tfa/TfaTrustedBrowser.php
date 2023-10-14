@@ -146,6 +146,7 @@ final class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface
    * {@inheritdoc}
    */
   public function validateForm(array $form, FormStateInterface $form_state): bool {
+    return TRUE;
   }
 
   /**

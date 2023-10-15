@@ -122,6 +122,13 @@ class TfaTestValidationPlugin extends TfaBasePlugin implements TfaValidationInte
   /**
    * {@inheritdoc}
    */
+  public function validateRequest(#[\SensitiveParameter] string $code): bool {
+    return TRUE;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function ready(): bool {
     return TRUE;
   }

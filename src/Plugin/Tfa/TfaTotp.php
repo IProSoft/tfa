@@ -288,15 +288,9 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   }
 
   /**
-   * Simple validate for web services.
-   *
-   * @param int $code
-   *   OTP Code.
-   *
-   * @return bool
-   *   True if validation was successful otherwise false.
+   * {@inheritdoc}
    */
-  public function validateRequest($code): bool {
+  public function validateRequest(#[\SensitiveParameter] string $code): bool {
     if ($this->validate($code)) {
       $this->storeAcceptedCode($code);
       return TRUE;

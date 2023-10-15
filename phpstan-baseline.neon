@@ -446,11 +446,6 @@ parameters:
 			path: src/Plugin/Tfa/TfaHotp.php
 
 		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:storeAcceptedCode\\(\\) expects string, int given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
 			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:storeAcceptedCode\\(\\) expects string, mixed given\\.$#"
 			count: 1
 			path: src/Plugin/Tfa/TfaHotp.php
@@ -526,16 +521,6 @@ parameters:
 			path: src/Plugin/Tfa/TfaRecoveryCode.php
 
 		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaRecoveryCode\\:\\:validate\\(\\) expects string, int given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:storeAcceptedCode\\(\\) expects string, int given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
 			message: "#^Parameter \\#1 \\$codes of method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaRecoveryCode\\:\\:storeCodes\\(\\) expects array, mixed given\\.$#"
 			count: 1
 			path: src/Plugin/Tfa/TfaRecoveryCode.php
@@ -587,11 +572,6 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:validateSetup\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:storeAcceptedCode\\(\\) expects string, int given\\.$#"
 			count: 1
 			path: src/Plugin/Tfa/TfaTotp.php
 

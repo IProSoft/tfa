@@ -48,4 +48,15 @@ interface TfaValidationInterface {
    */
   public function ready(): bool;
 
+  /**
+   * Validate a token.
+   *
+   * @param string $code
+   *   The code/token to validate.
+   *
+   * @return bool
+   *   Is the token valid.
+   */
+  public function validateRequest(#[\SensitiveParameter] string $code): bool;
+
 }

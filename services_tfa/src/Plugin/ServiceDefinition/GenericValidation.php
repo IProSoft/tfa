@@ -105,7 +105,6 @@ final class GenericValidation extends ServiceDefinitionBase implements Container
 
     if ($uid && $code && $plugin_id) {
       $this->validationPlugin = $this->tfaPluginManager->createInstance($plugin_id, ['uid' => $uid]);
-      // @todo validateRequest is not part of TfaValidationInterface.
       $valid = $this->validationPlugin->validateRequest($code);
       if ($this->validationPlugin->isAlreadyAccepted()) {
         throw new AccessDeniedHttpException('Invalid code, it was recently used for a login. Please try a new code.');

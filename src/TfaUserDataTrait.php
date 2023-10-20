@@ -59,12 +59,12 @@ trait TfaUserDataTrait {
    *
    * @param string $module
    *   The name of the module the data is associated with.
-   * @param string $key
+   * @param string|null $key
    *   The name of the data key.
    * @param int $uid
    *   The user id.
    */
-  protected function deleteUserData(string $module, string $key, int $uid): void {
+  protected function deleteUserData(string $module, ?string $key, int $uid): void {
     $this->userData->delete($module, $uid, $key);
   }
 

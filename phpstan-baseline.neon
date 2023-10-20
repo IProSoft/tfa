@@ -171,11 +171,6 @@ parameters:
 			path: src/Form/TfaDisableForm.php
 
 		-
-			message: "#^Parameter \\#2 \\$key of method Drupal\\\\tfa\\\\Form\\\\TfaDisableForm\\:\\:deleteUserData\\(\\) expects string, null given\\.$#"
-			count: 1
-			path: src/Form/TfaDisableForm.php
-
-		-
 			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/Form/TfaDisableForm.php

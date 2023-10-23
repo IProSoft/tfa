@@ -47,7 +47,7 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'name' on mixed\\.$#"
-			count: 2
+			count: 1
 			path: src/Controller/TfaUserAuthenticationController.php
 
 		-
@@ -336,7 +336,7 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'label' on mixed\\.$#"
-			count: 2
+			count: 1
 			path: src/Form/EntryForm.php
 
 		-
@@ -1062,12 +1062,12 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'ciphertext_base64' on mixed\\.$#"
-			count: 2
+			count: 1
 			path: src/Plugin/EncryptionMethod/McryptAES128Encryption.php
 
 		-
 			message: "#^Cannot access offset 'iv_base64' on mixed\\.$#"
-			count: 2
+			count: 1
 			path: src/Plugin/EncryptionMethod/McryptAES128Encryption.php
 
 		-
@@ -1139,396 +1139,6 @@ parameters:
 			message: "#^Parameter \\#4 \\$options of function openssl_decrypt expects int, true given\\.$#"
 			count: 1
 			path: src/Plugin/EncryptionMethod/McryptAES128Encryption.php
-
-		-
-			message: "#^Cannot access offset 'seed' on mixed\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Cannot access offset string on mixed\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:getHotpCounter\\(\\) should return int but returns mixed\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:getQrCodeUri\\(\\) should return string but returns mixed\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:validate\\(\\) has parameter \\$code with no type specified\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:deleteUserData\\(\\) invoked with 3 parameters, 4 required\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:getUserData\\(\\) invoked with 3 parameters, 4 required\\.$#"
-			count: 3
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:setUserData\\(\\) invoked with 3 parameters, 4 required\\.$#"
-			count: 3
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:validateSetup\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:storeAcceptedCode\\(\\) expects string, int given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:storeAcceptedCode\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Parameter \\#1 \\$encryption_profile_id of method Drupal\\\\encrypt\\\\EncryptionProfileManagerInterface\\:\\:getEncryptionProfile\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Parameter \\#1 \\$string of function base64_decode expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Parameter \\#1 \\$string of function strtolower expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Parameter \\#2 \\$encryption_profile of method Drupal\\\\encrypt\\\\EncryptServiceInterface\\:\\:decrypt\\(\\) expects Drupal\\\\encrypt\\\\EncryptionProfileInterface, Drupal\\\\encrypt\\\\EncryptionProfileInterface\\|null given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Parameter \\#2 \\$encryption_profile of method Drupal\\\\encrypt\\\\EncryptServiceInterface\\:\\:encrypt\\(\\) expects Drupal\\\\encrypt\\\\EncryptionProfileInterface, Drupal\\\\encrypt\\\\EncryptionProfileInterface\\|null given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Parameter \\#2 \\.\\.\\.\\$replacements of function array_replace expects array, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:\\$counterWindow \\(int\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:\\$issuer \\(string\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:\\$namePrefix \\(string\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:\\$siteNamePrefix \\(bool\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^\\\\Drupal calls should be avoided in classes, use dependency injection instead$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaRecoveryCode\\:\\:getCodes\\(\\) should return array but returns mixed\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaRecoveryCode\\:\\:randomInteger\\(\\) should return int but returns string\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:deleteUserData\\(\\) invoked with 3 parameters, 4 required\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:getUserData\\(\\) invoked with 3 parameters, 4 required\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:setUserData\\(\\) invoked with 3 parameters, 4 required\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
-			message: "#^Parameter \\#1 \\$array of function array_walk expects array\\|object, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaRecoveryCode\\:\\:validate\\(\\) expects string, int given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:storeAcceptedCode\\(\\) expects string, int given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
-			message: "#^Parameter \\#1 \\$codes of method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaRecoveryCode\\:\\:storeCodes\\(\\) expects array, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
-			message: "#^Parameter \\#1 \\$encryption_profile_id of method Drupal\\\\encrypt\\\\EncryptionProfileManagerInterface\\:\\:getEncryptionProfile\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
-			message: "#^Parameter \\#1 \\$text of method Drupal\\\\encrypt\\\\EncryptServiceInterface\\:\\:decrypt\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
-			message: "#^Parameter \\#2 \\$encryption_profile of method Drupal\\\\encrypt\\\\EncryptServiceInterface\\:\\:decrypt\\(\\) expects Drupal\\\\encrypt\\\\EncryptionProfileInterface, Drupal\\\\encrypt\\\\EncryptionProfileInterface\\|null given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
-			message: "#^Parameter \\#2 \\$encryption_profile of method Drupal\\\\encrypt\\\\EncryptServiceInterface\\:\\:encrypt\\(\\) expects Drupal\\\\encrypt\\\\EncryptionProfileInterface, Drupal\\\\encrypt\\\\EncryptionProfileInterface\\|null given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaRecoveryCode\\:\\:\\$codeLimit \\(int\\) does not accept mixed\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
-			message: "#^Cannot access offset 'seed' on mixed\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Cannot access offset string on mixed\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:getQrCodeUri\\(\\) should return string but returns mixed\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:validate\\(\\) has parameter \\$code with no type specified\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:deleteUserData\\(\\) invoked with 3 parameters, 4 required\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:getUserData\\(\\) invoked with 3 parameters, 4 required\\.$#"
-			count: 2
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:setUserData\\(\\) invoked with 3 parameters, 4 required\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:validateSetup\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:storeAcceptedCode\\(\\) expects string, int given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:storeAcceptedCode\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Parameter \\#1 \\$encryption_profile_id of method Drupal\\\\encrypt\\\\EncryptionProfileManagerInterface\\:\\:getEncryptionProfile\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Parameter \\#1 \\$string of function base64_decode expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Parameter \\#1 \\$string of function strtolower expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Parameter \\#2 \\$encryption_profile of method Drupal\\\\encrypt\\\\EncryptServiceInterface\\:\\:decrypt\\(\\) expects Drupal\\\\encrypt\\\\EncryptionProfileInterface, Drupal\\\\encrypt\\\\EncryptionProfileInterface\\|null given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Parameter \\#2 \\$encryption_profile of method Drupal\\\\encrypt\\\\EncryptServiceInterface\\:\\:encrypt\\(\\) expects Drupal\\\\encrypt\\\\EncryptionProfileInterface, Drupal\\\\encrypt\\\\EncryptionProfileInterface\\|null given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Parameter \\#2 \\.\\.\\.\\$replacements of function array_replace expects array, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:\\$issuer \\(string\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:\\$namePrefix \\(string\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:\\$siteNamePrefix \\(bool\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:\\$timeSkew \\(int\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^\\\\Drupal calls should be avoided in classes, use dependency injection instead$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Cannot access offset 'last_used' on mixed\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Cannot access offset 'tfa_trusted_browser' on mixed\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Cannot access offset bool\\|float\\|int\\|string on mixed\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Cannot access offset non\\-falsy\\-string on mixed\\.$#"
-			count: 2
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Cannot access offset string on mixed\\.$#"
-			count: 2
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTrustedBrowser\\:\\:getTrustedBrowsers\\(\\) should return array but returns mixed\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:deleteUserData\\(\\) invoked with 3 parameters, 4 required\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:getUserData\\(\\) invoked with 3 parameters, 4 required\\.$#"
-			count: 5
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:setUserData\\(\\) invoked with 3 parameters, 4 required\\.$#"
-			count: 3
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Parameter \\#1 \\$haystack of function strpos expects string, mixed given\\.$#"
-			count: 3
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Parameter \\#1 \\$id of method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTrustedBrowser\\:\\:trustedBrowser\\(\\) expects string, bool\\|float\\|int\\|string given\\.$#"
-			count: 2
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Parameter \\#1 \\$string of function substr expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Parameter \\#2 \\$subject of function preg_match expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Parameter \\#2 \\.\\.\\.\\$replacements of function array_replace expects array, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Parameter \\#5 \\$domain of function setcookie expects string, string\\|false given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTrustedBrowser\\:\\:\\$allowSubdomains \\(bool\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTrustedBrowser\\:\\:\\$cookieName \\(string\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTrustedBrowser\\:\\:\\$expiration \\(int\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTrustedBrowser\\:\\:\\$request \\(Symfony\\\\Component\\\\HttpFoundation\\\\Request\\) does not accept Symfony\\\\Component\\\\HttpFoundation\\\\Request\\|null\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^Right side of && is always true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
-
-		-
-			message: "#^\\\\Drupal calls should be avoided in classes, use dependency injection instead$#"
-			count: 7
-			path: src/Plugin/Tfa/TfaTrustedBrowser.php
 
 		-
 			message: "#^Cannot access offset 'data' on mixed\\.$#"
@@ -1627,7 +1237,7 @@ parameters:
 
 		-
 			message: "#^Cannot access offset non\\-falsy\\-string on mixed\\.$#"
-			count: 2
+			count: 1
 			path: src/Plugin/TfaLogin/TfaTrustedBrowser.php
 
 		-
@@ -2021,156 +1631,6 @@ parameters:
 			path: src/Routing/TfaRouteSubscriber.php
 
 		-
-			message: "#^Cannot access offset 'data' on mixed\\.$#"
-			count: 1
-			path: src/TfaBasePlugin.php
-
-		-
-			message: "#^Cannot access offset 'saved' on mixed\\.$#"
-			count: 1
-			path: src/TfaBasePlugin.php
-
-		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 1
-			path: src/TfaBasePlugin.php
-
-		-
-			message: "#^Cannot access offset 'validation_skipped' on mixed\\.$#"
-			count: 1
-			path: src/TfaBasePlugin.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:deleteUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/TfaBasePlugin.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:getUserData\\(\\) invoked with 3 parameters, 4 required\\.$#"
-			count: 1
-			path: src/TfaBasePlugin.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:setUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/TfaBasePlugin.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:setUserData\\(\\) invoked with 3 parameters, 4 required\\.$#"
-			count: 1
-			path: src/TfaBasePlugin.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:tfaSaveTfaData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/TfaBasePlugin.php
-
-		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
-			count: 1
-			path: src/TfaBasePlugin.php
-
-		-
-			message: "#^\\\\Drupal calls should be avoided in classes, use dependency injection instead$#"
-			count: 1
-			path: src/TfaBasePlugin.php
-
-		-
-			message: "#^Call to an undefined method object\\:\\:loginAllowed\\(\\)\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Call to an undefined method object\\:\\:ready\\(\\)\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Cannot access offset 'data' on mixed\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Cannot access offset 'saved' on mixed\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Cannot access offset 'validation_skipped' on mixed\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Cannot cast mixed to int\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaLoginContext\\:\\:deleteUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaLoginContext\\:\\:remainingSkips\\(\\) should return int\\|false but returns float\\|int\\<0, max\\>\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaLoginContext\\:\\:setUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaLoginContext\\:\\:tfaGetTfaData\\(\\) invoked with 1 parameter, 2 required\\.$#"
-			count: 3
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaLoginContext\\:\\:tfaSaveTfaData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Parameter \\#1 \\$array of function array_filter expects array, mixed given\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Parameter \\#1 \\$plugin_id of method Drupal\\\\Component\\\\Plugin\\\\PluginManagerBase\\:\\:createInstance\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Parameter \\#2 \\$user_data of method Drupal\\\\tfa\\\\TfaLoginContext\\:\\:tfaSaveTfaData\\(\\) expects Drupal\\\\user\\\\UserDataInterface, array given\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Variable \\$login_plugin in isset\\(\\) always exists and is not nullable\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Variable \\$validation_plugin in PHPDoc tag @var does not exist\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Variable \\$validation_plugin in isset\\(\\) always exists and is not nullable\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
 			message: "#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#"
 			count: 1
 			path: src/TfaLoginPluginManager.php
@@ -2218,21 +1678,6 @@ parameters:
 			message: "#^\\\\Drupal calls should be avoided in classes, use dependency injection instead$#"
 			count: 1
 			path: src/TfaLoginPluginManager.php
-
-		-
-			message: "#^Cannot access offset 'class' on mixed\\.$#"
-			count: 1
-			path: src/TfaPluginManager.php
-
-		-
-			message: "#^Cannot access offset mixed on mixed\\.$#"
-			count: 1
-			path: src/TfaPluginManager.php
-
-		-
-			message: "#^Parameter \\#1 \\$object_or_class of function is_a expects object\\|string, mixed given\\.$#"
-			count: 1
-			path: src/TfaPluginManager.php
 
 		-
 			message: "#^Cannot access offset 'id' on mixed\\.$#"
@@ -2314,58 +1759,8 @@ parameters:
 			path: src/TfaValidationPluginManager.php
 
 		-
-			message: "#^Method Drupal\\\\tfa_test_encryption\\\\Plugin\\\\EncryptionMethod\\\\FailingEncryption\\:\\:decrypt\\(\\) has parameter \\$options with no type specified\\.$#"
-			count: 1
-			path: tests/modules/tfa_test_encryption/src/Plugin/EncryptionMethod/FailingEncryption.php
-
-		-
-			message: "#^Method Drupal\\\\tfa_test_encryption\\\\Plugin\\\\EncryptionMethod\\\\FailingEncryption\\:\\:encrypt\\(\\) has parameter \\$options with no type specified\\.$#"
-			count: 1
-			path: tests/modules/tfa_test_encryption/src/Plugin/EncryptionMethod/FailingEncryption.php
-
-		-
-			message: "#^Method Drupal\\\\tfa_test_plugins\\\\Plugin\\\\Tfa\\\\TfaTestLoginPlugin\\:\\:isLoginAllowed\\(\\) should return bool but returns mixed\\.$#"
-			count: 1
-			path: tests/modules/tfa_test_plugins/src/Plugin/Tfa/TfaTestLoginPlugin.php
-
-		-
 			message: "#^Cannot access offset 'expected_field' on mixed\\.$#"
-			count: 2
-			path: tests/modules/tfa_test_plugins/src/Plugin/Tfa/TfaTestValidationPlugin.php
-
-		-
-			message: "#^Cannot call method getDisplayName\\(\\) on Drupal\\\\user\\\\Entity\\\\User\\|null\\.$#"
 			count: 1
-			path: tests/modules/tfa_test_plugins/src/Plugin/Tfa/TfaTestValidationPlugin.php
-
-		-
-			message: "#^Parameter \\#1 \\$encryption_profile_id of method Drupal\\\\encrypt\\\\EncryptionProfileManagerInterface\\:\\:getEncryptionProfile\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: tests/modules/tfa_test_plugins/src/Plugin/Tfa/TfaTestValidationPlugin.php
-
-		-
-			message: "#^Parameter \\#1 \\$string of function base64_decode expects string, mixed given\\.$#"
-			count: 1
-			path: tests/modules/tfa_test_plugins/src/Plugin/Tfa/TfaTestValidationPlugin.php
-
-		-
-			message: "#^Parameter \\#1 \\$text of method Drupal\\\\encrypt\\\\EncryptServiceInterface\\:\\:encrypt\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: tests/modules/tfa_test_plugins/src/Plugin/Tfa/TfaTestValidationPlugin.php
-
-		-
-			message: "#^Parameter \\#2 \\$encryption_profile of method Drupal\\\\encrypt\\\\EncryptServiceInterface\\:\\:decrypt\\(\\) expects Drupal\\\\encrypt\\\\EncryptionProfileInterface, Drupal\\\\encrypt\\\\EncryptionProfileInterface\\|null given\\.$#"
-			count: 1
-			path: tests/modules/tfa_test_plugins/src/Plugin/Tfa/TfaTestValidationPlugin.php
-
-		-
-			message: "#^Parameter \\#2 \\$encryption_profile of method Drupal\\\\encrypt\\\\EncryptServiceInterface\\:\\:encrypt\\(\\) expects Drupal\\\\encrypt\\\\EncryptionProfileInterface, Drupal\\\\encrypt\\\\EncryptionProfileInterface\\|null given\\.$#"
-			count: 1
-			path: tests/modules/tfa_test_plugins/src/Plugin/Tfa/TfaTestValidationPlugin.php
-
-		-
-			message: "#^Cannot access offset 'expected_field' on mixed\\.$#"
-			count: 2
 			path: tests/modules/tfa_test_plugins/src/Plugin/TfaSetup/TfaTestValidationPluginSetupPlugin.php
 
 		-
@@ -2779,11 +2174,6 @@ parameters:
 			path: tests/src/Functional/TfaTotpValidationPluginTest.php
 
 		-
-			message: "#^Call to method PHPUnit\\\\Framework\\\\Assert\\:\\:assertTrue\\(\\) with false will always evaluate to false\\.$#"
-			count: 1
-			path: tests/src/Kernel/TfaLoginContextFactoryTest.php
-
-		-
 			message: "#^Call to an undefined method Drupal\\\\Core\\\\Config\\\\ConfigFactoryInterface\\|Prophecy\\\\Prophecy\\\\ObjectProphecy\\:\\:get\\(\\)\\.$#"
 			count: 1
 			path: tests/src/Unit/Plugin/TfaValidation/TfaRecoveryCodeTest.php
@@ -3180,12 +2570,12 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'data' on mixed\\.$#"
-			count: 6
+			count: 1
 			path: tfa.install
 
 		-
 			message: "#^Cannot access offset 'plugins' on mixed\\.$#"
-			count: 6
+			count: 1
 			path: tfa.install
 
 		-
@@ -3195,7 +2585,7 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'tfa_recovery_code' on mixed\\.$#"
-			count: 4
+			count: 3
 			path: tfa.install
 
 		-

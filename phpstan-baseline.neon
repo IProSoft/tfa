@@ -337,12 +337,12 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'ciphertext_base64' on mixed\\.$#"
-			count: 2
+			count: 1
 			path: src/Plugin/EncryptionMethod/McryptAES128Encryption.php
 
 		-
 			message: "#^Cannot access offset 'iv_base64' on mixed\\.$#"
-			count: 2
+			count: 1
 			path: src/Plugin/EncryptionMethod/McryptAES128Encryption.php
 
 		-
@@ -647,7 +647,7 @@ parameters:
 
 		-
 			message: "#^Cannot access offset non\\-falsy\\-string on mixed\\.$#"
-			count: 2
+			count: 1
 			path: src/Plugin/Tfa/TfaTrustedBrowser.php
 
 		-
@@ -857,7 +857,7 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'expected_field' on mixed\\.$#"
-			count: 2
+			count: 1
 			path: tests/modules/tfa_test_plugins/src/Plugin/Tfa/TfaTestValidationPlugin.php
 
 		-
@@ -1097,12 +1097,12 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'data' on mixed\\.$#"
-			count: 6
+			count: 1
 			path: tfa.install
 
 		-
 			message: "#^Cannot access offset 'plugins' on mixed\\.$#"
-			count: 6
+			count: 1
 			path: tfa.install
 
 		-
@@ -1112,7 +1112,7 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'tfa_recovery_code' on mixed\\.$#"
-			count: 4
+			count: 3
 			path: tfa.install
 
 		-

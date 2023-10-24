@@ -14,6 +14,12 @@ use Drupal\user\UserDataInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Drupal\Core\Time\TimeInterface;
+use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Session\AccountProxyInterface;
+use Drupal\Core\Datetime\DateFormatterInterface;
+
 
 /**
  * Trusted browser validation class.
@@ -65,6 +71,35 @@ final class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface
    */
   protected Request $request;
 
+  
+  /**
+   * The Time service.
+   *
+   * @var \Drupal\Core\Time\TimeInterface
+   */
+  protected TimeInterface $time;
+
+  /**
+   * The Logger channel.
+   *
+   * @var \Drupal\Core\Logger\LoggerChannelInterface
+   */
+  protected LoggerChannelInterface $logger;
+
+  /**
+   * The current user.
+   *
+   * @var \Drupal\Core\Session\AccountProxyInterface
+   */
+  protected AccountProxyInterface $currentUser;
+
+  /**
+   * The date formatter.
+   * 
+   * @var \Drupal\Core\Datetime\DateFormatterInterface;
+   */
+  protected DateFormatterInterface $dateFormatter;
+
   /**
    * Constructs a new Tfa plugin object.
    *
@@ -80,8 +115,14 @@ final class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface
    *   The configuration factory.
    * @param \Symfony\Component\HttpFoundation\RequestStack $request_stack
    *   The request stack.
+   * @param \Drupal\Core\Time\TimeInterface $time
+   *   The Time service.
+   * @param \Drupal\Core\Logger\LoggerChannelInterface $logger
+   *   The Logger channel.
+   * @param \Drupal\Core\Session\AccountProxyInterface $current_user
+   *   The current user.
    */
-  public function __construct(array $configuration, string $plugin_id, $plugin_definition, UserDataInterface $user_data, ConfigFactoryInterface $config_factory, RequestStack $request_stack) {
+  public function __construct(array $configuration, string $plugin_id, $plugin_definition, UserDataInterface $user_data, ConfigFactoryInterface $config_factory, RequestStack $request_stack, TimeInterface $time, LoggerChannelInterface $logger, AccountProxyInterface $current_user, DateFormatterInterface $dateFormatter) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $plugin_settings = $config_factory->get('tfa.settings')->get('login_plugin_settings');
     $settings = $plugin_settings['tfa_trusted_browser'] ?? [];
@@ -96,6 +137,11 @@ final class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface
     $this->cookieName = $settings['cookie_name'];
     $this->userData = $user_data;
     $this->request = $request_stack->getCurrentRequest();
+    $this->time = $time;
+    $this->logger = $logger;
+    $this->currentUser = $current_user;
+    $this->dateFormatter = $dateFormatter;
+    
   }
 
   /**
@@ -108,7 +154,11 @@ final class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface
       $plugin_definition,
       $container->get('user.data'),
       $container->get('config.factory'),
-      $container->get('request_stack')
+      $container->get('request_stack'),
+      $container->get('datetime.time'),
+      $container->get('logger.channel.tfa'),
+    $container->get('current_user'),
+    $container->get('date.formatter') 
     );
   }
 
@@ -120,7 +170,7 @@ final class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface
     if (isset($id) && ($this->trustedBrowser($id) !== FALSE)) {
       // Update browser last used time.
       $result = $this->getUserData('tfa', 'tfa_trusted_browser', $this->uid);
-      $result[$id]['last_used'] = \Drupal::time()->getRequestTime();
+      $result[$id]['last_used'] =$this->time->getRequestTime();
       $data = [
         'tfa_trusted_browser' => $result,
       ];
@@ -228,11 +278,11 @@ final class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface
     // Currently broken.
     // Store id for account.
     $records = $this->getUserData('tfa', 'tfa_trusted_browser', $this->configuration['uid']) ?: [];
-    $request_time = \Drupal::time()->getRequestTime();
+    $request_time = $this->time->getRequestTime();
 
     $records[$id] = [
       'created' => $request_time,
-      'ip' => \Drupal::request()->getClientIp(),
+      'ip' => $this->request->getClientIp(),
       'name' => $name,
     ];
     $this->setUserData('tfa', ['tfa_trusted_browser' => $records], $this->configuration['uid']);
@@ -244,7 +294,7 @@ final class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface
     setcookie($this->cookieName, $id, $expiration, base_path(), $domain, !empty($cookie_secure), TRUE);
 
     // @todo use services defined in module instead this procedural way.
-    \Drupal::logger('tfa')->info('Set trusted browser for user UID @uid, browser @name', [
+    $this->logger->info('Set trusted browser for user UID @uid, browser @name', [
       '@name' => empty($name) ? $this->getAgent() : $name,
       '@uid' => $this->uid,
     ]);
@@ -384,7 +434,7 @@ final class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface
       ];
 
       foreach ($existing as $browser_id => $browser) {
-        $date_formatter = \Drupal::service('date.formatter');
+        $date_formatter = $this->dateFormatter;
         $vars = [
           '@set' => $date_formatter->format($browser['created']),
         ];
@@ -446,7 +496,7 @@ final class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface
         }
       }
       if ($count) {
-        \Drupal::logger('tfa')->notice('Removed @num TFA trusted browsers during trusted browser setup', ['@num' => $count]);
+        $this->logger->get('tfa')->notice('Removed @num TFA trusted browsers during trusted browser setup', ['@num' => $count]);
       }
     }
     if (!empty($values['trust']) && $values['trust']) {
@@ -478,7 +528,7 @@ final class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface
   public function getOverview(array $params): array {
     $trusted_browsers = [];
     foreach ($this->getTrustedBrowsers() as $device) {
-      $date_formatter = \Drupal::service('date.formatter');
+      $date_formatter = $this->dateFormatter;
       $vars = [
         '@set' => $date_formatter->format($device['created']),
         '@browser' => $device['name'],

@@ -11,6 +11,7 @@ use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Drupal\user\Plugin\Block\UserLoginBlock;
 use Drupal\user\UserInterface;
+use Drupal\Core\Form\FormBuilderInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -31,6 +32,14 @@ final class TfaUserLoginBlock extends UserLoginBlock {
    */
   protected ConfigFactoryInterface $configFactory;
 
+   /**
+   * The form builder service.
+   *
+   * @var \Drupal\Core\Form\FormBuilderInterface
+   */
+  protected FormBuilderInterface $formBuilder;
+
+
   /**
    * Constructs a new UserLoginBlock instance.
    *
@@ -47,10 +56,13 @@ final class TfaUserLoginBlock extends UserLoginBlock {
    *   The route match.
    * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
    *   The configuration factory.
+   *  @param \Drupal\Core\Form\FormBuilderInterface $form_builder
+   *   The form builder service.
    */
-  public function __construct(array $configuration, string $plugin_id, $plugin_definition, RouteMatchInterface $route_match, ConfigFactoryInterface $config_factory) {
+  public function __construct(array $configuration, string $plugin_id, $plugin_definition, RouteMatchInterface $route_match, ConfigFactoryInterface $config_factory, FormBuilderInterface $form_builder) {
     parent::__construct($configuration, $plugin_id, $plugin_definition, $route_match);
     $this->configFactory = $config_factory;
+    $this->formBuilder = $form_builder;
   }
 
   /**
@@ -62,7 +74,8 @@ final class TfaUserLoginBlock extends UserLoginBlock {
       $plugin_id,
       $plugin_definition,
       $container->get('current_route_match'),
-      $container->get('config.factory')
+      $container->get('config.factory'),
+      $container->get('form_builder')
     );
   }
 
@@ -85,7 +98,7 @@ final class TfaUserLoginBlock extends UserLoginBlock {
    * {@inheritdoc}
    */
   public function build(): array {
-    $form = \Drupal::formBuilder()->getForm('Drupal\tfa\Form\TfaLoginForm');
+    $form = $this->formBuilder->getForm('Drupal\tfa\Form\TfaLoginForm');
     unset($form['name']['#attributes']['autofocus']);
     // When unsetting field descriptions, also unset aria-describedby attributes
     // to avoid introducing an accessibility bug.

@@ -32,9 +32,10 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   label = @Translation("TFA Time-based one-time password (TOTP)"),
  *   description = @Translation("TFA TOTP Validation Plugin"),
  *   helpLinks = {
- *    "Google Authenticator (Android/iOS)" = "https://googleauthenticator.net",
+ *    "Google Authenticator (Android)" = "https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2",
+ *    "Google Authenticator (iOS)" = "https://apps.apple.com/us/app/google-authenticator/id388497605",
  *    "Microsoft Authenticator (Android/iOS)" = "https://www.microsoft.com/en-us/security/mobile-authenticator-app",
- *    "Authy (Android/iOS/Desktop)" = "https://authy.com",
+ *    "Twilio Authy (Android/iOS/Desktop)" = "https://authy.com",
  *    "FreeOTP (Android/iOS)" = "https://freeotp.github.io",
  *    "GAuth Authenticator (Desktop)" = "https://github.com/gbraadnl/gauth",
  *   },

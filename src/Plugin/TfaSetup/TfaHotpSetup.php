@@ -24,7 +24,8 @@ use ParagonIE\ConstantTime\Encoding;
  *   label = @Translation("TFA HOTP Setup"),
  *   description = @Translation("TFA HOTP Setup Plugin"),
  *   helpLinks = {
- *    "Google Authenticator (Android/iOS)" = "https://googleauthenticator.net",
+ *    "Google Authenticator (Android)" = "https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2",
+ *    "Google Authenticator (iOS)" = "https://apps.apple.com/us/app/google-authenticator/id388497605",
  *    "Microsoft Authenticator (Android/iOS)" = "https://www.microsoft.com/en-us/security/mobile-authenticator-app",
  *    "FreeOTP (Android)" = "https://freeotp.github.io"
  *   },

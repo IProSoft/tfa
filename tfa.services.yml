@@ -14,4 +14,11 @@ services:
       - '@config.factory'
       - '@user.data'
       - '@plugin.manager.tfa'
+      - '@string_translation'
+      - '@messenger'
+      - '@logger.channel.tfa'
+      - '@url_generator'
   Drupal\tfa\TfaLoginContextFactory: '@tfa.login_context_factory'
+  logger.channel.tfa:
+    parent: logger.channel_base
+    arguments: ['tfa']

@@ -6,6 +6,12 @@ namespace Drupal\tfa;
 
 use Drupal\Component\Plugin\Exception\PluginException;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\Core\Routing\UrlGeneratorInterface;
+use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\StringTranslation\TranslationInterface;
+use Drupal\Core\Url;
 use Drupal\user\UserDataInterface;
 use Drupal\user\UserInterface;
 
@@ -19,6 +25,7 @@ use Drupal\user\UserInterface;
  * @internal
  */
 class TfaLoginContext {
+  use StringTranslationTrait;
   use TfaUserDataTrait;
 
   /**
@@ -29,7 +36,12 @@ class TfaLoginContext {
     protected TfaPluginManager $tfaPluginManager,
     protected ConfigFactoryInterface $configFactory,
     protected UserDataInterface $userData,
+    TranslationInterface $translation,
+    protected MessengerInterface $messenger,
+    protected LoggerChannelInterface $loggerChannel,
+    protected UrlGeneratorInterface $urlGenerator,
   ) {
+    $this->setStringTranslation($translation);
   }
 
   /**
@@ -157,6 +169,56 @@ class TfaLoginContext {
   public function doUserLogin(): void {
     // @todo Set a hash mark to indicate TFA authorization has passed.
     user_login_finalize($this->user);
+  }
+
+  /**
+   * Check if the user can log in without TFA.
+   *
+   * @return bool
+   *   Return true if the user can log in without TFA,
+   *   otherwise return false.
+   */
+  public function canLoginWithoutTfa(): bool {
+    // User may be able to skip TFA, depending on module settings and number of
+    // prior attempts.
+    $remaining = $this->remainingSkips();
+    $user = $this->getUser();
+    if ($remaining) {
+      if ($user->hasPermission('setup own tfa')) {
+        $tfa_setup_link = Url::fromRoute('tfa.overview', [
+          'user' => $user->id(),
+        ])
+          ->setUrlGenerator($this->urlGenerator)
+          ->toString();
+        $message = $this->formatPlural(
+          $remaining - 1,
+          'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempt left. After this you will be unable to login.',
+          'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempts left. After this you will be unable to login.',
+          ['@remaining' => $remaining - 1, '@link' => $tfa_setup_link]
+        );
+        $this->messenger->addError($message);
+      }
+      else {
+        $message = $this->formatPlural(
+          $remaining - 1,
+          'You are required to setup two-factor authentication however your account does not have the necessary permissions. Please contact an administrator. You have @remaining attempt left. After this you will be unable to login.',
+          'You are required to setup two-factor authentication however your account does not have the necessary permissions. Please contact an administrator. You have @remaining attempts left. After this you will be unable to login.',
+          ['@remaining' => $remaining - 1]
+        );
+        $this->messenger->addError($message);
+      }
+      // User can log in without TFA.
+      return TRUE;
+    }
+    else {
+      $message = $this->configFactory->get('tfa.settings')->get('help_text');
+      $message = is_string($message) ? $message : '';
+      $this->messenger->addError($message);
+      $this->loggerChannel->notice('@name has no more remaining attempts for bypassing the second authentication factor.', ['@name' => $user->getAccountName()]);
+    }
+
+    // User can't login without TFA.
+    return FALSE;
   }
 
 }

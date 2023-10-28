@@ -176,22 +176,12 @@ parameters:
 			path: src/Form/TfaDisableForm.php
 
 		-
-			message: "#^Call to an undefined method Drupal\\\\tfa\\\\Form\\\\TfaLoginForm\\:\\:getUser\\(\\)\\.$#"
-			count: 1
-			path: src/Form/TfaLoginForm.php
-
-		-
 			message: "#^Class Drupal\\\\tfa\\\\Form\\\\TfaLoginForm extends @internal class Drupal\\\\user\\\\Form\\\\UserLoginForm\\.$#"
 			count: 1
 			path: src/Form/TfaLoginForm.php
 
 		-
 			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaLoginForm\\:\\:loginWithTfa\\(\\) invoked with 2 parameters, 1 required\\.$#"
-			count: 1
-			path: src/Form/TfaLoginForm.php
-
-		-
-			message: "#^Parameter \\#1 \\$message of method Drupal\\\\Core\\\\Messenger\\\\MessengerInterface\\:\\:addError\\(\\) expects Drupal\\\\Component\\\\Render\\\\MarkupInterface\\|string, mixed given\\.$#"
 			count: 1
 			path: src/Form/TfaLoginForm.php
 

@@ -1,7 +1,7 @@
 name: TFA Web Services
 type: module
 description: TFA web service provider for the Services Module.
-core_version_requirement: ^9.1 || ^10
+core_version_requirement: ^10.1
 package: Services
 dependencies:
   - services:services

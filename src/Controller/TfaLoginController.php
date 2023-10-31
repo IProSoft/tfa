@@ -14,7 +14,7 @@ use Drupal\user\UserInterface;
  *
  * @package Drupal\tfa\Controller
  */
-class TfaLoginController {
+final class TfaLoginController {
   use TfaLoginTrait;
 
   /**
@@ -28,7 +28,7 @@ class TfaLoginController {
    * @return \Drupal\Core\Access\AccessResult
    *   The access result.
    */
-  public function access(RouteMatchInterface $route, AccountInterface $account) {
+  public function access(RouteMatchInterface $route, AccountInterface $account): AccessResult {
     // Start with a positive access check which is cacheable for the current
     // route, which includes both route name and parameters.
     $access = AccessResult::allowed();
@@ -90,7 +90,7 @@ class TfaLoginController {
    * @return \Drupal\Core\Access\AccessResult
    *   The access result.
    */
-  public function accessSelfOrAdmin(RouteMatchInterface $route, AccountInterface $account) {
+  public function accessSelfOrAdmin(RouteMatchInterface $route, AccountInterface $account): AccessResult {
     $target_user = $route->getParameter('user');
 
     // Start with a positive access result that can be cached based on the

@@ -2,6 +2,8 @@
 
 namespace Drupal\Tests\tfa\Functional;
 
+use Drupal\tfa\Plugin\Tfa\TfaTotp;
+use Drupal\user\Entity\User;
 use ParagonIE\ConstantTime\Encoding;
 
 /**
@@ -16,28 +18,28 @@ class TfaTotpValidationPluginTest extends TfaTestBase {
    *
    * @var \Drupal\user\Entity\User
    */
-  public $userAccount;
+  public User $userAccount;
 
   /**
    * Validation plugin ID.
    *
    * @var string
    */
-  public $validationPluginId = 'tfa_totp';
+  public string $validationPluginId = 'tfa_totp';
 
   /**
    * Instance of the validation plugin for the $validationPluginId.
    *
    * @var \Drupal\tfa\Plugin\Tfa\TfaTotp
    */
-  public $validationPlugin;
+  public TfaTotp $validationPlugin;
 
   /**
    * The secret.
    *
    * @var string
    */
-  public $seed;
+  public string $seed;
 
   /**
    * {@inheritdoc}
@@ -69,7 +71,7 @@ class TfaTotpValidationPluginTest extends TfaTestBase {
   /**
    * Setup the user's Validation plugin.
    */
-  public function setupUserTotp() {
+  public function setupUserTotp(): void {
     $edit = [
       'current_pass' => $this->userAccount->passRaw,
     ];
@@ -96,7 +98,7 @@ class TfaTotpValidationPluginTest extends TfaTestBase {
   /**
    * Test that a user can login with TfaTotpValidation.
    */
-  public function testTotpLogin() {
+  public function testTotpLogin(): void {
     $assert = $this->assertSession();
     $edit = [
       'name' => $this->userAccount->getAccountName(),

@@ -1,0 +1,9 @@
+parameters:
+	level: 9
+	ignoreErrors:
+		- '#Unsafe usage of new static\(\)#'
+	checkMissingIterableValueType: false
+	excludePaths:
+		- services_tfa/*
+includes:
+	- phpstan-baseline.neon

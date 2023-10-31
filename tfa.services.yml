@@ -8,3 +8,17 @@ services:
     class: Drupal\tfa\Routing\TfaRouteSubscriber
     tags:
       - { name: event_subscriber }
+  tfa.login_context_factory:
+    class: Drupal\tfa\TfaLoginContextFactory
+    arguments:
+      - '@config.factory'
+      - '@user.data'
+      - '@plugin.manager.tfa'
+      - '@string_translation'
+      - '@messenger'
+      - '@logger.channel.tfa'
+      - '@url_generator'
+  Drupal\tfa\TfaLoginContextFactory: '@tfa.login_context_factory'
+  logger.channel.tfa:
+    parent: logger.channel_base
+    arguments: ['tfa']

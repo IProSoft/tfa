@@ -3,6 +3,7 @@
 namespace Drupal\Tests\tfa\Functional;
 
 use Drupal\tfa_test_plugins\Plugin\Tfa\TfaTestLoginPlugin;
+use Drupal\user\Entity\User;
 
 /**
  * Tests for the tfa login process.
@@ -16,21 +17,21 @@ class TfaLoginTest extends TfaTestBase {
    *
    * @var \Drupal\user\Entity\User
    */
-  protected $webUser;
+  protected User $webUser;
 
   /**
    * Administrator to handle configurations.
    *
    * @var \Drupal\user\Entity\User
    */
-  protected $adminUser;
+  protected User $adminUser;
 
   /**
    * Super administrator to edit other users TFA.
    *
    * @var \Drupal\user\Entity\User
    */
-  protected $superAdmin;
+  protected User $superAdmin;
 
   /**
    * {@inheritdoc}
@@ -48,7 +49,7 @@ class TfaLoginTest extends TfaTestBase {
   /**
    * Tests the tfa login process.
    */
-  public function testTfaLogin() {
+  public function testTfaLogin(): void {
     $assert_session = $this->assertSession();
     // Check that tfa is not presented if no roles selected.
     $this->drupalLogin($this->webUser);
@@ -169,6 +170,8 @@ class TfaLoginTest extends TfaTestBase {
     $this->drupalGet('user/' . $another_user->id() . '/security/tfa');
     $assert_session->statusCodeEquals(200);
     $this->clickLink('Set up test application');
+    $assert_session->statusCodeEquals(200);
+    $assert_session->pageTextContains('Enter your current password to alter TFA settings for account ' . $another_user->getAccountName());
     $edit = [
       'current_pass' => $this->superAdmin->passRaw,
     ];

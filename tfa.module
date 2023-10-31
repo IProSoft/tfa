@@ -5,19 +5,20 @@
  * Contains tfa.module.
  */
 
+use Drupal\block\BlockInterface;
 use Drupal\Component\Render\PlainTextOutput;
-use Drupal\Core\Entity\EntityInterface;
-use Drupal\Core\Session\AccountInterface;
-use Drupal\block\Entity\Block;
-use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
 
 /**
  * Implements hook_help().
  */
-function tfa_help($route_name, RouteMatchInterface $route_match) {
+function tfa_help(string $route_name, RouteMatchInterface $route_match): string {
   $output = '';
   switch ($route_name) {
     // Main module help for the tfa module.
@@ -33,7 +34,7 @@ function tfa_help($route_name, RouteMatchInterface $route_match) {
 /**
  * Implements hook_block_access().
  */
-function tfa_block_access(Block $block, $operation, AccountInterface $account) {
+function tfa_block_access(BlockInterface $block, string $operation, AccountInterface $account): AccessResultInterface {
   // Remove access to the core user_login_block so we can replace with the TFA
   // login block.
   if (\Drupal::config('tfa.settings')->get('enabled') && $block->getPluginId() === 'user_login_block' && $operation != 'update' && $operation != 'delete') {
@@ -46,12 +47,12 @@ function tfa_block_access(Block $block, $operation, AccountInterface $account) {
 /**
  * Implements hook_entity_operation().
  */
-function tfa_entity_operation(EntityInterface $entity) {
+function tfa_entity_operation(EntityInterface $entity): array {
   $operations = [];
 
   if ($entity instanceof UserInterface) {
     $url = Url::fromRoute('tfa.overview', ['user' => $entity->id()]);
-    if ($url->access($entity) === TRUE) {
+    if ($url->access() === TRUE) {
       $operations['tfa'] = [
         'title' => t('TFA'),
         'url' => $url,
@@ -66,7 +67,7 @@ function tfa_entity_operation(EntityInterface $entity) {
 /**
  * Implements hook_mail().
  */
-function tfa_mail($key, &$message, $params) {
+function tfa_mail(string $key, array &$message, array $params): void {
   $token_service = \Drupal::token();
   $language_manager = \Drupal::languageManager();
   $variables = ['user' => $params['account']];

@@ -3,6 +3,7 @@
 namespace Drupal\tfa\Plugin\Block;
 
 use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Routing\RouteMatchInterface;
@@ -21,14 +22,14 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   category = @Translation("Forms")
  * )
  */
-class TfaUserLoginBlock extends UserLoginBlock {
+final class TfaUserLoginBlock extends UserLoginBlock {
 
   /**
    * The config factory.
    *
    * @var \Drupal\Core\Config\ConfigFactoryInterface
    */
-  protected $configFactory;
+  protected ConfigFactoryInterface $configFactory;
 
   /**
    * Constructs a new UserLoginBlock instance.
@@ -47,7 +48,7 @@ class TfaUserLoginBlock extends UserLoginBlock {
    * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
    *   The configuration factory.
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, RouteMatchInterface $route_match, ConfigFactoryInterface $config_factory) {
+  public function __construct(array $configuration, string $plugin_id, $plugin_definition, RouteMatchInterface $route_match, ConfigFactoryInterface $config_factory) {
     parent::__construct($configuration, $plugin_id, $plugin_definition, $route_match);
     $this->configFactory = $config_factory;
   }
@@ -55,7 +56,7 @@ class TfaUserLoginBlock extends UserLoginBlock {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     return new static(
       $configuration,
       $plugin_id,
@@ -68,7 +69,7 @@ class TfaUserLoginBlock extends UserLoginBlock {
   /**
    * {@inheritdoc}
    */
-  protected function blockAccess(AccountInterface $account) {
+  protected function blockAccess(AccountInterface $account): AccessResultInterface {
     $access = parent::blockAccess($account);
     $tfaAccess = $this->configFactory->get('tfa.settings')->get('enabled');
 
@@ -83,7 +84,7 @@ class TfaUserLoginBlock extends UserLoginBlock {
   /**
    * {@inheritdoc}
    */
-  public function build() {
+  public function build(): array {
     $form = \Drupal::formBuilder()->getForm('Drupal\tfa\Form\TfaLoginForm');
     unset($form['name']['#attributes']['autofocus']);
     // When unsetting field descriptions, also unset aria-describedby attributes

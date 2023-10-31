@@ -3,6 +3,7 @@
 namespace Drupal\services_tfa\Plugin\ServiceDefinition;
 
 use Drupal\Core\DependencyInjection\DependencySerializationTrait;
+use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\services\ServiceDefinitionBase;
@@ -28,7 +29,7 @@ use Symfony\Component\Serializer\SerializerInterface;
  *   path = "auth/tfa"
  * )
  */
-class GenericValidation extends ServiceDefinitionBase implements ContainerFactoryPluginInterface {
+final class GenericValidation extends ServiceDefinitionBase implements ContainerFactoryPluginInterface {
   use DependencySerializationTrait;
 
   /**
@@ -53,6 +54,13 @@ class GenericValidation extends ServiceDefinitionBase implements ContainerFactor
   protected $userData;
 
   /**
+   * The Lock service.
+   *
+   * @var \Drupal\Core\Lock\LockBackendInterface
+   */
+  protected $lock;
+
+  /**
    * TFA Web Services constructor.
    *
    * @param array $configuration
@@ -65,11 +73,14 @@ class GenericValidation extends ServiceDefinitionBase implements ContainerFactor
    *   User data service.
    * @param \Drupal\tfa\TfaPluginManager $tfa_plugin_manager
    *   Tfa plugin manager.
+   * @param \Drupal\Core\Lock\LockBackendInterface $lock
+   *   The lock service.
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, UserDataInterface $user_data, TfaPluginManager $tfa_plugin_manager) {
+  public function __construct(array $configuration, $plugin_id, $plugin_definition, UserDataInterface $user_data, TfaPluginManager $tfa_plugin_manager, LockBackendInterface $lock) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->userData = $user_data;
     $this->tfaPluginManager = $tfa_plugin_manager;
+    $this->lock = $lock;
   }
 
   /**
@@ -81,7 +92,8 @@ class GenericValidation extends ServiceDefinitionBase implements ContainerFactor
       $plugin_id,
       $plugin_definition,
       $container->get('user.data'),
-      $container->get('plugin.manager.tfa')
+      $container->get('plugin.manager.tfa'),
+      $container->get('lock')
     );
   }
 
@@ -105,8 +117,12 @@ class GenericValidation extends ServiceDefinitionBase implements ContainerFactor
 
     if ($uid && $code && $plugin_id) {
       $this->validationPlugin = $this->tfaPluginManager->createInstance($plugin_id, ['uid' => $uid]);
-      // @todo validateRequest is not part of TfaValidationInterface.
+      $validation_lock_id = 'tfa_validate_' . $uid;
+      while (!$this->lock->acquire($validation_lock_id)) {
+        $this->lock->wait($validation_lock_id);
+      }
       $valid = $this->validationPlugin->validateRequest($code);
+      $this->lock->release($validation_lock_id);
       if ($this->validationPlugin->isAlreadyAccepted()) {
         throw new AccessDeniedHttpException('Invalid code, it was recently used for a login. Please try a new code.');
       }

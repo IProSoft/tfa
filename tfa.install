@@ -11,7 +11,7 @@ use Drupal\user\Entity\Role;
 /**
  * Implements hook_requirements().
  */
-function tfa_requirements($phase) {
+function tfa_requirements(string $phase): array {
   $requirements = [];
   if ($phase == 'runtime') {
     if (!extension_loaded('openssl')) {
@@ -54,7 +54,7 @@ function tfa_requirements($phase) {
 /**
  * Clear plugin cache as validation plugins moved to ga_login module.
  */
-function tfa_update_8001() {
+function tfa_update_8001(): void {
   \Drupal::cache('discovery')
     ->invalidateMultiple(['tfa_setup', 'tfa_validation']);
 }
@@ -62,7 +62,7 @@ function tfa_update_8001() {
 /**
  * Add new email configuration values.
  */
-function tfa_update_8002() {
+function tfa_update_8002(): void {
   $config = \Drupal::configFactory()->getEditable('tfa.settings');
   $config
     ->set('mail.tfa_enabled_configuration.subject', "Your [site:name] account now has two-factor authentication")
@@ -75,7 +75,7 @@ function tfa_update_8002() {
 /**
  * Move old 'require tfa' permissions into tfa.settings.
  */
-function tfa_update_8003() {
+function tfa_update_8003(): void {
   $required_roles = [];
   $role_storage = \Drupal::entityTypeManager()->getStorage('user_role');
   foreach ($role_storage->loadMultiple() as $role) {
@@ -98,7 +98,7 @@ function tfa_update_8003() {
 /**
  * Set the enabled validation plugin to an allowed validation plugin.
  */
-function tfa_update_8004() {
+function tfa_update_8004(): void {
   // Update configuration with new property values.
   $config = \Drupal::configFactory()->getEditable('tfa.settings');
   $validation_plugin = $config->get('validation_plugin');
@@ -136,7 +136,7 @@ function tfa_update_8004() {
 /**
  * Convert tfa_recovery_code from a fallback plugin into validation plugin.
  */
-function tfa_update_8005() {
+function tfa_update_8005(): void {
   $config = \Drupal::configFactory()->getEditable('tfa.settings');
 
   if (!empty($config->get('fallback_plugins'))) {
@@ -172,7 +172,7 @@ function tfa_update_8005() {
 /**
  * Update plugin names from ga_login prefix to tfa.
  */
-function tfa_update_8006() {
+function tfa_update_8006(): void {
   /** @var \Drupal\Core\Config\Config $config */
   $config = \Drupal::configFactory()->getEditable('tfa.settings');
 
@@ -215,7 +215,7 @@ function tfa_update_8006() {
 /**
  * Update plugin names from ga_login prefix to tfa in users_data.
  */
-function tfa_update_8007(&$sandbox) {
+function tfa_update_8007(array &$sandbox): void {
   /** @var \Drupal\user\UserData $user_data */
   $user_data = \Drupal::service('user.data');
   $tfa_settings = $user_data->get('tfa', NULL, 'tfa_user_settings');
@@ -263,7 +263,7 @@ function tfa_update_8007(&$sandbox) {
 /**
  * Uninstall the ga_login module.
  */
-function tfa_update_8008(&$sandbox) {
+function tfa_update_8008(array &$sandbox): void {
   \Drupal::cache('discovery')
     ->invalidateMultiple(['tfa_setup', 'tfa_validation']);
 
@@ -275,7 +275,7 @@ function tfa_update_8008(&$sandbox) {
 /**
  * Grant users with new "administer tfa for other users" permission.
  */
-function tfa_update_8009() {
+function tfa_update_8009(): void {
   if ($roles = Role::loadMultiple()) {
     foreach ($roles as $role) {
       if ($role->hasPermission('administer users')) {
@@ -289,7 +289,7 @@ function tfa_update_8009() {
 /**
  * Changes type of 'enabled' config schema from int to bool.
  */
-function tfa_update_8010() {
+function tfa_update_8010(): void {
   $config = \Drupal::configFactory()->getEditable('tfa.settings');
   $config->set('enabled', boolval($config->get('enabled')))
     ->save();
@@ -298,7 +298,7 @@ function tfa_update_8010() {
 /**
  * Rename the cookie_name setting, and set new default value.
  */
-function tfa_update_8012() {
+function tfa_update_8012(): void {
   $config = \Drupal::configFactory()->getEditable('tfa.settings');
   $cookie_name = $config->get('cookie_name');
   $value = (empty($cookie_name) || ($cookie_name === 'TFA')) ? 'tfa-trusted-browser' : $cookie_name;
@@ -311,7 +311,7 @@ function tfa_update_8012() {
 /**
  * Move trusted browser settings to login_plugin_settings.tfa_trusted_browser.
  */
-function tfa_update_8013() {
+function tfa_update_8013(): void {
   $config = \Drupal::configFactory()->getEditable('tfa.settings');
   $value = [
     'cookie_expiration' => $config->get('trust_cookie_expiration') ? $config->get('trust_cookie_expiration') / 86400 : 30,

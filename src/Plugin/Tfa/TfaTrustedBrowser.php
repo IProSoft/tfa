@@ -31,13 +31,6 @@ use Symfony\Component\HttpFoundation\RequestStack;
 final class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface, TfaSetupInterface, ContainerFactoryPluginInterface {
 
   /**
-   * Trust browser.
-   *
-   * @var bool
-   */
-  protected bool $trustBrowser;
-
-  /**
    * Is cookie allowed in subdomains.
    *
    * @var bool
@@ -189,18 +182,6 @@ final class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface
     ];
 
     return $settings_form;
-  }
-
-  /**
-   * Finalize the browser setup.
-   *
-   * @throws \Exception
-   */
-  public function finalize(): void {
-    if ($this->trustBrowser) {
-      $name = $this->getAgent();
-      $this->setTrusted($this->generateBrowserId(), $name);
-    }
   }
 
   /**

@@ -18,6 +18,7 @@ services:
       - '@messenger'
       - '@logger.channel.tfa'
       - '@url_generator'
+      - '@request_stack'
   Drupal\tfa\TfaLoginContextFactory: '@tfa.login_context_factory'
   logger.channel.tfa:
     parent: logger.channel_base

@@ -107,7 +107,7 @@ class TfaLoginForm extends UserLoginForm {
       elseif ($this->loginContext->canLoginWithoutTfa()) {
         $this->loginContext->hasSkipped();
         $this->loginContext->doUserLogin();
-        $form_state->setRedirect('<front>');
+        // $form_state->setRedirect('<front>');
       }
     }
   }
@@ -127,10 +127,6 @@ class TfaLoginForm extends UserLoginForm {
       $this->loginContext->doUserLogin();
       $this->messenger()->addStatus($this->t('You have logged in on a trusted browser.'));
       $form_state->setRedirect('<front>');
-      if ($this->config('tfa.settings')->get('users_without_tfa_redirect_to_setup') && $user) {
-        $this->getRequest()->query->remove('destination');
-        $form_state->setRedirect('tfa.overview', ['user' => $user->id()]);
-      }
     }
     else {
       // Begin TFA and set process context.

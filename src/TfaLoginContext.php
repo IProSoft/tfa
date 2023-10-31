@@ -14,6 +14,7 @@ use Drupal\Core\StringTranslation\TranslationInterface;
 use Drupal\Core\Url;
 use Drupal\user\UserDataInterface;
 use Drupal\user\UserInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
  * Provide context for the current login attempt.
@@ -190,13 +191,33 @@ class TfaLoginContext {
         ])
           ->setUrlGenerator($this->urlGenerator)
           ->toString();
-        $message = $this->formatPlural(
-          $remaining - 1,
-          'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempt left. After this you will be unable to login.',
-          'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempts left. After this you will be unable to login.',
-          ['@remaining' => $remaining - 1, '@link' => $tfa_setup_link]
-        );
-        $this->messenger->addError($message);
+        $front_page = Url::fromRoute('<front>')->toString();
+        $tfa_setup_redirect = $this->configFactory->get('tfa.settings')->get('users_without_tfa_redirect') ?? '';
+        if ($tfa_setup_redirect == 'setup' && $user) {
+          // $this->getRequest()->query->remove('destination');
+          \Drupal::request()->query->remove('destination');
+          \Drupal::service('request_stack')->getCurrentRequest()->query->set('destination', $tfa_setup_link);
+          $message = $this->formatPlural(
+            $remaining - 1,
+            'You are required to setup two-factor authentication. You have @remaining attempt left. After this you will be unable to login.',
+            'You are required to setup two-factor authentication. You have @remaining attempts left. After this you will be unable to login.',
+            ['@remaining' => $remaining - 1]
+          );
+          $this->messenger->addWarning($message);
+        }
+        elseif ($tfa_setup_redirect == 'front' && $user) {
+          \Drupal::service('request_stack')->getCurrentRequest()->query->set('destination', $front_page);
+          $message = $this->formatPlural(
+            $remaining - 1,
+            'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempt left. After this you will be unable to login.',
+            'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempts left. After this you will be unable to login.',
+            ['@remaining' => $remaining - 1, '@link' => $tfa_setup_link]
+          );
+          $this->messenger->addWarning($message);
+        }
+        else {
+          \Drupal::service('request_stack')->getCurrentRequest()->query->set('destination', $front_page);
+        }
       }
       else {
         $message = $this->formatPlural(

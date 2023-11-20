@@ -305,6 +305,14 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
     return FALSE;
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function tokenLength(#[\SensitiveParameter]string $password): int {
+    // Tokens are always 9 digits long.
+    return 9;
+  }
+
   /* ================================== SETUP ================================== */
 
   /**

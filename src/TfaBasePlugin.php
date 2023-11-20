@@ -166,4 +166,11 @@ abstract class TfaBasePlugin extends PluginBase implements TfaPluginInterface, C
     return FALSE;
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function tokenLength(#[\SensitiveParameter] string $password): int {
+    return $this->codeLength;
+  }
+
 }

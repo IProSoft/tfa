@@ -2,6 +2,7 @@
 
 namespace Drupal\tfa\Form;
 
+use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RedirectDestinationInterface;
 use Drupal\Core\TempStore\PrivateTempStore;
@@ -48,6 +49,13 @@ class TfaLoginForm extends UserLoginForm {
   protected TfaLoginContext $loginContext;
 
   /**
+   * Per-request cache for passing state from login forms.
+   *
+   * @var \Drupal\Core\Cache\CacheBackendInterface
+   */
+  protected CacheBackendInterface $memoryCache;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container): static {
@@ -56,6 +64,8 @@ class TfaLoginForm extends UserLoginForm {
     $instance->destination = $container->get('redirect.destination');
     $instance->privateTempStore = $container->get('tempstore.private')->get('tfa');
     $instance->tfaLoginContextFactory = $container->get('tfa.login_context_factory');
+
+    $instance->memoryCache = $container->get('tfa.cache.memcache');
 
     return $instance;
   }
@@ -69,6 +79,28 @@ class TfaLoginForm extends UserLoginForm {
     $form['#cache'] = ['max-age' => 0];
 
     return $form;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function validateAuthentication(array &$form, FormStateInterface $form_state): void {
+    // Notifies TfaUserAuth not to do TFA validation.
+    $accounts = $this->userStorage
+      ->loadByProperties(
+        [
+          'name' => $form_state->getValue('name'),
+          'status' => 1,
+        ]
+      );
+    $account = reset($accounts);
+    if ($account) {
+      $this->memoryCache->set('bypass_tfa_auth_for_user', $account->getAccountName());
+    }
+    parent::validateAuthentication($form, $form_state);
+    // Prevent other requests as part of the same request bypassing TFA.
+    $this->memoryCache->delete('bypass_tfa_auth_for_user');
+
   }
 
   /**

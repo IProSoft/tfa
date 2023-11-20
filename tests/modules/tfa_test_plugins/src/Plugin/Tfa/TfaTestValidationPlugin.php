@@ -133,6 +133,13 @@ class TfaTestValidationPlugin extends TfaBasePlugin implements TfaValidationInte
     return TRUE;
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function tokenLength(string $password): int {
+    return 6;
+  }
+
   /* ================================== SETUP ================================== */
 
   /**

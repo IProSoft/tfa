@@ -22,3 +22,24 @@ services:
   logger.channel.tfa:
     parent: logger.channel_base
     arguments: ['tfa']
+  tfa.user.auth:
+    class: \Drupal\tfa\TfaUserAuth
+    decorates: user.auth
+    decoration_priority: 100
+    arguments:
+      - '@tfa.user.auth.inner'
+      - '@tfa.login_context_factory'
+      - '@tfa.cache.memcache'
+      - '@plugin.manager.tfa'
+      - '@config.factory'
+      - '@user.data'
+      - '@entity_type.manager'
+  tfa.cache.memcache:
+    class: Drupal\Core\Cache\CacheBackendInterface
+    tags:
+      - { name: tfa.cache.memcache, default_backend: cache.backend.memory }
+    factory:
+      - '@cache_factory'
+      - 'get'
+    arguments:
+      - 'tfa'

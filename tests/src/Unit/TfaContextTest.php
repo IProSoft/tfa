@@ -18,6 +18,7 @@ use Drupal\user\UserDataInterface;
 use Drupal\user\UserInterface;
 use PHPUnit\Framework\Constraint\Constraint;
 use PHPUnit\Framework\MockObject\MockObject;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * @coversDefaultClass \Drupal\tfa\TfaLoginContext
@@ -83,6 +84,13 @@ class TfaContextTest extends UnitTestCase {
   protected MessengerInterface&MockObject $messengerMock;
 
   /**
+   * The Request Stack Service.
+   *
+   * @var \Symfony\Component\HttpFoundation\RequestStack&\PHPUnit\Framework\MockObject\MockObject
+   */
+  protected RequestStack&MockObject $requestStackMock;
+
+  /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
@@ -110,6 +118,7 @@ class TfaContextTest extends UnitTestCase {
     $this->messengerMock = $this->createMock(MessengerInterface::class);
     $this->loggerChannelMock = $this->createMock(LoggerChannelInterface::class);
     $this->urlGeneratorMock = $this->createMock(UrlGeneratorInterface::class);
+    $this->requestStackMock = $this->createMock(RequestStack::class);
   }
 
   /**
@@ -128,7 +137,8 @@ class TfaContextTest extends UnitTestCase {
       $this->getStringTranslationStub(),
       $this->messengerMock,
       $this->loggerChannelMock,
-      $this->urlGeneratorMock
+      $this->urlGeneratorMock,
+      $this->requestStackMock
     );
   }
 

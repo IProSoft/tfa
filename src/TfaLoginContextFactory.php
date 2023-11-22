@@ -11,6 +11,7 @@ use Drupal\Core\Routing\UrlGeneratorInterface;
 use Drupal\Core\StringTranslation\TranslationInterface;
 use Drupal\user\UserDataInterface;
 use Drupal\user\UserInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * TFA login context factory.
@@ -30,6 +31,7 @@ class TfaLoginContextFactory {
     private readonly MessengerInterface $messenger,
     private readonly LoggerChannelInterface $loggerChannel,
     private readonly UrlGeneratorInterface $urlGenerator,
+    protected readonly RequestStack $requestStack
   ) {
   }
 
@@ -46,6 +48,7 @@ class TfaLoginContextFactory {
       $this->messenger,
       $this->loggerChannel,
       $this->urlGenerator,
+      $this->requestStack
     );
   }
 

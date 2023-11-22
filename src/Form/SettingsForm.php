@@ -259,9 +259,14 @@ final class SettingsForm extends ConfigFormBase {
       '#states' => $enabled_state,
       '#required' => TRUE,
     ];
-
+    $form['users_without_tfa'] = [
+      '#type' => 'fieldset',
+      '#title' => $this->t('Settings for users who have not set up TFA.'),
+      '#tree' => TRUE,
+      '#states' => $enabled_state,
+    ];
     $skip_value = $config->get('validation_skip');
-    $form['validation_skip'] = [
+    $form['users_without_tfa']['validation_skip'] = [
       '#type' => 'number',
       '#title' => $this->t('Skip Validation'),
       '#default_value' => $skip_value ?? 3,
@@ -269,10 +274,19 @@ final class SettingsForm extends ConfigFormBase {
       '#min' => 0,
       '#max' => 99,
       '#size' => 2,
-      '#states' => $enabled_state,
       '#required' => TRUE,
     ];
-
+    $redirect_value = $config->get('users_without_tfa_redirect');
+    $form['users_without_tfa']['redirect'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Redirect users on login'),
+      '#default_value' => $redirect_value ?? 'front',
+      '#options' => [
+        'front' => $this->t('To frontpage (with message)'),
+        'front_no_message' => $this->t('To frontpage (without message)'),
+        'setup' => $this->t('To TFA set up form'),
+      ],
+    ];
     // Enable login plugins.
     $login_form_array = [];
 
@@ -475,7 +489,14 @@ final class SettingsForm extends ConfigFormBase {
       ->set('allowed_validation_plugins', array_filter($allowed_validation_plugins))
       ->set('default_validation_plugin', $default_validation_plugin)
       ->set('validation_plugin_settings', $form_state->getValue('validation_plugin_settings'))
-      ->set('validation_skip', $form_state->getValue('validation_skip'))
+      ->set('validation_skip', $form_state->getValue([
+        'users_without_tfa',
+        'validation_skip',
+      ]))
+      ->set('users_without_tfa_redirect', $form_state->getValue([
+        'users_without_tfa',
+        'redirect',
+      ]))
       ->set('encryption', $form_state->getValue('encryption_profile'))
       ->set('tfa_flood_uid_only', $form_state->getValue('tfa_flood_uid_only'))
       ->set('tfa_flood_window', $form_state->getValue('tfa_flood_window'))

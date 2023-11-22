@@ -323,3 +323,12 @@ function tfa_update_8013(): void {
     ->clear('trust_cookie_name')
     ->save();
 }
+
+/**
+ * Update to redirect a user without tfa validation set-up on login.
+ */
+function tfa_update_8014(): void {
+  $config = \Drupal::configFactory()->getEditable('tfa.settings');
+  $config->set('users_without_tfa_redirect', 'front');
+  $config->save();
+}

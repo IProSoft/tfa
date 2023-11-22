@@ -139,7 +139,6 @@ class TfaLoginForm extends UserLoginForm {
       elseif ($this->loginContext->canLoginWithoutTfa()) {
         $this->loginContext->hasSkipped();
         $this->loginContext->doUserLogin();
-        $form_state->setRedirect('<front>');
       }
     }
   }

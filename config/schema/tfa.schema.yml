@@ -43,6 +43,9 @@ tfa.settings:
     validation_skip:
       type: integer
       label: 'No. of times a user without tfa validation set-up can login.'
+    users_without_tfa_redirect:
+      type: string
+      label: 'Where to redirect a user without tfa validation set-up on login.'
     encryption:
       type: string
       label: 'The id of the encryption profile.'

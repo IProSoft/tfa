@@ -1,0 +1,54 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - eca_misc
+    - tfa
+id: tfa_eca_test_condition_setup
+modeller: dummy
+label: 'Test ECA Condition - User TFA is Setup'
+version: ''
+weight: null
+events:
+  event1:
+    plugin: 'kernel:request'
+    label: event1
+    configuration: {  }
+    successors:
+      -
+        id: gate1
+        condition: ''
+conditions:
+  cond_notsetup:
+    plugin: tfa_user_status
+    configuration:
+      negate: true
+  cond_setup:
+    plugin: tfa_user_status
+    configuration:
+      negate: false
+gateways:
+  gate1:
+    type: 0
+    successors:
+      -
+        id: msg_notsetup
+        condition: cond_notsetup
+      -
+        id: msg_setup
+        condition: cond_setup
+actions:
+  msg_notsetup:
+    plugin: action_message_action
+    label: 'TFA is not ready'
+    configuration:
+      replace_tokens: false
+      message: '[ECA] TFA is not ready'
+    successors: {  }
+  msg_setup:
+    plugin: action_message_action
+    label: 'TFA is ready'
+    configuration:
+      replace_tokens: false
+      message: '[ECA] TFA is ready'
+    successors: {  }

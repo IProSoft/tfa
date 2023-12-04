@@ -1,0 +1,11 @@
+name: 'TFA Test ECA plugins'
+type: module
+description: 'This module provides ECA models to test ECA plugins in TFA.'
+package: Testing
+dependencies:
+  - eca:eca
+  - eca:eca_misc
+  - tfa:tfa
+
+config_devel:
+  - eca.eca.tfa_eca_test_condition_setup

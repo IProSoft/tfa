@@ -128,7 +128,7 @@ class TfaContextTest extends UnitTestCase {
       $this->getStringTranslationStub(),
       $this->messengerMock,
       $this->loggerChannelMock,
-      $this->urlGeneratorMock
+      $this->urlGeneratorMock,
     );
   }
 

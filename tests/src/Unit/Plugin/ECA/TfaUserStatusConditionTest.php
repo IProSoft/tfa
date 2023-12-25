@@ -29,13 +29,14 @@ class TfaUserStatusConditionTest extends UnitTestCase {
 
   /**
    * Mock UserEntity for uid 3.
-   * @phpcs:ignore Drupal.Commenting.VariableComment.IncorrectVarType
+   *
+   * phpcs:ignore Drupal.Commenting.VariableComment.IncorrectVarType,Drupal.Commenting.DocComment.SpacingBeforeTags
    * @var (UserInterface&MockObject)|null
    */
   protected $userMock;
 
   /**
-   * Mock loginContext..
+   * Mock loginContext.
    *
    * @var \Drupal\tfa\TfaLoginContext&\PHPUnit\Framework\MockObject\MockObject
    */
@@ -114,8 +115,10 @@ class TfaUserStatusConditionTest extends UnitTestCase {
   }
 
   /**
-   * @param $expected_result
-   *   Expected Result
+   * Tests the evaluate() method.
+   *
+   * @param bool $expected_result
+   *   Expected Result.
    * @param callable|null $setup
    *   Function to help setup test. Provided $this as first argument.
    *

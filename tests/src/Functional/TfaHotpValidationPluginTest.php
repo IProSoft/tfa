@@ -4,7 +4,7 @@ namespace Drupal\Tests\tfa\Functional;
 
 use Drupal\tfa\Plugin\Tfa\TfaHotp;
 use Drupal\user\Entity\User;
-use ParagonIE\ConstantTime\Encoding;
+use OTPHP\HOTP;
 
 /**
  * TfaHotpValidation plugin test.
@@ -37,7 +37,7 @@ class TfaHotpValidationPluginTest extends TfaTestBase {
   /**
    * The secret.
    *
-   * @var string
+   * @var non-empty-string
    */
   public string $seed;
 
@@ -85,10 +85,12 @@ class TfaHotpValidationPluginTest extends TfaTestBase {
       return;
     }
 
+    $this->assertIsString($result[0]->getValue());
+    $this->assertNotEmpty($result[0]->getValue());
     $this->seed = $result[0]->getValue();
     $this->validationPlugin->storeSeed($this->seed);
     $edit = [
-      'code' => $this->validationPlugin->auth->otp->hotp(Encoding::base32DecodeUpper($this->seed), $this->validationPlugin->getHotpCounter()),
+      'code' => HOTP::createFromSecret($this->seed)->at($this->validationPlugin->getHotpCounter()),
     ];
     $this->submitForm($edit, 'Verify and save');
 
@@ -117,7 +119,7 @@ class TfaHotpValidationPluginTest extends TfaTestBase {
 
     // Try valid code. We need to offset the counter on Hotp so that we don't
     // generate the same code we used during setup.
-    $valid_code = $this->validationPlugin->auth->otp->hotp(Encoding::base32DecodeUpper($this->seed), $this->validationPlugin->getHotpCounter() + 1);
+    $valid_code = HOTP::createFromSecret($this->seed)->at($this->validationPlugin->getHotpCounter() + 1);
     $edit = ['code' => $valid_code];
     $this->submitForm($edit, 'Verify');
     $assert->statusCodeEquals(200);

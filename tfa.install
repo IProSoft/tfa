@@ -35,17 +35,15 @@ function tfa_requirements(string $phase): array {
     $requirements['tfa_libraries'] = [
       'title' => t('Two-factor authentication'),
     ];
-    if (class_exists('\Otp\Otp')) {
-      $version = method_exists('\Otp\OtpInterface', 'checkHotpResync') ? '2.1.0 or newer' : '2.0.0';
-
+    if (class_exists('\OTPHP\OTP')) {
       $requirements['tfa_libraries']['severity'] = REQUIREMENT_OK;
       $requirements['tfa_libraries']['value'] = t('Third-party libraries');
-      $requirements['tfa_libraries']['description'] = t('One Time Passwords (christian-riesen/otp) @version is installed', ['@version' => $version]);
+      $requirements['tfa_libraries']['description'] = t('One Time Passwords (spomky-labs/otphp) is installed');
     }
     else {
       $requirements['tfa_libraries']['severity'] = REQUIREMENT_ERROR;
       $requirements['tfa_libraries']['value'] = t('Third-party libraries');
-      $requirements['tfa_libraries']['description'] = t("Please install the 'christian-riesen/otp' library via composer. See the module README for instructions.");
+      $requirements['tfa_libraries']['description'] = t("Please install the 'spomky-labs/otphp' library via composer. See the module README for instructions.");
     }
   }
   return $requirements;

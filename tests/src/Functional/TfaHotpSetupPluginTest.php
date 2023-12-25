@@ -4,7 +4,7 @@ namespace Drupal\Tests\tfa\Functional;
 
 use Drupal\tfa\Plugin\Tfa\TfaHotp;
 use Drupal\user\Entity\User;
-use ParagonIE\ConstantTime\Encoding;
+use OTPHP\HOTP;
 
 /**
  * TfaHotpSetup plugin test.
@@ -94,6 +94,8 @@ class TfaHotpSetupPluginTest extends TfaTestBase {
     }
 
     $seed = $result[0]->getValue();
+    $this->assertIsString($seed);
+    $this->assertNotEmpty($seed);
     $this->setupPlugin->setSeed($seed);
 
     // Try invalid code.
@@ -106,7 +108,7 @@ class TfaHotpSetupPluginTest extends TfaTestBase {
 
     // Submit valid code.
     $edit = [
-      'code' => $this->setupPlugin->auth->otp->hotp(Encoding::base32DecodeUpper($seed), 1),
+      'code' => HOTP::createFromSecret($seed)->at($this->setupPlugin->getHotpCounter()),
     ];
     $this->submitForm($edit, 'Verify and save');
     $assert->statusCodeEquals(200);

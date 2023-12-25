@@ -19,9 +19,7 @@ use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\tfa\TfaBasePlugin;
 use Drupal\user\UserDataInterface;
 use Drupal\user\UserStorageInterface;
-use Otp\GoogleAuthenticator;
-use Otp\Otp;
-use ParagonIE\ConstantTime\Encoding;
+use OTPHP\HOTP;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -42,20 +40,15 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *    "skipped" = @Translation("Application codes not enabled."),
  *   }
  * )
+ *
+ * @property int<6> $codeLength
  */
 final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupInterface, ContainerFactoryPluginInterface {
 
   /**
-   * Object containing the external validation library.
-   *
-   * @var \StdClass
-   */
-  public \StdClass $auth;
-
-  /**
    * The counter window in which the validation should be done.
    *
-   * @var int
+   * @var int<0, max>
    */
   protected int $counterWindow;
 
@@ -76,7 +69,7 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   /**
    * Configurable name of the issuer.
    *
-   * @var string
+   * @var non-empty-string
    */
   protected string $issuer;
 
@@ -97,9 +90,9 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   /**
    * Un-encrypted seed.
    *
-   * @var string
+   * @var ?non-empty-string
    */
-  protected string $seed;
+  protected ?string $seed = NULL;
 
   /**
    * Encryption profile.
@@ -149,9 +142,6 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   public function __construct(array $configuration, string $plugin_id, $plugin_definition, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EncryptServiceInterface $encrypt_service, ConfigFactoryInterface $config_factory, TimeInterface $time, UserStorageInterface $user_storage, LockBackendInterface $lock) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
 
-    $this->auth = new \StdClass();
-    $this->auth->otp = new Otp();
-    $this->auth->ga = new GoogleAuthenticator();
     $plugin_settings = $config_factory->get('tfa.settings')->get('validation_plugin_settings');
     $settings = $plugin_settings[$plugin_id] ?? [];
     $settings = array_replace([
@@ -160,21 +150,17 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
       'name_prefix' => 'TFA',
       'issuer' => 'Drupal',
     ], $settings);
-
     $this->userData = $user_data;
     $this->counterWindow = $settings['counter_window'];
     $this->siteNamePrefix = $settings['site_name_prefix'];
     $this->namePrefix = $settings['name_prefix'];
-    $this->issuer = $settings['issuer'];
+    $this->issuer = !empty($settings['issuer']) && is_string($settings['issuer']) ? $settings['issuer'] : 'Drupal';
     $this->time = $time;
     $this->userStorage = $user_storage;
     $this->lock = $lock;
 
     $this->encryptionProfile = $encryption_profile_manager->getEncryptionProfile($config_factory->get('tfa.settings')->get('encryption'));
     $this->encryptService = $encrypt_service;
-
-    // Generate seed.
-    $this->setSeed($this->createSeed());
   }
 
   /**
@@ -326,12 +312,27 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   protected function validate($code): bool {
     // Strip whitespace.
     $code = preg_replace('/\s+/', '', $code);
+
+    if (empty($code)) {
+      return FALSE;
+    }
+
     if (!$this->alreadyAcceptedCode($code)) {
       // Get OTP seed.
       $seed = $this->getSeed();
+      if ($seed == FALSE) {
+        return FALSE;
+      }
+      $validator = HOTP::createFromSecret($seed);
+      $validator->setDigits($this->codeLength);
+
+      // Get the current counter value.
       $counter = $this->getHotpCounter();
-      $this->setUserData('tfa', [$this->pluginId . '_counter' => ++$counter], $this->uid);
-      return ($seed && ($counter = $this->auth->otp->checkHotpResync(Encoding::base32DecodeUpper($seed), $counter, $code, $this->counterWindow)));
+      if ($validator->verify($code, $counter, $this->counterWindow)) {
+        $this->setUserData('tfa', [$this->pluginId . '_counter' => $validator->getCounter()], $this->uid);
+        return TRUE;
+      }
+      return FALSE;
     }
     return FALSE;
   }
@@ -339,10 +340,15 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   /**
    * Get seed for this account.
    *
-   * @return false|string
+   * @return non-empty-string|false
    *   Decrypted account OTP seed or FALSE if none exists.
    */
-  protected function getSeed(): FALSE|string {
+  protected function getSeed(): string|FALSE {
+    // A memory based seed is used for the setup form.
+    if ($this->seed !== NULL) {
+      return $this->seed;
+    }
+
     // Lookup seed for account and decrypt.
     $result = $this->getUserData('tfa', $this->pluginId . '_seed', $this->uid);
 
@@ -396,11 +402,15 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   /**
    * Get the HOTP counter.
    *
-   * @return int
-   *   The current value of the HOTP counter, or 1 if no value was found.
+   * @return int<0, max>
+   *   The current value of the HOTP counter, or 0 if no value was found.
    */
   public function getHotpCounter(): int {
-    return ($this->getUserData('tfa', $this->pluginId . '_counter', $this->uid)) ?: 1;
+    $counter = $this->getUserData('tfa', $this->pluginId . '_counter', $this->uid);
+    if (!is_int($counter)) {
+      return 0;
+    }
+    return max($counter, 0);
   }
 
   /* ================================== SETUP ================================== */
@@ -409,6 +419,8 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
    * {@inheritdoc}
    */
   public function getSetupForm(array $form, FormStateInterface $form_state): array {
+    $this->setSeed($this->createSeed());
+
     $help_links = $this->getHelpLinks();
 
     $items = [];
@@ -428,7 +440,7 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
     ];
     $form['seed'] = [
       '#type' => 'textfield',
-      '#value' => $this->seed,
+      '#value' => $this->getSeed(),
       '#disabled' => TRUE,
       '#description' => $this->t('Enter this code into your two-factor authentication app or scan the QR code below.'),
     ];
@@ -463,7 +475,7 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
    * {@inheritdoc}
    */
   public function validateSetupForm(array $form, FormStateInterface $form_state): bool {
-    if (!$this->validateSetup($form_state->getValue('code'))) {
+    if (!$this->validate($form_state->getValue('code'))) {
       $this->errorMessages['code'] = $this->t('Invalid application code. Please try again.');
       return FALSE;
     }
@@ -472,25 +484,13 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   }
 
   /**
-   * Validate a token before it is saved.
-   *
-   * @param string $code
-   *   The code being validated.
-   */
-  protected function validateSetup(string $code): bool {
-    // The counter is set as 1 because that is the initial value.
-    // This ensures that things work even if we reset the application.
-    $code = preg_replace('/\s+/', '', $code);
-    $counter = $this->auth->otp->checkHotpResync(Encoding::base32DecodeUpper($this->seed), 1, $code, $this->counterWindow);
-    $this->setUserData('tfa', [$this->pluginId . '_counter' => ++$counter], $this->uid);
-    return ((bool) $counter);
-  }
-
-  /**
    * {@inheritdoc}
    */
   public function submitSetupForm(array $form, FormStateInterface $form_state): bool {
     // Write seed for user.
+    if ($this->seed == NULL) {
+      return FALSE;
+    }
     try {
       $this->storeSeed($this->seed);
       return TRUE;
@@ -507,23 +507,32 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
    *   QR-code uri.
    */
   protected function getQrCodeUri(): string {
-    return (new QRCode)->render('otpauth://hotp/' . $this->accountName() . '?secret=' . $this->seed . '&counter=1&issuer=' . urlencode($this->issuer));
+    $seed = $this->getSeed();
+    if (!$seed) {
+      $seed = $this->createSeed();
+      $this->setSeed($seed);
+    }
+    $token = HOTP::createFromSecret($seed);
+    $token->setDigits($this->codeLength);
+    $token->setLabel($this->getTokenLabel());
+    $token->setIssuer($this->issuer);
+    return(new QRCode())->render($token->getProvisioningUri());
   }
 
   /**
    * Create OTP seed for account.
    *
-   * @return string
+   * @return non-empty-string
    *   Un-encrypted seed.
    */
   protected function createSeed(): string {
-    return $this->auth->ga->generateRandom();
+    return HOTP::generate()->getSecret();
   }
 
   /**
    * Setter for OTP secret key.
    *
-   * @param string $seed
+   * @param non-empty-string $seed
    *   The OTP secret key.
    */
   public function setSeed(string $seed): void {
@@ -531,16 +540,18 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   }
 
   /**
-   * Get account name for QR image.
+   * Get label for QR image.
    *
-   * @return string
-   *   URL encoded string.
+   * @return non-empty-string
+   *   String to be used as label. Contains non-sanitized account name.
    */
-  protected function accountName(): string {
+  protected function getTokenLabel(): string {
     /** @var \Drupal\user\Entity\User $account */
     $account = $this->userStorage->load($this->configuration['uid']);
-    $prefix = $this->siteNamePrefix ? preg_replace('@[^a-z0-9-]+@', '-', strtolower(\Drupal::config('system.site')->get('name'))) : $this->namePrefix;
-    return urlencode((!empty($prefix) ? $prefix . '-' : '') . $account->getAccountName());
+    $prefix = $this->siteNamePrefix ? preg_replace('@[^a-z0-9-:]+@', '-', strtolower(\Drupal::config('system.site')->get('name'))) : $this->namePrefix;
+    $prefix = !empty($prefix) ? $prefix . '-' : '';
+    $full_label = $prefix . $account->getAccountName();
+    return !empty($full_label) ? $full_label : 'HOTP Token';
   }
 
   /**

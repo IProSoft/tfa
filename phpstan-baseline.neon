@@ -441,22 +441,12 @@ parameters:
 			path: src/Plugin/Tfa/TfaHotp.php
 
 		-
-			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:getHotpCounter\\(\\) should return int but returns mixed\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
 			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:getQrCodeUri\\(\\) should return string but returns mixed\\.$#"
 			count: 1
 			path: src/Plugin/Tfa/TfaHotp.php
 
 		-
 			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:validate\\(\\) has parameter \\$code with no type specified\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:validateSetup\\(\\) expects string, mixed given\\.$#"
 			count: 1
 			path: src/Plugin/Tfa/TfaHotp.php
 
@@ -496,12 +486,7 @@ parameters:
 			path: src/Plugin/Tfa/TfaHotp.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:\\$counterWindow \\(int\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:\\$issuer \\(string\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:\\$counterWindow \\(int\\<0, max\\>\\) does not accept 10\\|'Drupal'\\|'TFA'\\|true\\.$#"
 			count: 1
 			path: src/Plugin/Tfa/TfaHotp.php
 
@@ -586,11 +571,6 @@ parameters:
 			path: src/Plugin/Tfa/TfaTotp.php
 
 		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:validateSetup\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
 			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:storeAcceptedCode\\(\\) expects string, mixed given\\.$#"
 			count: 1
 			path: src/Plugin/Tfa/TfaTotp.php
@@ -622,11 +602,6 @@ parameters:
 
 		-
 			message: "#^Parameter \\#2 \\.\\.\\.\\$replacements of function array_replace expects array, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:\\$issuer \\(string\\) does not accept int\\|string\\|true\\.$#"
 			count: 1
 			path: src/Plugin/Tfa/TfaTotp.php
 
@@ -946,16 +921,6 @@ parameters:
 			path: tests/src/Functional/TfaHotpSetupPluginTest.php
 
 		-
-			message: "#^Parameter \\#1 \\$seed of method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:setSeed\\(\\) expects string, array\\|bool\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaHotpSetupPluginTest.php
-
-		-
-			message: "#^Parameter \\#1 \\$str of static method ParagonIE\\\\ConstantTime\\\\Encoding\\:\\:base32DecodeUpper\\(\\) expects string, array\\|bool\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaHotpSetupPluginTest.php
-
-		-
 			message: "#^Property Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaHotpSetupPluginTest\\:\\:\\$setupPlugin \\(Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\) does not accept object\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaHotpSetupPluginTest.php
@@ -977,21 +942,6 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$account of method Drupal\\\\Tests\\\\BrowserTestBase\\:\\:drupalLogin\\(\\) expects Drupal\\\\Core\\\\Session\\\\AccountInterface, Drupal\\\\user\\\\Entity\\\\User\\|false given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaHotpValidationPluginTest.php
-
-		-
-			message: "#^Parameter \\#1 \\$seed of method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:storeSeed\\(\\) expects string, array\\|bool\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaHotpValidationPluginTest.php
-
-		-
-			message: "#^Parameter \\#1 \\$str of static method ParagonIE\\\\ConstantTime\\\\Encoding\\:\\:base32DecodeUpper\\(\\) expects string, array\\|bool\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaHotpValidationPluginTest.php
-
-		-
-			message: "#^Property Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaHotpValidationPluginTest\\:\\:\\$seed \\(string\\) does not accept array\\|bool\\|string\\|null\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaHotpValidationPluginTest.php
 
@@ -1046,16 +996,6 @@ parameters:
 			path: tests/src/Functional/TfaTotpSetupPluginTest.php
 
 		-
-			message: "#^Parameter \\#1 \\$seed of method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:setSeed\\(\\) expects string, array\\|bool\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaTotpSetupPluginTest.php
-
-		-
-			message: "#^Parameter \\#1 \\$str of static method ParagonIE\\\\ConstantTime\\\\Encoding\\:\\:base32DecodeUpper\\(\\) expects string, array\\|bool\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaTotpSetupPluginTest.php
-
-		-
 			message: "#^Property Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaTotpSetupPluginTest\\:\\:\\$setupPlugin \\(Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\) does not accept object\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaTotpSetupPluginTest.php
@@ -1077,21 +1017,6 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$account of method Drupal\\\\Tests\\\\BrowserTestBase\\:\\:drupalLogin\\(\\) expects Drupal\\\\Core\\\\Session\\\\AccountInterface, Drupal\\\\user\\\\Entity\\\\User\\|false given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaTotpValidationPluginTest.php
-
-		-
-			message: "#^Parameter \\#1 \\$seed of method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:storeSeed\\(\\) expects string, array\\|bool\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaTotpValidationPluginTest.php
-
-		-
-			message: "#^Parameter \\#1 \\$str of static method ParagonIE\\\\ConstantTime\\\\Encoding\\:\\:base32DecodeUpper\\(\\) expects string, array\\|bool\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaTotpValidationPluginTest.php
-
-		-
-			message: "#^Property Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaTotpValidationPluginTest\\:\\:\\$seed \\(string\\) does not accept array\\|bool\\|string\\|null\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaTotpValidationPluginTest.php
 

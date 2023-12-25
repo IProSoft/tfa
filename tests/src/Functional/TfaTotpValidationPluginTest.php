@@ -4,7 +4,7 @@ namespace Drupal\Tests\tfa\Functional;
 
 use Drupal\tfa\Plugin\Tfa\TfaTotp;
 use Drupal\user\Entity\User;
-use ParagonIE\ConstantTime\Encoding;
+use OTPHP\TOTP;
 
 /**
  * TfaTotpValidation plugin test.
@@ -37,7 +37,7 @@ class TfaTotpValidationPluginTest extends TfaTestBase {
   /**
    * The secret.
    *
-   * @var string
+   * @var non-empty-string
    */
   public string $seed;
 
@@ -85,10 +85,12 @@ class TfaTotpValidationPluginTest extends TfaTestBase {
       return;
     }
 
+    $this->assertIsString($result[0]->getValue());
+    $this->assertNotEmpty($result[0]->getValue());
     $this->seed = $result[0]->getValue();
     $this->validationPlugin->storeSeed($this->seed);
     $edit = [
-      'code' => $this->validationPlugin->auth->otp->totp(Encoding::base32DecodeUpper($this->seed)),
+      'code' => TOTP::createFromSecret($this->seed)->now(),
     ];
     $this->submitForm($edit, 'Verify and save');
 
@@ -116,8 +118,8 @@ class TfaTotpValidationPluginTest extends TfaTestBase {
     $assert->pageTextContains('Invalid application code. Please try again.');
 
     // Try a code that is 30 minutes old.
-    $this->validationPlugin->auth->otp->setTotpOffset(-1800);
-    $old_code = $this->validationPlugin->auth->otp->totp(Encoding::base32DecodeUpper($this->seed));
+    $old_code = TOTP::createFromSecret($this->seed)->at(max(time() - 1800, 0));
+
     $edit = ['code' => $old_code];
     $this->submitForm($edit, 'Verify');
     $assert->statusCodeEquals(200);
@@ -125,8 +127,7 @@ class TfaTotpValidationPluginTest extends TfaTestBase {
 
     // Try valid code. We need to offset the timing on Totp so that we don't
     // generate the same code we used during setup.
-    $this->validationPlugin->auth->otp->setTotpOffset($this->validationPlugin->getTimeSkew() * 30);
-    $valid_code = $this->validationPlugin->auth->otp->totp(Encoding::base32DecodeUpper($this->seed));
+    $valid_code = TOTP::createFromSecret($this->seed)->at(time() + 30);
     $edit = ['code' => $valid_code];
     $this->submitForm($edit, 'Verify');
     $assert->statusCodeEquals(200);

@@ -4,7 +4,7 @@ namespace Drupal\Tests\tfa\Functional;
 
 use Drupal\tfa\Plugin\Tfa\TfaTotp;
 use Drupal\user\Entity\User;
-use ParagonIE\ConstantTime\Encoding;
+use OTPHP\TOTP;
 
 /**
  * TfaTotpSetup plugin test.
@@ -94,6 +94,8 @@ class TfaTotpSetupPluginTest extends TfaTestBase {
     }
 
     $seed = $result[0]->getValue();
+    $this->assertIsString($seed);
+    $this->assertNotEmpty($seed);
     $this->setupPlugin->setSeed($seed);
 
     // Try invalid code.
@@ -106,7 +108,7 @@ class TfaTotpSetupPluginTest extends TfaTestBase {
 
     // Submit valid code.
     $edit = [
-      'code' => $this->setupPlugin->auth->otp->totp(Encoding::base32DecodeUpper($seed)),
+      'code' => TOTP::createFromSecret($seed)->now(),
     ];
     $this->submitForm($edit, 'Verify and save');
     $assert->statusCodeEquals(200);

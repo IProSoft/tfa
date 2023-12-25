@@ -19,9 +19,7 @@ use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\tfa\TfaBasePlugin;
 use Drupal\user\UserDataInterface;
 use Drupal\user\UserStorageInterface;
-use Otp\GoogleAuthenticator;
-use Otp\Otp;
-use ParagonIE\ConstantTime\Encoding;
+use OTPHP\TOTP;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -44,15 +42,10 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *    "skipped" = @Translation("Application codes not enabled."),
  *   }
  * )
+ *
+ * @property int<6> $codeLength
  */
 final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupInterface, ContainerFactoryPluginInterface {
-
-  /**
-   * Object containing the external validation library.
-   *
-   * @var \StdClass
-   */
-  public \StdClass $auth;
 
   /**
    * The time-window in which the validation should be done.
@@ -78,7 +71,7 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   /**
    * Configurable name of the issuer.
    *
-   * @var string
+   * @var non-empty-string
    */
   protected string $issuer;
 
@@ -99,9 +92,9 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   /**
    * Un-encrypted seed.
    *
-   * @var string
+   * @var ?non-empty-string
    */
-  protected string $seed;
+  protected ?string $seed = NULL;
 
   /**
    * Encryption profile.
@@ -151,9 +144,6 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   public function __construct(array $configuration, string $plugin_id, $plugin_definition, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EncryptServiceInterface $encrypt_service, ConfigFactoryInterface $config_factory, TimeInterface $time, UserStorageInterface $user_storage, LockBackendInterface $lock) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
 
-    $this->auth = new \StdClass();
-    $this->auth->otp = new Otp();
-    $this->auth->ga = new GoogleAuthenticator();
     // Allow codes within tolerance range of 2 * 30 second units.
     $plugin_settings = $config_factory->get('tfa.settings')->get('validation_plugin_settings');
     $settings = $plugin_settings[$plugin_id] ?? [];
@@ -168,16 +158,13 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
     $this->timeSkew = $settings['time_skew'];
     $this->siteNamePrefix = $settings['site_name_prefix'];
     $this->namePrefix = $settings['name_prefix'];
-    $this->issuer = $settings['issuer'];
+    $this->issuer = !empty($settings['issuer']) && is_string($settings['issuer']) ? $settings['issuer'] : 'Drupal';
     $this->time = $time;
     $this->userStorage = $user_storage;
     $this->lock = $lock;
 
     $this->encryptionProfile = $encryption_profile_manager->getEncryptionProfile($config_factory->get('tfa.settings')->get('encryption'));
     $this->encryptService = $encrypt_service;
-
-    // Generate seed.
-    $this->setSeed($this->createSeed());
   }
 
   /**
@@ -310,16 +297,16 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
    * {@inheritdoc}
    */
   public function validateRequest(#[\SensitiveParameter] string $code): bool {
-    $hotp_validation_lock_id = 'tfa_validation_hotp_' . $this->uid;
-    while (!$this->lock->acquire($hotp_validation_lock_id)) {
-      $this->lock->wait($hotp_validation_lock_id);
+    $totp_validation_lock_id = 'tfa_validation_totp_' . $this->uid;
+    while (!$this->lock->acquire($totp_validation_lock_id)) {
+      $this->lock->wait($totp_validation_lock_id);
     }
     if ($this->validate($code)) {
       $this->storeAcceptedCode($code);
-      $this->lock->release($hotp_validation_lock_id);
+      $this->lock->release($totp_validation_lock_id);
       return TRUE;
     }
-    $this->lock->release($hotp_validation_lock_id);
+    $this->lock->release($totp_validation_lock_id);
     return FALSE;
   }
 
@@ -329,24 +316,37 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   protected function validate($code): bool {
     // Strip whitespace.
     $code = preg_replace('/\s+/', '', $code);
+
+    if (empty($code)) {
+      return FALSE;
+    }
+
     if (!$this->alreadyAcceptedCode($code)) {
       // Get OTP seed.
       $seed = $this->getSeed();
+      if ($seed == FALSE) {
+        return FALSE;
+      }
+      $validator = TOTP::createFromSecret($seed);
+      $validator->setDigits($this->codeLength);
 
       // Get the last validated time window.
       $last_accepted_window = $this->getUserData('tfa', 'tfa_totp_time_window', $this->uid) ?: 1;
 
-      // We use checkHotpResync() because it provides a method to obtain the
-      // validated counter which corresponds to the accepted time window.
-      $validated_window = FALSE;
-      $current_window_base = floor((time() / 30)) - $this->timeSkew;
-      $token_valid = ($seed && ($validated_window = $this->auth->otp->checkHotpResync(Encoding::base32DecodeUpper($seed), $current_window_base, $code, $this->timeSkew * 2)));
-      if ($token_valid && $validated_window > $last_accepted_window) {
-        $this->setUserData('tfa', ['tfa_totp_time_window' => $validated_window], $this->uid);
-        return TRUE;
-      }
-      elseif ($token_valid && $validated_window <= $last_accepted_window) {
-        $this->alreadyAccepted = TRUE;
+      $process_start_time = $this->time->getRequestTime();
+      for ($i = -$this->timeSkew; $i <= $this->timeSkew; $i++) {
+        $check_timestamp = max($process_start_time + ($validator->getPeriod() * $i), 0);
+        $check_time_window = (int) floor($check_timestamp / $validator->getPeriod());
+        if (!$validator->verify($code, $check_timestamp)) {
+          // Code doesn't validate try the next window.
+          continue;
+        }
+
+        if ($check_time_window > $last_accepted_window) {
+          // Code is newer than last accepted code.
+          $this->setUserData('tfa', ['tfa_totp_time_window' => $check_time_window], $this->uid);
+          return TRUE;
+        }
         return FALSE;
       }
     }
@@ -356,10 +356,15 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   /**
    * Get seed for this account.
    *
-   * @return string|false
+   * @return non-empty-string|false
    *   Decrypted account OTP seed or FALSE if none exists.
    */
   protected function getSeed(): string|FALSE {
+    // A memory based seed is used for the setup form.
+    if ($this->seed !== NULL) {
+      return $this->seed;
+    }
+
     // Lookup seed for account and decrypt.
     $result = $this->getUserData('tfa', $this->pluginId . '_seed', $this->uid);
 
@@ -426,6 +431,8 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
    * {@inheritdoc}
    */
   public function getSetupForm(array $form, FormStateInterface $form_state): array {
+    $this->setSeed($this->createSeed());
+
     $help_links = $this->getHelpLinks();
 
     $items = [];
@@ -445,7 +452,7 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
     ];
     $form['seed'] = [
       '#type' => 'textfield',
-      '#value' => $this->seed,
+      '#value' => $this->getSeed(),
       '#disabled' => TRUE,
       '#description' => $this->t('Enter this code into your two-factor authentication app or scan the QR code below.'),
     ];
@@ -480,7 +487,7 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
    * {@inheritdoc}
    */
   public function validateSetupForm(array $form, FormStateInterface $form_state): bool {
-    if (!$this->validateSetup($form_state->getValue('code'))) {
+    if (!$this->validate($form_state->getValue('code'))) {
       $this->errorMessages['code'] = $this->t('Invalid application code. Please try again.');
       return FALSE;
     }
@@ -489,26 +496,13 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   }
 
   /**
-   * Validate a token before it is saved.
-   *
-   * @param string $code
-   *   The code being validated.
-   */
-  protected function validateSetup(string $code): bool {
-    $code = preg_replace('/\s+/', '', $code);
-    $current_window_base = floor((time() / 30)) - $this->timeSkew;
-    $token_valid = ($this->seed && ($validated_window = $this->auth->otp->checkHotpResync(Encoding::base32DecodeUpper($this->seed), $current_window_base, $code, $this->timeSkew * 2)));
-    if ($token_valid) {
-      $this->setUserData('tfa', ['tfa_totp_time_window' => $validated_window], $this->uid);
-    }
-    return $token_valid;
-  }
-
-  /**
    * {@inheritdoc}
    */
   public function submitSetupForm(array $form, FormStateInterface $form_state): bool {
     // Write seed for user.
+    if ($this->seed == NULL) {
+      return FALSE;
+    }
     try {
       $this->storeSeed($this->seed);
       return TRUE;
@@ -525,23 +519,32 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
    *   QR-code uri.
    */
   protected function getQrCodeUri(): string {
-    return (new QRCode)->render('otpauth://totp/' . $this->accountName() . '?secret=' . $this->seed . '&issuer=' . urlencode($this->issuer));
+    $seed = $this->getSeed();
+    if (!$seed) {
+      $seed = $this->createSeed();
+      $this->setSeed($seed);
+    }
+    $token = TOTP::createFromSecret($seed);
+    $token->setDigits($this->codeLength);
+    $token->setLabel($this->getTokenLabel());
+    $token->setIssuer($this->issuer);
+    return(new QRCode())->render($token->getProvisioningUri());
   }
 
   /**
    * Create OTP seed for account.
    *
-   * @return string
+   * @return non-empty-string
    *   Un-encrypted seed.
    */
-  protected function createSeed(): string {
-    return $this->auth->ga->generateRandom();
+  protected function createSeed() {
+    return TOTP::generate()->getSecret();
   }
 
   /**
    * Setter for OTP secret key.
    *
-   * @param string $seed
+   * @param non-empty-string $seed
    *   The OTP secret key.
    */
   public function setSeed(string $seed): void {
@@ -549,16 +552,18 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   }
 
   /**
-   * Get account name for QR image.
+   * Get label for QR image.
    *
-   * @return string
-   *   URL encoded string.
+   * @return non-empty-string
+   *   String to be used as label. Contains non-sanitized account name.
    */
-  protected function accountName(): string {
+  protected function getTokenLabel(): string {
     /** @var \Drupal\user\Entity\User $account */
     $account = $this->userStorage->load($this->configuration['uid']);
-    $prefix = $this->siteNamePrefix ? preg_replace('@[^a-z0-9-]+@', '-', strtolower(\Drupal::config('system.site')->get('name'))) : $this->namePrefix;
-    return urlencode((!empty($prefix) ? $prefix . '-' : '') . $account->getAccountName());
+    $prefix = $this->siteNamePrefix ? preg_replace('@[^a-z0-9-:]+@', '-', strtolower(\Drupal::config('system.site')->get('name'))) : $this->namePrefix;
+    $prefix = !empty($prefix) ? $prefix . '-' : '';
+    $full_label = $prefix . $account->getAccountName();
+    return !empty($full_label) ? $full_label : 'TOTP Token';
   }
 
   /**

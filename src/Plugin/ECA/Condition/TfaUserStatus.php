@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\tfa\Plugin\ECA\Condition;
 
 use Drupal\eca\Plugin\ECA\Condition\ConditionBase;
@@ -15,20 +17,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   description = @Translation("Checks whether the current user has operational TFA settings with nothing further to do.")
  * )
  */
-class TfaUserStatus extends ConditionBase {
-  /**
-   * Validation plugin manager.
-   *
-   * @var \Drupal\tfa\TfaValidationPluginManager
-   */
-  protected $tfaValidationManager;
-
-  /**
-   * Tfa settings config object.
-   *
-   * @var \Drupal\Core\Config\ImmutableConfig
-   */
-  protected $tfaSettings;
+final class TfaUserStatus extends ConditionBase {
 
   /**
    * TFA context factory.
@@ -40,9 +29,8 @@ class TfaUserStatus extends ConditionBase {
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): ConditionBase {
+  public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition): static {
     $instance = parent::create($container, $configuration, $plugin_id, $plugin_definition);
-    $instance->tfaSettings = $container->get('config.factory')->get('tfa.settings');
     $instance->tfaLoginContextFactory = $container->get('tfa.login_context_factory');
     return $instance;
   }
@@ -52,6 +40,9 @@ class TfaUserStatus extends ConditionBase {
    */
   public function evaluate(): bool {
     $user = $this->entityTypeManager->getStorage('user')->load($this->currentUser->id());
+    if ($user === NULL) {
+      return FALSE;
+    }
     $loginContext = $this->tfaLoginContextFactory->createContextFromUser($user);
     $result = $loginContext->isReady();
     return $this->negationCheck($result);

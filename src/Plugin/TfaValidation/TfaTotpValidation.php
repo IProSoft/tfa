@@ -311,7 +311,7 @@ class TfaTotpValidation extends TfaBasePlugin implements TfaValidationInterface,
       // We use checkHotResync() because it provides a method to obtain the
       // validated counter which corresponds to the accepted time window.
       $validated_window = FALSE;
-      $current_window_base = floor((time() / 30)) - $this->timeSkew;
+      $current_window_base = floor(($this->time->getRequestTime() / 30)) - $this->timeSkew;
       $token_valid = ($seed && ($validated_window = $this->auth->otp->checkHotpResync(Encoding::base32DecodeUpper($seed), $current_window_base, $code, $this->timeSkew * 2)));
       if ($token_valid && $validated_window > $last_accepted_window) {
         $this->setUserData('tfa', ['tfa_totp_time_window' => $validated_window], $this->uid, $this->userData);

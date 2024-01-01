@@ -407,10 +407,10 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
    */
   public function getHotpCounter(): int {
     $counter = $this->getUserData('tfa', $this->pluginId . '_counter', $this->uid);
-    if (!is_int($counter)) {
+    if (!is_string($counter) && !is_int($counter)) {
       return 0;
     }
-    return max($counter, 0);
+    return max((int) $counter, 0);
   }
 
   /* ================================== SETUP ================================== */

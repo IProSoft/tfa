@@ -155,7 +155,7 @@ final class TfaHotpTest extends UnitTestCase {
     $this->replaceUserDataMock(
         [
           ['tfa', 3, 'tfa_hotp_seed', ['seed' => base64_encode(self::SEED)]],
-          ['tfa', 3, 'tfa_hotp_counter', self::NEXT_COUNTER],
+          ['tfa', 3, 'tfa_hotp_counter', (string) self::NEXT_COUNTER],
         ]
       );
 
@@ -336,7 +336,7 @@ final class TfaHotpTest extends UnitTestCase {
         $context->replaceUserDataMock(
             [
               ['tfa', 3, 'tfa_hotp_seed', ['seed' => base64_encode(self::SEED)]],
-              ['tfa', 3, 'tfa_hotp_counter', 0],
+              ['tfa', 3, 'tfa_hotp_counter', '0'],
             ]
         );
       },
@@ -349,8 +349,8 @@ final class TfaHotpTest extends UnitTestCase {
         $context->replaceUserDataMock(
           [
             ['tfa', 3, 'tfa_hotp_seed', ['seed' => base64_encode(self::SEED)]],
-            ['tfa', 3, 'tfa_hotp_counter', self::NEXT_COUNTER],
-            ['tfa', 3, 'tfa_accepted_code_2Mg5OyxhHxNGcz-tNhN_BpBsVg_yAGE_irXrQU0_H3A', self::NEXT_COUNTER],
+            ['tfa', 3, 'tfa_hotp_counter', (string) self::NEXT_COUNTER],
+            ['tfa', 3, 'tfa_accepted_code_2Mg5OyxhHxNGcz-tNhN_BpBsVg_yAGE_irXrQU0_H3A', (string) self::NEXT_COUNTER],
           ]
         );
       },
@@ -363,7 +363,7 @@ final class TfaHotpTest extends UnitTestCase {
         $context->replaceUserDataMock(
           [
             ['tfa', 3, 'tfa_hotp_seed', ['seed' => base64_encode('YPW44GO532UJLCPQ')]],
-            ['tfa', 3, 'tfa_hotp_counter', self::NEXT_COUNTER],
+            ['tfa', 3, 'tfa_hotp_counter', (string) self::NEXT_COUNTER],
           ]
         );
       },

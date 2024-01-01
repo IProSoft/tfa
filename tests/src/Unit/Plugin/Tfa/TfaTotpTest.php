@@ -162,7 +162,7 @@ final class TfaTotpTest extends UnitTestCase {
     $this->replaceUserDataMock(
         [
           ['tfa', 3, 'tfa_totp_seed', ['seed' => base64_encode(self::SEED)]],
-          ['tfa', 3, 'tfa_totp_time_window', $this->lastTimeWindow],
+          ['tfa', 3, 'tfa_totp_time_window', (string) $this->lastTimeWindow],
         ]
       );
 
@@ -344,7 +344,7 @@ final class TfaTotpTest extends UnitTestCase {
         $context->replaceUserDataMock(
           [
             ['tfa', 3, 'tfa_totp_seed', ['seed' => base64_encode(self::SEED)]],
-            ['tfa', 3, 'tfa_totp_time_window', (int) floor(self::SIMULATED_REQUEST_TIME / 30) + 1],
+            ['tfa', 3, 'tfa_totp_time_window', (string) (floor(self::SIMULATED_REQUEST_TIME / 30) + 1)],
           ]
         );
       },
@@ -357,7 +357,7 @@ final class TfaTotpTest extends UnitTestCase {
         $context->replaceUserDataMock(
           [
             ['tfa', 3, 'tfa_totp_seed', ['seed' => base64_encode(self::SEED)]],
-            ['tfa', 3, 'tfa_totp_time_window', (int) floor(self::SIMULATED_REQUEST_TIME / 30)],
+            ['tfa', 3, 'tfa_totp_time_window', (string) (floor(self::SIMULATED_REQUEST_TIME / 30))],
           ]
         );
       },
@@ -370,7 +370,7 @@ final class TfaTotpTest extends UnitTestCase {
         $context->replaceUserDataMock(
           [
             ['tfa', 3, 'tfa_totp_seed', ['seed' => base64_encode(self::SEED)]],
-            ['tfa', 3, 'tfa_totp_time_window', (int) floor(self::SIMULATED_REQUEST_TIME / 30) - 1],
+            ['tfa', 3, 'tfa_totp_time_window', (string) (floor(self::SIMULATED_REQUEST_TIME / 30) - 1)],
           ]
         );
       },
@@ -397,7 +397,7 @@ final class TfaTotpTest extends UnitTestCase {
       'setup' => function (self $context) {
         $context->replaceUserDataMock(
           [
-            ['tfa', 3, 'tfa_totp_time_window', (int) floor(self::SIMULATED_REQUEST_TIME / 30) - 1],
+            ['tfa', 3, 'tfa_totp_time_window', (string) (floor(self::SIMULATED_REQUEST_TIME / 30) - 1)],
           ]
         );
       },
@@ -410,8 +410,13 @@ final class TfaTotpTest extends UnitTestCase {
         $context->replaceUserDataMock(
           [
             ['tfa', 3, 'tfa_totp_seed', ['seed' => base64_encode(self::SEED)]],
-            ['tfa', 3, 'tfa_totp_time_window', (int) floor(self::SIMULATED_REQUEST_TIME / 30) - 10],
-            ['tfa', 3, 'tfa_accepted_code_JPOGOpgcoSQNvVq--07anlcdCNGgSk5-amAnos3XW5g', self::SIMULATED_REQUEST_TIME],
+            ['tfa', 3, 'tfa_totp_time_window', (string) (floor(self::SIMULATED_REQUEST_TIME / 30) - 10)],
+            [
+              'tfa',
+              3,
+              'tfa_accepted_code_JPOGOpgcoSQNvVq--07anlcdCNGgSk5-amAnos3XW5g',
+              (string) self::SIMULATED_REQUEST_TIME,
+            ],
           ]
         );
       },
@@ -424,7 +429,7 @@ final class TfaTotpTest extends UnitTestCase {
         $context->replaceUserDataMock(
           [
             ['tfa', 3, 'tfa_totp_seed', ['seed' => base64_encode('YPW44GO532UJLCPQ')]],
-            ['tfa', 3, 'tfa_totp_time_window', (int) floor(self::SIMULATED_REQUEST_TIME / 30) - 10],
+            ['tfa', 3, 'tfa_totp_time_window', (string) (floor(self::SIMULATED_REQUEST_TIME / 30) - 10)],
           ]
         );
       },

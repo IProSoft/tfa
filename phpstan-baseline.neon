@@ -130,11 +130,6 @@ parameters:
 			path: src/Controller/TfaUserAuthenticationController.php
 
 		-
-			message: "#^Method Drupal\\\\tfa\\\\Controller\\\\TfaUserAuthenticationController\\:\\:create\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Controller/TfaUserAuthenticationController.php
-
-		-
 			message: "#^Method Drupal\\\\tfa\\\\Controller\\\\TfaUserAuthenticationController\\:\\:deleteUserData\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Controller/TfaUserAuthenticationController.php
@@ -280,11 +275,6 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'validation_skipped' on mixed\\.$#"
-			count: 1
-			path: src/Controller/TfaUserControllerBase.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Controller\\\\TfaUserControllerBase\\:\\:create\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Controller/TfaUserControllerBase.php
 

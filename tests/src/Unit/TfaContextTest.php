@@ -36,7 +36,7 @@ class TfaContextTest extends UnitTestCase {
   /**
    * Tfa plugin manager.
    *
-   * @var \Drupal\tfa\TfaPluginManager
+   * @var \Drupal\tfa\TfaPluginManager&\PHPUnit\Framework\MockObject\MockObject
    */
   protected $tfaPluginManager;
 
@@ -83,6 +83,13 @@ class TfaContextTest extends UnitTestCase {
   protected MessengerInterface&MockObject $messengerMock;
 
   /**
+   * Value that the validation plugin mock will return for ready().
+   *
+   * @var bool
+   */
+  protected bool $isValidationPluginReady;
+
+  /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
@@ -90,14 +97,16 @@ class TfaContextTest extends UnitTestCase {
 
     // Setup default mocked services. These can be overridden by
     // re-instantiating them as needed prior to calling ::getFixture().
+    $this->isValidationPluginReady = FALSE;
     $validation_plugin = $this->createMock(TfaValidationInterface::class);
+    $validation_plugin->method('ready')->willReturnReference($this->isValidationPluginReady);
     $login_plugin = $this->createMock(TfaLoginInterface::class);
     $this->tfaPluginManager = $this->createMock(TfaPluginManager::class);
     $this->tfaPluginManager->method('getLoginDefinitions')->willReturn(['bar' => 'bar']);
     $this->tfaPluginManager->method('createInstance')->willReturnMap(
       [
-        ['foo', ['uid' => 3], $validation_plugin],
-        ['bar', ['uid' => 3], $login_plugin],
+        ['foo', ['uid' => "3"], $validation_plugin],
+        ['bar', ['uid' => "3"], $login_plugin],
       ],
     );
     $this->configFactory = $this->getConfigFactoryStub(['tfa.settings' => []]);
@@ -208,12 +217,14 @@ class TfaContextTest extends UnitTestCase {
       'default_validation_plugin' => FALSE,
     ];
     $this->configFactory = $this->getConfigFactoryStub(['tfa.settings' => $settings]);
+
     $fixture = $this->getFixture();
     $this->assertFalse($fixture->isReady());
 
     // Is ready.
     $settings = [
       'default_validation_plugin' => 'foo',
+      'allowed_validation_plugins' => ['foo' => 'foo'],
     ];
     $this->configFactory = $this->getConfigFactoryStub(['tfa.settings' => $settings]);
     $validator = $this->createMock(TfaValidationInterface::class);
@@ -383,10 +394,15 @@ class TfaContextTest extends UnitTestCase {
    *
    * @dataProvider providerCanLoginWithoutTfa
    */
-  public function testCanLoginWithoutTfa(bool $expected_result, bool $has_permission_setup_own_tfa, int $skips_used, Constraint $message_constraint): void {
+  public function testCanLoginWithoutTfa(bool $expected_result, bool $has_permission_setup_own_tfa, int $skips_used, Constraint $message_constraint, ?callable $setup = NULL): void {
+
+    if ($setup !== NULL) {
+      $setup($this);
+    }
 
     $this->user->method('hasPermission')->with('setup own tfa')->willReturn($has_permission_setup_own_tfa);
     $this->urlGeneratorMock->method('generateFromRoute')->with('tfa.overview', ['user' => '3'])->willReturn('/user/3/security/tfa');
+    $this->tfaPluginManager->method('getValidationDefinitions')->willReturn(['foo' => 'foo']);
 
     $settings = [
       'validation_skip' => 3,
@@ -398,7 +414,7 @@ class TfaContextTest extends UnitTestCase {
     $this->userData->method('get')->with('tfa', 3, 'tfa_user_settings')->willReturn([
       'status' => 1,
       'saved' => FALSE,
-      'data' => ['plugins' => ['foo']],
+      'data' => ['plugins' => ['foo' => 'foo']],
       'validation_skipped' => $skips_used,
     ]);
 
@@ -432,6 +448,16 @@ class TfaContextTest extends UnitTestCase {
           $this->getStringTranslationStub(),
         )
       ),
+    ];
+
+    yield 'User has configured a plugin' => [
+      'expected_result' => FALSE,
+      'has_permission_setup_own_tfa' => TRUE,
+      'skips_used' => 0,
+      'message_constraint' => $this->stringContains('help text here'),
+      'setupFunction' => function (self $context) {
+        $context->isValidationPluginReady = TRUE;
+      },
     ];
 
     yield 'Can setup own tfa, 1 skip of 3 used' => [

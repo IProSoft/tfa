@@ -98,7 +98,27 @@ class TfaLoginContext {
         }
       }
       catch (PluginException $e) {
-        return FALSE;
+        // No error as we want to try other plugins.
+      }
+    }
+
+    // Check alternate plugins.
+    /** @var string[] $enabled_plugins */
+    $enabled_plugins = is_array($config->get('allowed_validation_plugins')) ? $config->get('allowed_validation_plugins') : [];
+    foreach ($enabled_plugins as $plugin_name) {
+      if ($plugin_name == $default_validation_plugin) {
+        // We checked the default plugin already.
+        continue;
+      }
+      try {
+        /** @var \Drupal\tfa\Plugin\TfaValidationInterface $validation_plugin */
+        $validation_plugin = $this->tfaPluginManager->createInstance($plugin_name, ['uid' => $this->user->id()]);
+        if ($validation_plugin->ready()) {
+          return TRUE;
+        }
+      }
+      catch (PluginException $e) {
+        // No error as we want to try other plugins.
       }
     }
 
@@ -179,6 +199,27 @@ class TfaLoginContext {
    *   otherwise return false.
    */
   public function canLoginWithoutTfa(): bool {
+    $user = $this->getUser();
+
+    // Users that have configured a TFA method should not be allowed to skip.
+    $user_settings = $this->userData->get('tfa', (int) $user->id(), 'tfa_user_settings');
+    $user_enabled_validation_plugins = [];
+    if (is_array($user_settings) && array_key_exists('data', $user_settings)) {
+      $user_enabled_validation_plugins = is_array($user_settings['data']['plugins']) ? $user_settings['data']['plugins'] : [];
+    }
+    foreach ($this->tfaPluginManager->getValidationDefinitions() as $plugin_id => $definition) {
+      if (array_key_exists($plugin_id, $user_enabled_validation_plugins)) {
+        /** @var \Drupal\tfa\Plugin\TfaValidationInterface $plugin */
+        $plugin = $this->tfaPluginManager->createInstance($plugin_id, ['uid' => $user->id()]);
+        if ($plugin->ready()) {
+          $message = $this->configFactory->get('tfa.settings')->get('help_text');
+          if (is_string($message)) {
+            $this->messenger->addError($message);
+          }
+          return FALSE;
+        }
+      }
+    }
     // User may be able to skip TFA, depending on module settings and number of
     // prior attempts.
     $remaining = $this->remainingSkips();

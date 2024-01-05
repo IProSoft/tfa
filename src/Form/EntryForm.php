@@ -14,6 +14,7 @@ use Drupal\user\UserDataInterface;
 use Drupal\user\UserFloodControlInterface;
 use Drupal\user\UserStorageInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
  * TFA entry form.
@@ -149,6 +150,7 @@ final class EntryForm extends FormBase {
     $alternate_plugin = $this->getRequest()->get('plugin');
     $validation_plugin_definitions = $this->tfaPluginManager->getValidationDefinitions();
     $user_settings = $this->userData->get('tfa', $uid, 'tfa_user_settings');
+    /** @var array<string, string> $user_enabled_validation_plugins */
     $user_enabled_validation_plugins = $user_settings['data']['plugins'] ?? [];
 
     // Default validation plugin, then check for enabled alternate plugin.
@@ -160,7 +162,36 @@ final class EntryForm extends FormBase {
     }
 
     // Get current validation plugin form.
-    $this->tfaValidationPlugin = $this->tfaPluginManager->createInstance($validation_plugin, ['uid' => $uid]);
+    /** @var \Drupal\tfa\Plugin\TfaValidationInterface $plugin */
+    $plugin = $this->tfaPluginManager->createInstance($validation_plugin, ['uid' => $uid]);
+    $this->tfaValidationPlugin = $plugin;
+
+    // If the current plugin isn't ready we need to find another plugin.
+    if (!$this->tfaValidationPlugin->ready()) {
+      // Find a new plugin.
+      /** @var array<string, string> $enabled_plugins */
+      $enabled_plugins = $this->config('tfa.settings')->get('allowed_validation_plugins');
+      foreach ($enabled_plugins as $plugin_name) {
+        if (!empty($user_enabled_validation_plugins[$plugin_name]) && $plugin_name != $validation_plugin) {
+          /** @var \Drupal\tfa\Plugin\TfaValidationInterface $plugin */
+          $plugin = $this->tfaPluginManager->createInstance($plugin_name, ['uid' => $uid]);
+          if ($plugin->ready()) {
+            $validation_plugin = $plugin_name;
+            $this->tfaValidationPlugin = $plugin;
+            break;
+          }
+        }
+      }
+      if (!$this->tfaValidationPlugin->ready()) {
+        // This should never happen. The EntryForm should never be rendered if
+        // no plugins are ready.
+        $message = $this->t('An unexpected error occurred attempting to display the TFA Entry form.');
+        $this->messenger()->addError($message);
+        $form_state->setResponse(new RedirectResponse(Url::fromRoute('user.login')->toString()));
+        return [];
+      }
+    }
+
     $form = $this->tfaValidationPlugin->getForm($form, $form_state);
 
     foreach ($this->tfaPluginManager->getLoginDefinitions() as $plugin_id => $definition) {

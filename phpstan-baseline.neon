@@ -66,27 +66,12 @@ parameters:
 			path: src/Controller/TfaLoginController.php
 
 		-
-			message: "#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#"
-			count: 1
-			path: src/Form/EntryForm.php
-
-		-
-			message: "#^Call to an undefined method object\\:\\:getForm\\(\\)\\.$#"
-			count: 1
-			path: src/Form/EntryForm.php
-
-		-
 			message: "#^Cannot access offset 'data' on mixed\\.$#"
 			count: 1
 			path: src/Form/EntryForm.php
 
 		-
 			message: "#^Cannot access offset 'plugins' on mixed\\.$#"
-			count: 1
-			path: src/Form/EntryForm.php
-
-		-
-			message: "#^Cannot access offset mixed on mixed\\.$#"
 			count: 1
 			path: src/Form/EntryForm.php
 
@@ -122,11 +107,6 @@ parameters:
 
 		-
 			message: "#^Property Drupal\\\\tfa\\\\Form\\\\EntryForm\\:\\:\\$tfaLoginPlugins \\(array\\<Drupal\\\\tfa\\\\Plugin\\\\TfaLoginInterface\\>\\) does not accept array\\<object\\>\\.$#"
-			count: 1
-			path: src/Form/EntryForm.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Form\\\\EntryForm\\:\\:\\$tfaValidationPlugin \\(Drupal\\\\tfa\\\\Plugin\\\\TfaValidationInterface\\) does not accept object\\.$#"
 			count: 1
 			path: src/Form/EntryForm.php
 
@@ -961,6 +941,21 @@ parameters:
 			path: tests/src/Functional/TfaHotpValidationPluginTest.php
 
 		-
+			message: "#^Cannot access offset 'status' on mixed\\.$#"
+			count: 2
+			path: tests/src/Functional/TfaLoginTest.php
+
+		-
+			message: "#^Method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaLoginTest\\:\\:tfaGetTfaData\\(\\) should return array but returns mixed\\.$#"
+			count: 1
+			path: tests/src/Functional/TfaLoginTest.php
+
+		-
+			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
+			count: 1
+			path: tests/src/Functional/TfaLoginTest.php
+
+		-
 			message: "#^Property Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaLoginTest\\:\\:\\$adminUser \\(Drupal\\\\user\\\\Entity\\\\User\\) does not accept Drupal\\\\user\\\\Entity\\\\User\\|false\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaLoginTest.php
@@ -1036,11 +1031,6 @@ parameters:
 			path: tests/src/Functional/TfaTotpValidationPluginTest.php
 
 		-
-			message: "#^Call to an undefined method Drupal\\\\tfa\\\\TfaPluginManager\\:\\:method\\(\\)\\.$#"
-			count: 2
-			path: tests/src/Unit/TfaContextTest.php
-
-		-
 			message: "#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#"
 			count: 4
 			path: tfa.install
@@ -1104,3 +1094,4 @@ parameters:
 			message: "#^Parameter \\#1 \\$markup of method Drupal\\\\Core\\\\Utility\\\\Token\\:\\:replace\\(\\) expects string, mixed given\\.$#"
 			count: 2
 			path: tfa.module
+

@@ -116,8 +116,11 @@ phpunit:
   extends: .phpunit-base
   before_script:
     # Install and enable PCOV.
+    - echo -e "\e[0Ksection_start:`date +%s`:php_ext_install[collapsed=true]\r\e[0KInstall PHP Extensions"
+    - apt-get update && apt-get install -qy --no-install-recommends $PHPIZE_DEPS
     - echo -e '[pcov]\npcov.directory=.' > /usr/local/etc/php/conf.d/pcov.ini
     - pecl install pcov && docker-php-ext-enable pcov
+    - echo -e "\e[0Ksection_end:`date +%s`:php_ext_install\r\e[0K"
   after_script:
     # Ensure paths for coverage are git-relative.
     - sed -i "s#<source>$CI_PROJECT_DIR/web/modules/custom/$CI_PROJECT_NAME#<source>$CI_PROJECT_DIR#" coverage.xml

@@ -234,6 +234,12 @@ class TfaHotpTest extends UnitTestCase {
     $fixture = $this->getFixture();
     $this->assertTrue($fixture->validateRequest((int) $test_code), 'Invalid previous_hash_salts do not interfere');
     array_pop($user_data_map);
+
+    // Test a code with a leading zero.
+    $last_accepted_counter = 56824679;
+    $test_code = $otp_generator->hotp(Encoding::base32DecodeUpper($seed), 56824680);
+    $this->assertSame('014656', $test_code);
+    $this->assertTrue($fixture->validateRequest((int) $test_code), 'Code with leading zero accepted');
   }
 
 }

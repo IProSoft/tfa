@@ -133,7 +133,7 @@ class TfaTotpTest extends UnitTestCase {
   protected function getFixture() {
 
     $time_mock = $this->createMock(TimeInterface::class);
-    $time_mock->method('getRequestTime')->willReturn($this->requestTime);
+    $time_mock->method('getRequestTime')->willReturnReference($this->requestTime);
 
     // The plugin calls out to the global \Drupal object, so mock that here.
     $this->configFactory = $this->getConfigFactoryStub(['tfa.settings' => $this->tfaSettings]);
@@ -256,6 +256,12 @@ class TfaTotpTest extends UnitTestCase {
     $fixture = $this->getFixture();
     $this->assertTrue($fixture->validateRequest((int) $test_code), 'Invalid previous_hash_salts do not interfere');
     array_pop($user_data_map);
+
+    // Test a code with a leading zero.
+    $this->requestTime = 1704740401;
+    $test_code = $otp_generator->totp(Encoding::base32DecodeUpper($seed), (int) floor(($this->requestTime / 30)));
+    $this->assertSame('014656', $test_code);
+    $this->assertTrue($fixture->validateRequest((int) $test_code), 'Code with leading zero accepted');
   }
 
 }

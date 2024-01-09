@@ -1593,16 +1593,6 @@ parameters:
 			path: src/Plugin/TfaValidation/TfaHotpValidation.php
 
 		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\Plugin\\\\TfaBasePlugin\\:\\:storeAcceptedCode\\(\\) expects string, int given\\.$#"
-			count: 1
-			path: src/Plugin/TfaValidation/TfaHotpValidation.php
-
-		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:validate\\(\\) expects string, int given\\.$#"
-			count: 1
-			path: src/Plugin/TfaValidation/TfaHotpValidation.php
-
-		-
 			message: "#^Parameter \\#1 \\$string of function base64_decode expects string, mixed given\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaHotpValidation.php
@@ -1724,16 +1714,6 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\Plugin\\\\TfaBasePlugin\\:\\:alreadyAcceptedCode\\(\\) expects string, string\\|null given\\.$#"
-			count: 1
-			path: src/Plugin/TfaValidation/TfaTotpValidation.php
-
-		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\Plugin\\\\TfaBasePlugin\\:\\:storeAcceptedCode\\(\\) expects string, int given\\.$#"
-			count: 1
-			path: src/Plugin/TfaValidation/TfaTotpValidation.php
-
-		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:validate\\(\\) expects string, int given\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaTotpValidation.php
 

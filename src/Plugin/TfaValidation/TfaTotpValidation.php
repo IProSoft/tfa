@@ -277,6 +277,7 @@ class TfaTotpValidation extends TfaBasePlugin implements TfaValidationInterface,
    *   True if validation was successful otherwise false.
    */
   public function validateRequest($code) {
+    $code = str_pad((string) $code, $this->codeLength, '0', STR_PAD_LEFT);
     $totp_validation_lock_id = 'tfa_validation_totp_' . $this->uid;
     while (!$this->lock->acquire($totp_validation_lock_id)) {
       $this->lock->wait($totp_validation_lock_id);

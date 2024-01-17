@@ -136,3 +136,10 @@ phpunit:
       - apache.access.log.txt
       - $BROWSERTEST_OUTPUT_DIRECTORY
       - coverage.xml
+
+################
+# Add extra plugins for mkdocs.
+################
+pages:
+  before_script:
+    - pip install mkdocs-literate-nav

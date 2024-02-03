@@ -29,17 +29,17 @@ services:
     arguments:
       - '@tfa.user.auth.inner'
       - '@tfa.login_context_factory'
-      - '@tfa.cache.memcache'
+      - '@cache.tfa_memcache'
       - '@plugin.manager.tfa'
       - '@config.factory'
       - '@user.data'
       - '@entity_type.manager'
-  tfa.cache.memcache:
+  cache.tfa_memcache:
     class: Drupal\Core\Cache\CacheBackendInterface
     tags:
-      - { name: tfa.cache.memcache, default_backend: cache.backend.memory }
+      - { name: cache.bin, default_backend: cache.backend.memory }
     factory:
       - '@cache_factory'
       - 'get'
     arguments:
-      - 'tfa'
+      - 'tfa_memcache'

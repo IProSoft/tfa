@@ -65,7 +65,7 @@ class TfaLoginForm extends UserLoginForm {
     $instance->privateTempStore = $container->get('tempstore.private')->get('tfa');
     $instance->tfaLoginContextFactory = $container->get('tfa.login_context_factory');
 
-    $instance->memoryCache = $container->get('tfa.cache.memcache');
+    $instance->memoryCache = $container->get('cache.tfa_memcache');
 
     return $instance;
   }

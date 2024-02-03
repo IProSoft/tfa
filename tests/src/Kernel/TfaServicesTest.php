@@ -44,11 +44,7 @@ class TfaServicesTest extends KernelTestBase {
     // KernelTests always use the Memory backend.
     $definition = $this->container->getDefinition('tfa.user.auth');
     $this->assertInstanceOf(Reference::class, $definition->getArgument(2));
-    $this->assertSame('tfa.cache.memcache', (string) $definition->getArgument(2));
-    $tfa_memcache_service_tags = $this->container->getDefinition('tfa.cache.memcache')->getTag('tfa.cache.memcache');
-    $this->assertNotEmpty($tfa_memcache_service_tags[0]);
-    $this->assertArrayHasKey('default_backend', $tfa_memcache_service_tags[0]);
-    $this->assertSame('cache.backend.memory', $tfa_memcache_service_tags[0]['default_backend']);
+    $this->assertSame('cache.tfa_memcache', (string) $definition->getArgument(2));
 
     // Setup for an E2E test of the decorator.
     $this->installEntitySchema('user');

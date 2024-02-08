@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\tfa\Unit;
 
+use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\services_tfa\Plugin\ServiceDefinition\GenericValidation;
 use Drupal\Tests\UnitTestCase;
@@ -76,8 +77,9 @@ class GenericValidationTest extends UnitTestCase {
    *   TFA GenericValidation services plugin.
    */
   protected function getFixture() {
+    $lock_mock = $this->createMock(LockBackendInterface::class);
     $config_factory = $this->getConfigFactoryStub(['tfa.settings' => $this->tfaSettings]);
-    return new GenericValidation([], 'tfa_login', [], $this->userDataMock, $this->tfaValidationManagerMock, $config_factory);
+    return new GenericValidation([], 'tfa_login', [], $this->userDataMock, $this->tfaValidationManagerMock, $lock_mock, $config_factory);
   }
 
   /**

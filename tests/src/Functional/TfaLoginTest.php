@@ -233,4 +233,37 @@ class TfaLoginTest extends TfaTestBase {
 
   }
 
+  /**
+   * Ensure Disabled plugins are not listed.
+   */
+  public function testAdminDisabledPluginsProhibited(): void {
+    $test_user = $this->createUser();
+    $settings = $this->config('tfa.settings');
+    $settings->set('enabled', TRUE);
+    $enabled_plugins = [
+      'tfa_test_plugins_validation' => 'tfa_test_plugins_validation',
+    ];
+    $settings->set('allowed_validation_plugins', $enabled_plugins);
+    $settings->set('default_validation_plugin', 'tfa_test_plugins_validation');
+    $settings->save();
+
+    /** @var \Drupal\user\UserDataInterface $user_data_service */
+    $user_data_service = $this->container->get('user.data');
+    $this->tfaSaveTfaData($test_user->id(), $user_data_service, ['plugins' => 'tfa_test_plugins_validation']);
+    $this->tfaSaveTfaData($test_user->id(), $user_data_service, ['plugins' => 'tfa_test_plugins_validation_auxiliary']);
+
+    $this->drupalLogout();
+    $edit = [
+      'name' => $test_user->getAccountName(),
+      'pass' => $test_user->passRaw,
+    ];
+    $this->drupalGet('user/login');
+    $this->submitForm($edit, 'Log in');
+    $assert_session = $this->assertSession();
+    $assert_session->statusCodeEquals(200);
+    $this->assertNotEmpty($this->getSessionCookies());
+    $assert_session->addressMatches('/\/tfa\/' . $test_user->id() . '/');
+    $assert_session->pageTextNotContains('Auxiliary TFA Test Validation Plugin');
+  }
+
 }

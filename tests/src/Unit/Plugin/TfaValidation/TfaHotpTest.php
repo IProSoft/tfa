@@ -11,6 +11,7 @@ use Drupal\Core\Site\Settings;
 use Drupal\encrypt\EncryptionProfileInterface;
 use Drupal\encrypt\EncryptionProfileManagerInterface;
 use Drupal\encrypt\EncryptServiceInterface;
+use Drupal\Tests\Core\Routing\MethodFilterTest;
 use Drupal\Tests\UnitTestCase;
 use Drupal\tfa\Plugin\TfaValidation\TfaHotpValidation;
 use Drupal\user\UserDataInterface;
@@ -240,6 +241,58 @@ class TfaHotpTest extends UnitTestCase {
     $test_code = $otp_generator->hotp(Encoding::base32DecodeUpper($seed), 56824680);
     $this->assertSame('014656', $test_code);
     $this->assertTrue($fixture->validateRequest((int) $test_code), 'Code with leading zero accepted');
+  }
+
+  /**
+   * Ensure tfa_hotp_counter is stored correctly.
+   */
+  public function testTokenCounterStored(): void {
+
+    // Fake some codes for user 3.
+    $otp_generator = new Otp();
+    $seed = 'AR5BPJL24MYUHGBU';
+    $next_expected_counter = 10;
+
+    $user_data_map = [
+      ['tfa', 3, 'tfa_hotp_seed', ['seed' => base64_encode('foo')]],
+      ['tfa', 3, 'tfa_hotp_counter', &$next_expected_counter],
+    ];
+
+    $this->encryptionService->method('decrypt')->with('foo', $this->anything())->willReturn($seed);
+
+    $this->tfaSettings = [
+      'validation_plugin_settings.tfa_recovery_code.recovery_codes_amount' => 10,
+      'encryption' => 'foo',
+      'default_validation_plugin' => 'bar',
+    ];
+
+    $this->encryptionProfileManager->method('getEncryptionProfile')->with('foo')->willReturn($this->encryptionProfile);
+
+    // Invalid token should not save a counter.
+    $this->userData->method('get')->willReturnMap($user_data_map);
+    $this->userData->expects($this->never())->method('set');
+    $fixture = $this->getFixture();
+    $fixture->validateRequest(12345);
+
+    // Valid token will save a counter.
+    $this->userData = $this->createMock(UserDataInterface::class);
+    $this->userData->method('get')->willReturnMap($user_data_map);
+    $set_callbacks = [];
+    $this->userData
+      ->expects($this->atLeastOnce())
+      ->method('set')
+      ->willReturnCallback(
+        function (string $module, int $uid, string $name, mixed $value) use (&$set_callbacks) {
+          self::assertSame('tfa', $module);
+          self::assertSame(3, $uid);
+          $set_callbacks[$name] = $value;
+        }
+      );
+    $fixture = $this->getFixture();
+    $test_code = $otp_generator->hotp(Encoding::base32DecodeUpper($seed), $next_expected_counter);
+    $fixture->validateRequest((int) $test_code);
+    $this->assertArrayHasKey('tfa_hotp_counter', $set_callbacks);
+    $this->assertSame($set_callbacks['tfa_hotp_counter'], 11);
   }
 
 }

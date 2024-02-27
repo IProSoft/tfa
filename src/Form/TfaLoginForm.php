@@ -129,6 +129,8 @@ class TfaLoginForm extends UserLoginForm {
 
     // Stop processing if Tfa is not enabled.
     if ($this->loginContext->isTfaDisabled()) {
+      // TFA disabled. Set the complete flag.
+      $this->memoryCache->set('tfa_complete', (int) $user->id());
       parent::submitForm($form, $form_state);
     }
     else {
@@ -137,6 +139,8 @@ class TfaLoginForm extends UserLoginForm {
         $this->loginWithTfa($form_state, $this->loginContext);
       }
       elseif ($this->loginContext->canLoginWithoutTfa()) {
+        // User does not require TFA. Set the complete flag.
+        $this->memoryCache->set('tfa_complete', (int) $user->id());
         $this->loginContext->hasSkipped();
         $this->loginContext->doUserLogin();
         $redirect_config = $this->config('tfa.settings')->get('users_without_tfa_redirect');
@@ -166,6 +170,8 @@ class TfaLoginForm extends UserLoginForm {
   protected function loginWithTfa(FormStateInterface $form_state): void {
     $user = $this->loginContext->getUser();
     if ($this->loginContext->pluginAllowsLogin()) {
+      // Plugin allows login, Set the complete flag.
+      $this->memoryCache->set('tfa_complete', (int) $user->id());
       $this->loginContext->doUserLogin();
       $this->messenger()->addStatus($this->t('You have logged in on a trusted browser.'));
       $form_state->setRedirect('<front>');

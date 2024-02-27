@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\tfa\Functional;
 
+use Drupal\Core\Session\AccountInterface;
 use Drupal\encrypt\EncryptionProfileInterface;
 use Drupal\encrypt\Entity\EncryptionProfile;
 use Drupal\key\Entity\Key;
@@ -118,6 +119,35 @@ abstract class TfaTestBase extends BrowserTestBase {
     $option_field = $assert->optionExists($select_field_id, $validation_plugin_id);
     $result = $option_field->hasAttribute('selected');
     $this->assertTrue($result, "Option {$validation_plugin_id} for field {$select_field_id} is selected.");
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function drupalLogin(AccountInterface $account): void {
+    // drupalLogin() calls AccountProxy::setUser() to enable future commands
+    // to run as the logged-in user with the local kernel.
+    $this->container->get('cache.tfa_memcache')->set('tfa_complete', (int) $account->id());
+    parent::drupalLogin($account);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function refreshVariables(): void {
+    // Refresh variables purges the tfa_complete flag in drupalLogin()
+    // preventing the setUser() call from succeeding. We need to persist the
+    // value through the kernel.
+    /** @var FALSE|object{'data': mixed} $tfa_complete */
+    $tfa_complete = $this->container->get('cache.tfa_memcache')->get('tfa_complete');
+
+    parent::refreshVariables();
+
+    if ($tfa_complete !== FALSE) {
+      if (is_int($tfa_complete->data)) {
+        $this->container->get('cache.tfa_memcache')->set('tfa_complete', (int) $tfa_complete->data);
+      }
+    }
   }
 
 }

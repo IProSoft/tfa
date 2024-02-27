@@ -896,7 +896,7 @@ parameters:
 			path: tests/src/Functional/TfaHotpSetupPluginTest.php
 
 		-
-			message: "#^Parameter \\#1 \\$account of method Drupal\\\\Tests\\\\BrowserTestBase\\:\\:drupalLogin\\(\\) expects Drupal\\\\Core\\\\Session\\\\AccountInterface, Drupal\\\\user\\\\Entity\\\\User\\|false given\\.$#"
+			message: "#^Parameter \\#1 \\$account of method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaTestBase\\:\\:drupalLogin\\(\\) expects Drupal\\\\Core\\\\Session\\\\AccountInterface, Drupal\\\\user\\\\Entity\\\\User\\|false given\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaHotpSetupPluginTest.php
 
@@ -921,7 +921,7 @@ parameters:
 			path: tests/src/Functional/TfaHotpValidationPluginTest.php
 
 		-
-			message: "#^Parameter \\#1 \\$account of method Drupal\\\\Tests\\\\BrowserTestBase\\:\\:drupalLogin\\(\\) expects Drupal\\\\Core\\\\Session\\\\AccountInterface, Drupal\\\\user\\\\Entity\\\\User\\|false given\\.$#"
+			message: "#^Parameter \\#1 \\$account of method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaTestBase\\:\\:drupalLogin\\(\\) expects Drupal\\\\Core\\\\Session\\\\AccountInterface, Drupal\\\\user\\\\Entity\\\\User\\|false given\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaHotpValidationPluginTest.php
 
@@ -976,7 +976,7 @@ parameters:
 			path: tests/src/Functional/TfaRecoveryCodePluginTest.php
 
 		-
-			message: "#^Parameter \\#1 \\$account of method Drupal\\\\Tests\\\\BrowserTestBase\\:\\:drupalLogin\\(\\) expects Drupal\\\\Core\\\\Session\\\\AccountInterface, Drupal\\\\user\\\\Entity\\\\User\\|false given\\.$#"
+			message: "#^Parameter \\#1 \\$account of method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaTestBase\\:\\:drupalLogin\\(\\) expects Drupal\\\\Core\\\\Session\\\\AccountInterface, Drupal\\\\user\\\\Entity\\\\User\\|false given\\.$#"
 			count: 2
 			path: tests/src/Functional/TfaTestBase.php
 
@@ -986,7 +986,7 @@ parameters:
 			path: tests/src/Functional/TfaTotpSetupPluginTest.php
 
 		-
-			message: "#^Parameter \\#1 \\$account of method Drupal\\\\Tests\\\\BrowserTestBase\\:\\:drupalLogin\\(\\) expects Drupal\\\\Core\\\\Session\\\\AccountInterface, Drupal\\\\user\\\\Entity\\\\User\\|false given\\.$#"
+			message: "#^Parameter \\#1 \\$account of method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaTestBase\\:\\:drupalLogin\\(\\) expects Drupal\\\\Core\\\\Session\\\\AccountInterface, Drupal\\\\user\\\\Entity\\\\User\\|false given\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaTotpSetupPluginTest.php
 
@@ -1011,7 +1011,7 @@ parameters:
 			path: tests/src/Functional/TfaTotpValidationPluginTest.php
 
 		-
-			message: "#^Parameter \\#1 \\$account of method Drupal\\\\Tests\\\\BrowserTestBase\\:\\:drupalLogin\\(\\) expects Drupal\\\\Core\\\\Session\\\\AccountInterface, Drupal\\\\user\\\\Entity\\\\User\\|false given\\.$#"
+			message: "#^Parameter \\#1 \\$account of method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaTestBase\\:\\:drupalLogin\\(\\) expects Drupal\\\\Core\\\\Session\\\\AccountInterface, Drupal\\\\user\\\\Entity\\\\User\\|false given\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaTotpValidationPluginTest.php
 
@@ -1094,4 +1094,3 @@ parameters:
 			message: "#^Parameter \\#1 \\$markup of method Drupal\\\\Core\\\\Utility\\\\Token\\:\\:replace\\(\\) expects string, mixed given\\.$#"
 			count: 2
 			path: tfa.module
-

@@ -1,5 +1,6 @@
 * [Home](index.md)
 * [Getting started](getting-started.md)
+* [Configuration](configuration/)
 * [Install hardening](install-hardening.md)
-* Development
-    * [Plugins](development/plugins/)
+* [Development](development/)
+* [Technical](technical/)

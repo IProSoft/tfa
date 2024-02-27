@@ -16,8 +16,8 @@ use Drupal\user\UserDataInterface;
  * Tfa User Auth service decorator.
  *
  * @internal
- *   This class is publicly called through the user.auth service however
- *   its internal operations are subject to change at any time.
+ *   This class is publicly called as a decorator for the 'user.auth'
+ *   service. The internal operations are subject to change at any time.
  */
 final class TfaUserAuth implements UserAuthInterface {
 
@@ -61,10 +61,18 @@ final class TfaUserAuth implements UserAuthInterface {
       if ($bypass_data) {
         $bypass_tfa = $account->getAccountName() === $bypass_data->data;
       }
-      if ($bypass_tfa || $login_context->isTfaDisabled()) {
-        // Return inner auth when validation is done externally or when TFA
-        // is disabled.
+
+      if ($bypass_tfa) {
+        // Set a flag to indicate TFA has been bypassed in user.auth stage.
+        $this->memoryCache->set('tfa_user_auth_bypassed', TRUE);
         return $this->innerAuthenticate($username, $password);
+      }
+
+      if ($login_context->isTfaDisabled()) {
+        // Return inner auth when validation is disabled.
+        $result = $this->innerAuthenticate($username, $password);
+        $this->processInnerResult($result);
+        return $result;
       }
 
       if (!$login_context->isReady()) {
@@ -79,6 +87,7 @@ final class TfaUserAuth implements UserAuthInterface {
           // Inner Authentication was successful, Record a skip.
           $login_context->hasSkipped();
         }
+        $this->processInnerResult($response);
         return $response;
       }
 
@@ -128,7 +137,9 @@ final class TfaUserAuth implements UserAuthInterface {
       // AllowedLogin needs to be last attempted in order to ensure that a
       // submitted token is marked as used.
       if ($login_context->pluginAllowsLogin()) {
-        return $this->innerAuthenticate($username, $password);
+        $result = $this->innerAuthenticate($username, $password);
+        $this->processInnerResult($result);
+        return $result;
       }
 
       // TFA required but no validation success.
@@ -163,7 +174,9 @@ final class TfaUserAuth implements UserAuthInterface {
     $code = substr($password, -$token_length, $token_length);
 
     if ($plugin->validateRequest($code)) {
-      return $this->innerAuthenticate($username, substr($password, 0, -$token_length));
+      $result = $this->innerAuthenticate($username, substr($password, 0, -$token_length));
+      $this->processInnerResult($result);
+      return $result;
     }
     return FALSE;
   }
@@ -180,6 +193,18 @@ final class TfaUserAuth implements UserAuthInterface {
     }
 
     return (int) $result;
+  }
+
+  /**
+   * Processes Inner result to set necessary completion flags.
+   *
+   * @param int|false $result
+   *   Result from innerAuthenticate to process.
+   */
+  private function processInnerResult(int|false $result): void {
+    if ($result !== FALSE) {
+      $this->memoryCache->set('tfa_complete', $result);
+    }
   }
 
 }

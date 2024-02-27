@@ -2,6 +2,7 @@
 
 namespace Drupal\tfa\Form;
 
+use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\Datetime\DateFormatterInterface;
 use Drupal\Core\Form\FormBase;
@@ -106,8 +107,10 @@ final class EntryForm extends FormBase {
    *   The user storage.
    * @param \Drupal\Core\Lock\LockBackendInterface $lock
    *   The lock service.
+   * @param \Drupal\Core\Cache\CacheBackendInterface $memoryCache
+   *   The tfa memorry cache service.
    */
-  public function __construct(TfaPluginManager $tfa_plugin_manager, UserFloodControlInterface $user_flood_control, DateFormatterInterface $date_formatter, UserDataInterface $user_data, UserStorageInterface $user_storage, LockBackendInterface $lock) {
+  public function __construct(TfaPluginManager $tfa_plugin_manager, UserFloodControlInterface $user_flood_control, DateFormatterInterface $date_formatter, UserDataInterface $user_data, UserStorageInterface $user_storage, LockBackendInterface $lock, protected CacheBackendInterface $memoryCache) {
     $this->tfaPluginManager = $tfa_plugin_manager;
     $this->tfaSettings = $this->config('tfa.settings');
     $this->flood = $user_flood_control;
@@ -132,7 +135,8 @@ final class EntryForm extends FormBase {
       $container->get('date.formatter'),
       $container->get('user.data'),
       $container->get('entity_type.manager')->getStorage('user'),
-      $container->get('lock')
+      $container->get('lock'),
+      $container->get('cache.tfa_memcache')
     );
   }
 
@@ -304,6 +308,11 @@ final class EntryForm extends FormBase {
       }
 
       $this->flood->register('tfa.failed_validation', $this->tfaSettings->get('tfa_flood_window'), $this->floodIdentifier);
+    }
+
+    if ($validated) {
+      // User has provided a valid token. Set the complete flag.
+      $this->memoryCache->set('tfa_complete', (int) $values['account']->id());
     }
   }
 

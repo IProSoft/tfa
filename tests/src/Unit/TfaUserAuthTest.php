@@ -4,6 +4,7 @@ namespace Drupal\Tests\tfa\Unit;
 
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Plugin\Exception\PluginException;
+use Drupal\Core\Cache\Cache;
 use Drupal\Core\Cache\MemoryCache\MemoryCacheInterface;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -130,7 +131,6 @@ class TfaUserAuthTest extends UnitTestCase {
     // Setup default mocked services. These can be overridden by
     // re-instantiating them as needed prior to calling ::getFixture().
     $this->innerUserAuthMock = $this->createMock(UserAuthInterface::class);
-
     $this->validationPluginMock = $this->createMock(TfaValidationInterface::class);
     $this->validationPluginMock->method('tokenLength')->willReturn(6);
     $this->alternateValidationPluginMock = $this->createMock(TfaValidationInterface::class);
@@ -227,6 +227,10 @@ class TfaUserAuthTest extends UnitTestCase {
    */
   public function testPasswordShorterOrEqualTokenLength(): void {
     $this->innerUserAuthMock->expects($this->never())->method('authenticate');
+    $this->memoryCacheMock
+      ->expects($this->never())
+      ->method('set')
+      ->with('tfa_complete', $this->identicalTo(3), Cache::PERMANENT, []);
     $this->validationPluginMock->method('ready')->willReturn(TRUE);
     $this->validationPluginMock->expects($this->never())->method('validateRequest');
     $this->loginContextMock->method('isReady')->willReturn(TRUE);
@@ -243,6 +247,10 @@ class TfaUserAuthTest extends UnitTestCase {
    */
   public function testEmptyUser(): void {
     $this->innerUserAuthMock->method('authenticate')->willReturnOnConsecutiveCalls(3, FALSE);
+    $this->memoryCacheMock
+      ->expects($this->never())
+      ->method('set')
+      ->with('tfa_complete', $this->identicalTo(3), Cache::PERMANENT, []);
 
     $tfa_user_auth = $this->getFixture();
     $this->assertEquals(3, $tfa_user_auth->authenticate('', 'some_password'));
@@ -253,6 +261,10 @@ class TfaUserAuthTest extends UnitTestCase {
    * Tests the authenticate() method passes through on empty user.
    */
   public function testUserDoesNotExist(): void {
+    $this->memoryCacheMock
+      ->expects($this->never())
+      ->method('set')
+      ->with('tfa_complete', $this->identicalTo(3), Cache::PERMANENT, []);
 
     $this->userStorageMock = $this->createMock(UserStorageInterface::class);
     $this->userStorageMock->method('loadByProperties')->with(['name' => 'tfa_user'])->willReturn([]);
@@ -263,6 +275,49 @@ class TfaUserAuthTest extends UnitTestCase {
 
     $tfa_user_auth = $this->getFixture();
     $this->assertFalse($tfa_user_auth->authenticate('tfa_user', 'some_password'));
+  }
+
+  /**
+   * Test when login context has TFA Disabled.
+   *
+   * @dataProvider providerTfaDisabled
+   */
+  public function testTfaDisabled(int|false $inner_result): void {
+    $this->loginContextMock->method('isTfaDisabled')->willReturn(TRUE);
+    $this->innerUserAuthMock->expects($this->atMost(1))->method('authenticate')->willReturn($inner_result);
+
+    if ($inner_result === FALSE) {
+      $this->memoryCacheMock
+        ->expects($this->never())
+        ->method('set')
+        ->with('tfa_complete', $this->identicalTo(3), Cache::PERMANENT, []);
+    }
+    else {
+      $this->memoryCacheMock
+        ->expects($this->once())
+        ->method('set')
+        ->with('tfa_complete', $this->identicalTo(3), Cache::PERMANENT, []);
+    }
+
+    $tfa_user_auth = $this->getFixture();
+    $result = $tfa_user_auth->authenticate('tfa_user', 'short');
+    $this->assertSame($inner_result, $result);
+
+  }
+
+  /**
+   * DataProvider for testTfaDisabled()
+   */
+  public function providerTfaDisabled(): \Generator {
+
+    yield 'inner fail' => [
+      FALSE,
+    ];
+
+    yield 'inner success' => [
+      3,
+    ];
+
   }
 
   /**
@@ -279,9 +334,17 @@ class TfaUserAuthTest extends UnitTestCase {
 
     if ($expected_result == FALSE) {
       $this->loginContextMock->expects($this->never())->method('hasSkipped');
+      $this->memoryCacheMock
+        ->expects($this->never())
+        ->method('set')
+        ->with('tfa_complete', $this->identicalTo(3), Cache::PERMANENT, []);
     }
     else {
       $this->loginContextMock->expects($this->once())->method('hasSkipped');
+      $this->memoryCacheMock
+        ->expects($this->once())
+        ->method('set')
+        ->with('tfa_complete', $this->identicalTo(3), Cache::PERMANENT, []);
     }
 
     $tfa_user_auth = $this->getFixture();
@@ -326,7 +389,18 @@ class TfaUserAuthTest extends UnitTestCase {
     $this->innerUserAuthMock->expects($this->atMost(1))->method('authenticate')->willReturn($inner_result);
     $this->loginContextMock->expects($this->never())->method('hasSkipped');
     $this->loginContextMock->expects($this->never())->method('canLoginWithoutTfa');
-
+    if ($expected_result === FALSE) {
+      $this->memoryCacheMock
+        ->expects($this->never())
+        ->method('set')
+        ->with('tfa_complete', $this->identicalTo(3), Cache::PERMANENT, []);
+    }
+    else {
+      $this->memoryCacheMock
+        ->expects($this->once())
+        ->method('set')
+        ->with('tfa_complete', $this->identicalTo(3), Cache::PERMANENT, []);
+    }
     $tfa_user_auth = $this->getFixture();
     $result = $tfa_user_auth->authenticate('tfa_user', 'short');
     $this->assertSame($expected_result, $result);
@@ -366,7 +440,18 @@ class TfaUserAuthTest extends UnitTestCase {
     $this->loginContextMock->expects($this->never())->method('hasSkipped');
     $this->validationPluginMock->method('ready')->willReturn(TRUE);
     $this->validationPluginMock->method('validateRequest')->with('123456')->willReturn(TRUE);
-
+    if ($expected_result === FALSE) {
+      $this->memoryCacheMock
+        ->expects($this->never())
+        ->method('set')
+        ->with('tfa_complete', $this->identicalTo(3), Cache::PERMANENT, []);
+    }
+    else {
+      $this->memoryCacheMock
+        ->expects($this->once())
+        ->method('set')
+        ->with('tfa_complete', $this->identicalTo(3), Cache::PERMANENT, []);
+    }
     $tfa_user_auth = $this->getFixture();
     $result = $tfa_user_auth->authenticate('tfa_user', 'abcxyz123456');
     $this->assertSame($expected_result, $result);
@@ -438,7 +523,10 @@ class TfaUserAuthTest extends UnitTestCase {
     $this->loginContextMock->expects($this->never())->method('hasSkipped');
     $this->validationPluginMock->method('ready')->willReturn(TRUE);
     $this->validationPluginMock->method('validateRequest')->with('123456')->willReturn(TRUE);
-
+    $this->memoryCacheMock
+      ->expects($this->never())
+      ->method('set')
+      ->with('tfa_complete', $this->identicalTo(3), Cache::PERMANENT, []);
     $tfa_user_auth = $this->getFixture();
     $result = $tfa_user_auth->authenticate('tfa_user', 'abcxyz123456');
     $this->assertFalse($result);
@@ -449,7 +537,7 @@ class TfaUserAuthTest extends UnitTestCase {
    *
    * @dataProvider providerBypass
    */
-  public function testBypass(int|false $expected_result, InvokedCount $validate_reqeust_constrant, string $expected_password, int|false $inner_result, \stdClass|null $bypass_result): void {
+  public function testBypass(int|false $expected_result, InvokedCount $validate_reqeust_constrant, InvokedCount $set_force_logout_constraint, array $callback_match, string $expected_password, int|false $inner_result, \stdClass|null $bypass_result): void {
 
     $this->loginContextMock->method('isTfaDisabled')->willReturn(FALSE);
     $this->loginContextMock->method('isReady')->willReturn(TRUE);
@@ -459,6 +547,17 @@ class TfaUserAuthTest extends UnitTestCase {
     $this->validationPluginMock->method('ready')->willReturn(TRUE);
     $this->validationPluginMock->expects($validate_reqeust_constrant)->method('validateRequest')->with('123456')->willReturn(TRUE);
 
+    $callback_list = [];
+    $this->memoryCacheMock
+      ->method('set')
+      ->willReturnCallback(
+        function (string $key, mixed $value, int $expire, array $tags) use (&$callback_list) {
+          self::assertSame(Cache::PERMANENT, $expire);
+          self::assertSame($tags, []);
+          $callback_list[$key] = $value;
+        }
+      );
+
     $this->memoryCacheMock
       ->expects($this->once())
       ->method('get')
@@ -467,6 +566,7 @@ class TfaUserAuthTest extends UnitTestCase {
 
     $tfa_user_auth = $this->getFixture();
     $result = $tfa_user_auth->authenticate('tfa_user', 'abcxyz123456');
+    $this->assertSame($callback_match, $callback_list);
     $this->assertSame($expected_result, $result);
   }
 
@@ -478,6 +578,8 @@ class TfaUserAuthTest extends UnitTestCase {
     yield 'Bypass Not defined, inner fail' => [
       FALSE,
       $this->once(),
+      $this->never(),
+      [],
       'abcxyz',
       FALSE,
       NULL,
@@ -486,6 +588,8 @@ class TfaUserAuthTest extends UnitTestCase {
     yield 'Bypass not defined, inner success' => [
       3,
       $this->once(),
+      $this->never(),
+      ['tfa_complete' => 3],
       'abcxyz',
       3,
       NULL,
@@ -494,6 +598,8 @@ class TfaUserAuthTest extends UnitTestCase {
     yield 'Bypass wrong user, inner success' => [
       3,
       $this->once(),
+      $this->never(),
+      ['tfa_complete' => 3],
       'abcxyz',
       3,
       (object) ['data' => 'wrong_user'],
@@ -502,6 +608,8 @@ class TfaUserAuthTest extends UnitTestCase {
     yield 'Bypass wrong user, inner fail' => [
       FALSE,
       $this->once(),
+      $this->never(),
+      [],
       'abcxyz',
       FALSE,
       (object) ['data' => 'wrong_user'],
@@ -510,6 +618,8 @@ class TfaUserAuthTest extends UnitTestCase {
     yield 'Bypass correct user, inner success' => [
       3,
       $this->never(),
+      $this->once(),
+      ['tfa_user_auth_bypassed' => TRUE],
       'abcxyz123456',
       3,
       (object) ['data' => 'tfa_user'],
@@ -518,6 +628,8 @@ class TfaUserAuthTest extends UnitTestCase {
     yield 'Bypass correct user, inner fail' => [
       FALSE,
       $this->never(),
+      $this->once(),
+      ['tfa_user_auth_bypassed' => TRUE],
       'abcxyz123456',
       FALSE,
       (object) ['data' => 'tfa_user'],
@@ -545,6 +657,10 @@ class TfaUserAuthTest extends UnitTestCase {
     $this->validationPluginMock->method('ready')->willReturn(TRUE);
     $this->validationPluginMock->expects($this->never())->method('validateRequest');
     $this->validationPluginMock->method('tokenLength')->willReturn(0);
+    $this->memoryCacheMock
+      ->expects($this->never())
+      ->method('set')
+      ->with('tfa_complete', $this->identicalTo(3), Cache::PERMANENT, []);
 
     $tfa_user_auth = $this->getFixture();
     $result = $tfa_user_auth->authenticate('tfa_user', 'abcxyz123456');

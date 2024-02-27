@@ -1,3 +1,7 @@
+parameters:
+  tfa.auth_provider_bypass: []
+  tfa.auth_provider_bypass_priority: 50
+
 services:
   plugin.manager.tfa:
     class: Drupal\tfa\TfaPluginManager
@@ -43,3 +47,13 @@ services:
       - 'get'
     arguments:
       - 'tfa_memcache'
+  tfa.user_set_protection:
+    class: \Drupal\tfa\EventSubscriber\TfaUserSetSubscriber
+    autowire: true
+    tags:
+      - { name: 'event_subscriber' }
+  tfa.account_switcher:
+    class: \Drupal\tfa\TfaAccountSwitcher
+    decorates: account_switcher
+    decoration_priority: 250
+    autowire: true

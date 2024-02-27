@@ -92,3 +92,32 @@ function tfa_mail(string $key, array &$message, array $params): void {
 
   $language_manager->setConfigOverrideLanguage($original_language);
 }
+
+/**
+ * Implements hook_user_login().
+ */
+function tfa_user_login(UserInterface $account): void {
+  /** @var \Drupal\Core\Cache\CacheBackendInterface $memory_cache */
+  $memory_cache = \Drupal::service('cache.tfa_memcache');
+
+  /** @var FALSE|object{'data': mixed} $tfa_complete_this_request */
+  $tfa_complete_this_request = $memory_cache->get('tfa_complete');
+  if ($tfa_complete_this_request !== FALSE) {
+    $user_auth_as_id = $tfa_complete_this_request->data;
+    if (is_int($user_auth_as_id) && $user_auth_as_id === (int) $account->id()) {
+      /** @var \Symfony\Component\HttpFoundation\Session\SessionInterface $session */
+      $session = \Drupal::service('session');
+      $session->set('tfa_complete', (int) $account->id());
+    }
+  }
+
+}
+
+/**
+ * Implements hook_user_logout().
+ */
+function tfa_user_logout(AccountInterface $account): void {
+  /** @var \Symfony\Component\HttpFoundation\Session\SessionInterface $session */
+  $session = \Drupal::service('session');
+  $session->remove('tfa_complete');
+}

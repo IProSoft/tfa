@@ -11,6 +11,13 @@
 class TfaTestCase extends DrupalWebTestCase {
 
   /**
+   * A user with permission to access content.
+   *
+   * @var object
+   */
+  protected $web_user;
+
+  /**
    * Implement getInfo().
    */
   public static function getInfo() {

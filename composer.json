@@ -12,7 +12,6 @@
         "spomky-labs/otphp": "^11.2"
     },
     "require-dev": {
-    "drupal/services": "^4 || ^5",
         "drush/drush": "^11 || ^12",
         "mglaman/phpstan-drupal": "^1.1",
         "phpstan/extension-installer": "^1.2",

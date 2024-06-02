@@ -22,7 +22,7 @@ flowchart TD
   AUTH_SUBSCRIBER["AuthenticationSubscriber<br>(Every request)"]
   SET_ACCOUNT["AccountProxy::SET_ACCOUNT()"]
   FINALIZE_LOGIN["user_login_finalize()"]
-  TFA_USER_LOGIN["tfa_user_login()<br>Sets session flag<br>for future requests."]
+  TFA_USER_LOGIN["tfa_user_login() Sets session flag for future requests."]
   TFA_USER_SET_SUBSCRIBER["TfaUserSetSubscriber()"]
   TFA_PERMIT["Ignore request"]
   TFA_ACCESS_DENIED["Throw TfaAccessDenied()"]

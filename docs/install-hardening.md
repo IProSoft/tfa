@@ -20,7 +20,8 @@ README.md
 
 Using the
 [Drupal Vendor Hardening Composer Plugin](https://www.drupal.org/docs/develop/using-composer/using-drupals-vendor-hardening-composer-pluging)
-the following config in your root composer.json will remove the listed directories during install.
+the following config in your root composer.json will remove the listed
+directories during install.
 
 ```json
 "extra": {

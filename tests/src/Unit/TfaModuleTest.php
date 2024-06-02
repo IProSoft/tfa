@@ -29,7 +29,7 @@ class TfaModuleTest extends UnitTestCase {
    */
   public function testTfaUserLoginSetTfaComplete(
     \stdClass|FALSE $memory_cache_return,
-    int $set_call_count
+    int $set_call_count,
   ): void {
 
     $memory_cache_mock = $this->createMock(CacheBackendInterface::class);

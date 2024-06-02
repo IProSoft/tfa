@@ -145,7 +145,7 @@ class TfaUserSetSubscriberTest extends UnitTestCase {
     \stdClass|false $user_auth_complete_result,
     int|string|NULL $session_complete_result,
     bool $expect_exception,
-    ?callable $setup = NULL
+    ?callable $setup = NULL,
   ): void {
 
     $this->memoryCacheMock

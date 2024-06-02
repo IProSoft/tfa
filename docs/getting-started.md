@@ -32,15 +32,15 @@ The key module provides Drupal access to an encryption key you create.
 Setting up the key module:
 
 * Generate a new key:
-    * Real AES requires a 256 `bit key, other plugins may require a different key
-      length.
+    * Real AES requires a 256 `bit key, other plugins may require a different
+      key length.
     * On Linux/OSX a 256 bit(32 byte) base64 encoded key can be created with
       the following CLI command:
 
-            `dd if=/dev/urandom bs=32 count=1 | base64 -i - > /path/to/my/encrypt.key`
+      `dd if=/dev/urandom bs=32 count=1 | base64 -i - > /path/to/my/encrypt.key`
 
-        :warning: Ensure that the file is not inside the server docroot and
-        can be read only by yourself and the account Drupal executes as.
+      :warning: Ensure that the file is not inside the server docroot and
+      can be read only by yourself and the account Drupal executes as.
 
 * Visit the Keys module's configuration page and "Add Key"
     * Name your Key

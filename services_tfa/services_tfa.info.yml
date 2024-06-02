@@ -9,4 +9,3 @@ dependencies:
   - tfa:tfa
 lifecycle: deprecated
 lifecycle_link: https://www.drupal.org/node/3395756
-

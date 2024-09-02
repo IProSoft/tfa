@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\tfa\Unit\EventSubscriber;
 
 use Drupal\Core\Cache\CacheBackendInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Render\BareHtmlPageRendererInterface;
 use Drupal\Core\Render\HtmlResponse;
@@ -14,6 +15,10 @@ use Drupal\Core\Session\AccountSetEvent;
 use Drupal\Tests\UnitTestCase;
 use Drupal\tfa\EventSubscriber\TfaUserSetSubscriber;
 use Drupal\tfa\Exceptions\TfaAccessDenied;
+use Drupal\tfa\TfaLoginContext;
+use Drupal\tfa\TfaLoginContextFactory;
+use Drupal\user\Entity\User;
+use Drupal\user\UserStorage;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
@@ -59,6 +64,13 @@ class TfaUserSetSubscriberTest extends UnitTestCase {
   protected AccountInterface&MockObject $accountMock;
 
   /**
+   * Mock of the TFA Login Context.
+   *
+   * @var \PHPUnit\Framework\MockObject\MockObject&\Drupal\tfa\TfaLoginContext
+   */
+  protected TfaLoginContext&MockObject $loginContextMock;
+
+  /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
@@ -69,6 +81,7 @@ class TfaUserSetSubscriberTest extends UnitTestCase {
     $this->memoryCacheMock = $this->createMock(CacheBackendInterface::class);
     $this->accountMock = $this->createMock(AccountInterface::class);
     $this->accountMock->method('id')->willReturn('10');
+    $this->loginContextMock = $this->createMock(TfaLoginContext::class);
 
   }
 
@@ -111,6 +124,27 @@ class TfaUserSetSubscriberTest extends UnitTestCase {
         }
       );
 
+    $login_context_factory_mock = $this->createMock(TfaLoginContextFactory::class);
+    $login_context_factory_mock->method('createContextFromUser')->willReturnReference($this->loginContextMock);
+
+    $user_mock = $this->createMock(User::class);
+    $user_mock->method('id')->willReturn($this->accountMock->id());
+
+    $user_storage_mock = $this->createMock(UserStorage::class);
+    $user_storage_mock->method('load')->willReturnCallback(
+      function (int|string $id) use ($user_mock) {
+        switch ($id) {
+          case 10:
+            return $user_mock;
+
+          default:
+            return NULL;
+        };
+      }
+    );
+    $entity_type_manager_mock = $this->createMock(EntityTypeManagerInterface::class);
+    $entity_type_manager_mock->method('getStorage')->with('user')->willReturn($user_storage_mock);
+
     return new TfaUserSetSubscriber(
       $this->sessionMock,
       $this->loggerMock,
@@ -118,6 +152,8 @@ class TfaUserSetSubscriberTest extends UnitTestCase {
       $this->memoryCacheMock,
       $this->getStringTranslationStub(),
       $bare_render,
+      $login_context_factory_mock,
+      $entity_type_manager_mock,
     );
   }
 
@@ -344,6 +380,84 @@ class TfaUserSetSubscriberTest extends UnitTestCase {
       'session_complete_result' => NULL,
       'expect_exception' => TRUE,
       'setup' => NULL,
+    ];
+
+    yield 'TFA is disabled, allow' => [
+      'bypass_result' => FALSE,
+      'switcher_result' => FALSE,
+      'user_auth_complete_result' => FALSE,
+      'session_complete_result' => NULL,
+      'expect_exception' => FALSE,
+      'setup' => function (self $context) {
+        $context->loginContextMock
+          ->method('isTfaDisabled')
+          ->willReturn(TRUE);
+        $context->memoryCacheMock
+          ->expects(self::once())
+          ->method('set')
+          ->with(self::identicalTo('tfa_complete'), self::identicalTo(10));
+      },
+    ];
+
+    yield 'User default plugin is ready' => [
+      'bypass_result' => FALSE,
+      'switcher_result' => FALSE,
+      'user_auth_complete_result' => FALSE,
+      'session_complete_result' => NULL,
+      'expect_exception' => TRUE,
+      'setup' => function (self $context) {
+        $context->loginContextMock
+          ->method('isTfaDisabled')
+          ->willReturn(FALSE);
+        $context->loginContextMock
+          ->method('isReady')
+          ->willReturn(TRUE);
+      },
+    ];
+
+    yield 'Default plugin not ready, Can not login without TFA' => [
+      'bypass_result' => FALSE,
+      'switcher_result' => FALSE,
+      'user_auth_complete_result' => FALSE,
+      'session_complete_result' => NULL,
+      'expect_exception' => TRUE,
+      'setup' => function (self $context) {
+        $context->loginContextMock
+          ->method('isTfaDisabled')
+          ->willReturn(FALSE);
+        $context->loginContextMock
+          ->method('isReady')
+          ->willReturn(FALSE);
+        $context->loginContextMock
+          ->method('canLoginWithoutTfa')
+          ->willReturn(FALSE);
+      },
+    ];
+
+    yield 'Default plugin not ready, can login without TFA' => [
+      'bypass_result' => FALSE,
+      'switcher_result' => FALSE,
+      'user_auth_complete_result' => FALSE,
+      'session_complete_result' => NULL,
+      'expect_exception' => FALSE,
+      'setup' => function (self $context) {
+        $context->loginContextMock
+          ->method('isTfaDisabled')
+          ->willReturn(FALSE);
+        $context->loginContextMock
+          ->method('isReady')
+          ->willReturn(FALSE);
+        $context->loginContextMock
+          ->method('canLoginWithoutTfa')
+          ->willReturn(TRUE);
+        $context->loginContextMock
+          ->expects(self::once())
+          ->method('hasSkipped');
+        $context->memoryCacheMock
+          ->expects(self::once())
+          ->method('set')
+          ->with(self::identicalTo('tfa_complete'), self::identicalTo(10));
+      },
     ];
 
   }

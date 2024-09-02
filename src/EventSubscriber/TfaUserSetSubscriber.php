@@ -6,6 +6,7 @@ namespace Drupal\tfa\EventSubscriber;
 
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Render\BareHtmlPageRendererInterface;
 use Drupal\Core\Session\AccountEvents;
@@ -13,6 +14,7 @@ use Drupal\Core\Session\AccountSetEvent;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\StringTranslation\TranslationInterface;
 use Drupal\tfa\Exceptions\TfaAccessDenied;
+use Drupal\tfa\TfaLoginContextFactory;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
@@ -38,6 +40,8 @@ final class TfaUserSetSubscriber implements EventSubscriberInterface {
     #[Autowire(service: 'cache.tfa_memcache')] protected CacheBackendInterface $memoryCache,
     TranslationInterface $string_translation,
     protected BareHtmlPageRendererInterface $bareRenderer,
+    protected TfaLoginContextFactory $loginContextFactory,
+    protected EntityTypeManagerInterface $entityTypeManager,
   ) {
     $this->setStringTranslation($string_translation);
   }
@@ -101,6 +105,29 @@ final class TfaUserSetSubscriber implements EventSubscriberInterface {
       }
     }
 
+    // Check if TFA is required for the user.
+    $user_storage = $this->entityTypeManager->getStorage('user');
+    $user = $user_storage->load($account->id());
+    if ($user) {
+      $login_context = $this->loginContextFactory->createContextFromUser($user);
+
+      if ($login_context->isTfaDisabled()) {
+        // TFA is disabled.
+        $this->memoryCache->set('tfa_complete', (int) $user->id());
+        return;
+      }
+
+      if (!$login_context->isReady()) {
+        // TFA is enabled but not yet configured for the user.
+        if ($login_context->canLoginWithoutTfa()) {
+          // TFA is not required.
+          $login_context->hasSkipped();
+          $this->memoryCache->set('tfa_complete', (int) $user->id());
+          return;
+        }
+      }
+
+    }
     // No condition allowed the request. Purge any session and throw an
     // exception.
     $this->session->invalidate();

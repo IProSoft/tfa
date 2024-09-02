@@ -47,6 +47,7 @@ title: TfaUserSetSubscriber processing of AccountEvents::SET_USER events
 ---
 flowchart TD
   TFA_PERMIT["Ignore request"]
+  TFA_SET_MEM["Set Validated Session"]
   REVOKE_SESSION["Invalidate Session"]
   TFA_ACCESS_DENIED["Throw TfaAccessDenied()"]
   IS_EXEMPT_PROVIDER["Requested by exempt Authentication Provider?"]
@@ -54,8 +55,11 @@ flowchart TD
   IS_ANONYMOUS["Request Anonymous User?"]
   IS_VALIDATED_SESSION["Is a TFA Validated Session?"]
   LOGIN_THIS_REQUEST["User+Pass(+token) provided<br>during this request?"]
+  IS_TFA_DISABLED["Is TFA disabled for user or globally?"]
+  CAN_LOGIN_WITHOUT_TFA["Can user login without TFA?"]
 
   REVOKE_SESSION --> TFA_ACCESS_DENIED
+  TFA_SET_MEM --> TFA_PERMIT
 
   IS_EXEMPT_PROVIDER --> |YES| TFA_PERMIT
   IS_EXEMPT_PROVIDER --> |NO| IS_ACCOUNT_SWITCHER
@@ -70,7 +74,13 @@ flowchart TD
   IS_VALIDATED_SESSION --> |NO| LOGIN_THIS_REQUEST
 
   LOGIN_THIS_REQUEST --> |Yes| TFA_PERMIT
-  LOGIN_THIS_REQUEST --> |NO| REVOKE_SESSION
+  LOGIN_THIS_REQUEST --> |NO| IS_TFA_DISABLED
+
+  IS_TFA_DISABLED --> |Yes| TFA_SET_MEM
+  IS_TFA_DISABLED --> |NO| CAN_LOGIN_WITHOUT_TFA
+
+  CAN_LOGIN_WITHOUT_TFA --> |Yes| TFA_SET_MEM
+  CAN_LOGIN_WITHOUT_TFA --> |NO| REVOKE_SESSION
 ```
 
 ### General operation

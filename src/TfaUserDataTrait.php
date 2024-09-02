@@ -96,14 +96,10 @@ trait TfaUserDataTrait {
     else {
       $tfa_data = [
         'plugins' => [],
-        'sms' => FALSE,
       ];
     }
     if (isset($data['plugins'])) {
       $tfa_data['plugins'][$data['plugins']] = $data['plugins'];
-    }
-    if (isset($data['sms'])) {
-      $tfa_data['sms'] = $data['sms'];
     }
 
     $status = 1;

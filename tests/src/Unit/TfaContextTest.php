@@ -318,7 +318,6 @@ class TfaContextTest extends UnitTestCase {
           'status' => 1,
           'data' => [
             'plugins' => [],
-            'sms' => FALSE,
           ],
           'validation_skipped' => 1,
         ]
@@ -345,7 +344,6 @@ class TfaContextTest extends UnitTestCase {
           'status' => 1,
           'data' => [
             'plugins' => [],
-            'sms' => FALSE,
           ],
           'validation_skipped' => 2,
         ]

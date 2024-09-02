@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Drupal\tfa\Commands;
 
 use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Mail\MailManagerInterface;
 use Drupal\tfa\TfaUserDataTrait;
 use Drupal\user\UserDataInterface;
 use Drush\Exceptions\UserAbortException;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
@@ -29,14 +29,14 @@ final class TfaTokenManagement {
    *   The user data object to store user information.
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
    *   The entity manager .
-   * @param \Drupal\Core\Logger\LoggerChannelInterface $logger
+   * @param \Psr\Log\LoggerInterface $logger
    *   The logger.channel.tfa service.
    */
   public function __construct(
     protected MailManagerInterface $mailManager,
     protected UserDataInterface $userData,
     protected EntityTypeManagerInterface $entityTypeManager,
-    protected LoggerChannelInterface $logger,
+    protected LoggerInterface $logger,
   ) {
   }
 

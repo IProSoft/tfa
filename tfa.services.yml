@@ -12,6 +12,11 @@ services:
     class: Drupal\tfa\Routing\TfaRouteSubscriber
     tags:
       - { name: event_subscriber }
+  tfa.force_setup:
+    class: Drupal\tfa\EventSubscriber\ForceTfaSetup
+    arguments: [ '@current_route_match', '@messenger', '@current_user', '@entity_type.manager', '@tfa.login_context_factory' ]
+    tags:
+      - { name: event_subscriber }
   tfa.login_context_factory:
     class: Drupal\tfa\TfaLoginContextFactory
     arguments:

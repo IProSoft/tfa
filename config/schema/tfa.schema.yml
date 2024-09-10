@@ -11,6 +11,9 @@ tfa.settings:
       sequence:
         type: string
         label: 'Role'
+    forced:
+      type: integer
+      label: 'Force required roles to setup when'
     send_plugins:
       type: sequence
       label: 'Enabled send plugins'

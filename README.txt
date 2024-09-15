@@ -111,8 +111,9 @@ prevent a repeated attempt.
 #### Cryptography
 
 The base TFA plugin class provides encryption and decryption methods using PHP
-Mcrypt. While you can use these methods for simple encryption it is recommended
-that you utilize more advanced cryptography libraries with your own plugins.
+Mcrypt or OpenSSL. While you can use these methods for simple encryption it is
+recommended that you utilize more advanced cryptography libraries with your own
+plugins.
 
 Use one of the following libraries and override the TfaBasePlugin encrypt and
 decrypt methods.

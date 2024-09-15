@@ -29,13 +29,23 @@ function tfa_admin_settings($form, $form_state) {
   // Check if openssl or mcrypt extensions are available.
   if (!extension_loaded('openssl') && !extension_loaded('mcrypt')) {
     // @todo allow alter in case of other encryption libs.
-    drupal_set_message(t('The TFA module requires one of the PHP OpenSSL or Mcrypt extensions to be installed on the web server. See <a href="!link">the TFA help documentation</a> for setup.', array('!link' => url('admin/help/tfa'))), 'error');
+    if (module_exists('help')) {
+      drupal_set_message(t('The TFA module requires one of the PHP OpenSSL or Mcrypt extensions to be installed on the web server. See <a href="!link">the TFA help documentation</a> for setup.', array('!link' => url('admin/help/tfa'))), 'error');
+    }
+    else {
+      drupal_set_message(t("The TFA module requires one of the PHP OpenSSL or Mcrypt extensions to be installed on the web server. See the module's README.txt for details."), 'error');
+    }
     return array();
   }
 
   // Return if there are no plugins.
   if (empty($plugins) || empty($validate_plugins)) {
-    drupal_set_message(t('No plugins available for validation. See <a href="!link">the TFA help documentation</a> for setup.', array('!link' => url('admin/help/tfa'))), 'error');
+    if (module_exists('help')) {
+      drupal_set_message(t('No plugins available for validation. See <a href="!link">the TFA help documentation</a> for setup.', array('!link' => url('admin/help/tfa'))), 'error');
+    }
+    else {
+      drupal_set_message(t("No plugins available for validation. See the module's README.txt for details."), 'error');
+    }
     return array();
   }
 

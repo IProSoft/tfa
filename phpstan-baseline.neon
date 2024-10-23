@@ -1168,11 +1168,6 @@ parameters:
 			path: src/Form/TfaSetupForm.php
 
 		-
-			message: "#^Offset 'label' does not exist on array\\|null\\.$#"
-			count: 1
-			path: src/Form/TfaSetupForm.php
-
-		-
 			message: "#^Offset 'setupPluginId' does not exist on array\\|null\\.$#"
 			count: 1
 			path: src/Form/TfaSetupForm.php

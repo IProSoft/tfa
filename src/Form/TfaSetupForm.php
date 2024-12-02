@@ -6,7 +6,9 @@ use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Mail\MailManagerInterface;
 use Drupal\Core\Password\PasswordInterface;
+use Drupal\Core\Routing\TrustedRedirectResponse;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\Url;
 use Drupal\tfa\TfaPluginManager;
 use Drupal\tfa\TfaSetup;
 use Drupal\tfa\TfaUserDataTrait;
@@ -296,6 +298,10 @@ final class TfaSetupForm extends FormBase {
       // Else, setup complete and return to overview page.
       $this->messenger()->addStatus($this->t('TFA setup complete.'));
       $form_state->setRedirect('tfa.overview', ['user' => $account->id()]);
+      if (empty($form_state->getResponse())) {
+        $form_state->setResponse(new TrustedRedirectResponse(Url::fromRoute('tfa.overview', ['user' => $account->id()])
+          ->toString()));
+      }
 
       // Log and notify if this was full setup.
       if (!empty($storage['step_method'])) {

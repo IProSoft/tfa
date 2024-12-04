@@ -21,47 +21,7 @@ parameters:
 			path: src/Commands/TfaCommands.php
 
 		-
-			message: "#^Cannot access offset 'data' on mixed\\.$#"
-			count: 1
-			path: src/Commands/TfaTokenManagement.php
-
-		-
-			message: "#^Cannot access offset 'saved' on mixed\\.$#"
-			count: 1
-			path: src/Commands/TfaTokenManagement.php
-
-		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 1
-			path: src/Commands/TfaTokenManagement.php
-
-		-
-			message: "#^Cannot access offset 'validation_skipped' on mixed\\.$#"
-			count: 1
-			path: src/Commands/TfaTokenManagement.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Commands\\\\TfaTokenManagement\\:\\:deleteUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Commands/TfaTokenManagement.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Commands\\\\TfaTokenManagement\\:\\:setUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Commands/TfaTokenManagement.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Commands\\\\TfaTokenManagement\\:\\:tfaSaveTfaData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Commands/TfaTokenManagement.php
-
-		-
 			message: "#^Parameter \\#2 \\$key of method Drupal\\\\tfa\\\\Commands\\\\TfaTokenManagement\\:\\:deleteUserData\\(\\) expects string, null given\\.$#"
-			count: 1
-			path: src/Commands/TfaTokenManagement.php
-
-		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/Commands/TfaTokenManagement.php
 
@@ -101,7 +61,7 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'data' on mixed\\.$#"
-			count: 2
+			count: 1
 			path: src/Controller/TfaUserAuthenticationController.php
 
 		-
@@ -111,26 +71,6 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'plugins' on mixed\\.$#"
-			count: 1
-			path: src/Controller/TfaUserAuthenticationController.php
-
-		-
-			message: "#^Cannot access offset 'saved' on mixed\\.$#"
-			count: 1
-			path: src/Controller/TfaUserAuthenticationController.php
-
-		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 1
-			path: src/Controller/TfaUserAuthenticationController.php
-
-		-
-			message: "#^Cannot access offset 'validation_skipped' on mixed\\.$#"
-			count: 1
-			path: src/Controller/TfaUserAuthenticationController.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Controller\\\\TfaUserAuthenticationController\\:\\:deleteUserData\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Controller/TfaUserAuthenticationController.php
 
@@ -155,17 +95,7 @@ parameters:
 			path: src/Controller/TfaUserAuthenticationController.php
 
 		-
-			message: "#^Method Drupal\\\\tfa\\\\Controller\\\\TfaUserAuthenticationController\\:\\:setUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Controller/TfaUserAuthenticationController.php
-
-		-
 			message: "#^Method Drupal\\\\tfa\\\\Controller\\\\TfaUserAuthenticationController\\:\\:tempStoreUid\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Controller/TfaUserAuthenticationController.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Controller\\\\TfaUserAuthenticationController\\:\\:tfaSaveTfaData\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Controller/TfaUserAuthenticationController.php
 
@@ -215,11 +145,6 @@ parameters:
 			path: src/Controller/TfaUserAuthenticationController.php
 
 		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
-			count: 1
-			path: src/Controller/TfaUserAuthenticationController.php
-
-		-
 			message: "#^Parameter \\#7 \\$serializer_formats of class Drupal\\\\tfa\\\\Controller\\\\TfaUserAuthenticationController constructor expects array, array\\|bool\\|float\\|int\\|string\\|UnitEnum\\|null given\\.$#"
 			count: 1
 			path: src/Controller/TfaUserAuthenticationController.php
@@ -255,31 +180,11 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'data' on mixed\\.$#"
-			count: 2
+			count: 1
 			path: src/Controller/TfaUserControllerBase.php
 
 		-
 			message: "#^Cannot access offset 'plugins' on mixed\\.$#"
-			count: 1
-			path: src/Controller/TfaUserControllerBase.php
-
-		-
-			message: "#^Cannot access offset 'saved' on mixed\\.$#"
-			count: 1
-			path: src/Controller/TfaUserControllerBase.php
-
-		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 1
-			path: src/Controller/TfaUserControllerBase.php
-
-		-
-			message: "#^Cannot access offset 'validation_skipped' on mixed\\.$#"
-			count: 1
-			path: src/Controller/TfaUserControllerBase.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Controller\\\\TfaUserControllerBase\\:\\:deleteUserData\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Controller/TfaUserControllerBase.php
 
@@ -304,17 +209,7 @@ parameters:
 			path: src/Controller/TfaUserControllerBase.php
 
 		-
-			message: "#^Method Drupal\\\\tfa\\\\Controller\\\\TfaUserControllerBase\\:\\:setUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Controller/TfaUserControllerBase.php
-
-		-
 			message: "#^Method Drupal\\\\tfa\\\\Controller\\\\TfaUserControllerBase\\:\\:tempStoreUid\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Controller/TfaUserControllerBase.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Controller\\\\TfaUserControllerBase\\:\\:tfaSaveTfaData\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Controller/TfaUserControllerBase.php
 
@@ -370,11 +265,6 @@ parameters:
 
 		-
 			message: "#^Parameter \\#2 \\$uid of method Drupal\\\\user\\\\UserDataInterface\\:\\:get\\(\\) expects int\\|null, int\\|string\\|null given\\.$#"
-			count: 1
-			path: src/Controller/TfaUserControllerBase.php
-
-		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/Controller/TfaUserControllerBase.php
 
@@ -635,26 +525,6 @@ parameters:
 			path: src/Form/SettingsForm.php
 
 		-
-			message: "#^Cannot access offset 'data' on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaDisableForm.php
-
-		-
-			message: "#^Cannot access offset 'saved' on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaDisableForm.php
-
-		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaDisableForm.php
-
-		-
-			message: "#^Cannot access offset 'validation_skipped' on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaDisableForm.php
-
-		-
 			message: "#^Cannot call method getDisplayName\\(\\) on Drupal\\\\user\\\\Entity\\\\User\\|null\\.$#"
 			count: 2
 			path: src/Form/TfaDisableForm.php
@@ -685,22 +555,7 @@ parameters:
 			path: src/Form/TfaDisableForm.php
 
 		-
-			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaDisableForm\\:\\:deleteUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Form/TfaDisableForm.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaDisableForm\\:\\:setUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Form/TfaDisableForm.php
-
-		-
 			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaDisableForm\\:\\:submitForm\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Form/TfaDisableForm.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaDisableForm\\:\\:tfaSaveTfaData\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Form/TfaDisableForm.php
 
@@ -720,11 +575,6 @@ parameters:
 			path: src/Form/TfaDisableForm.php
 
 		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
-			count: 1
-			path: src/Form/TfaDisableForm.php
-
-		-
 			message: "#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#"
 			count: 1
 			path: src/Form/TfaLoginForm.php
@@ -740,26 +590,11 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'data' on mixed\\.$#"
-			count: 2
+			count: 1
 			path: src/Form/TfaLoginForm.php
 
 		-
 			message: "#^Cannot access offset 'plugins' on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaLoginForm.php
-
-		-
-			message: "#^Cannot access offset 'saved' on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaLoginForm.php
-
-		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaLoginForm.php
-
-		-
-			message: "#^Cannot access offset 'validation_skipped' on mixed\\.$#"
 			count: 1
 			path: src/Form/TfaLoginForm.php
 
@@ -770,11 +605,6 @@ parameters:
 
 		-
 			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaLoginForm\\:\\:create\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Form/TfaLoginForm.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaLoginForm\\:\\:deleteUserData\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Form/TfaLoginForm.php
 
@@ -804,11 +634,6 @@ parameters:
 			path: src/Form/TfaLoginForm.php
 
 		-
-			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaLoginForm\\:\\:setUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Form/TfaLoginForm.php
-
-		-
 			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaLoginForm\\:\\:submitForm\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Form/TfaLoginForm.php
@@ -820,11 +645,6 @@ parameters:
 
 		-
 			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaLoginForm\\:\\:tfaLoginFormRedirect\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Form/TfaLoginForm.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaLoginForm\\:\\:tfaSaveTfaData\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Form/TfaLoginForm.php
 
@@ -879,11 +699,6 @@ parameters:
 			path: src/Form/TfaLoginForm.php
 
 		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
-			count: 1
-			path: src/Form/TfaLoginForm.php
-
-		-
 			message: "#^Variable \\$login_plugins in PHPDoc tag @var does not exist\\.$#"
 			count: 1
 			path: src/Form/TfaLoginForm.php
@@ -931,26 +746,6 @@ parameters:
 			path: src/Form/TfaOverviewForm.php
 
 		-
-			message: "#^Cannot access offset 'data' on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaOverviewForm.php
-
-		-
-			message: "#^Cannot access offset 'saved' on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaOverviewForm.php
-
-		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaOverviewForm.php
-
-		-
-			message: "#^Cannot access offset 'validation_skipped' on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaOverviewForm.php
-
-		-
 			message: "#^Cannot access offset \\(int\\|string\\) on mixed\\.$#"
 			count: 3
 			path: src/Form/TfaOverviewForm.php
@@ -981,27 +776,12 @@ parameters:
 			path: src/Form/TfaOverviewForm.php
 
 		-
-			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaOverviewForm\\:\\:deleteUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Form/TfaOverviewForm.php
-
-		-
 			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaOverviewForm\\:\\:resetSkipValidationAttempts\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Form/TfaOverviewForm.php
 
 		-
-			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaOverviewForm\\:\\:setUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Form/TfaOverviewForm.php
-
-		-
 			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaOverviewForm\\:\\:submitForm\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Form/TfaOverviewForm.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaOverviewForm\\:\\:tfaSaveTfaData\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Form/TfaOverviewForm.php
 
@@ -1028,11 +808,6 @@ parameters:
 		-
 			message: "#^Parameter \\#2 \\$account of method Drupal\\\\tfa\\\\Form\\\\TfaOverviewForm\\:\\:tfaPluginSetupFormOverview\\(\\) expects object, Drupal\\\\user\\\\UserInterface\\|null given\\.$#"
 			count: 3
-			path: src/Form/TfaOverviewForm.php
-
-		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
-			count: 1
 			path: src/Form/TfaOverviewForm.php
 
 		-
@@ -1078,26 +853,6 @@ parameters:
 			path: src/Form/TfaSetupForm.php
 
 		-
-			message: "#^Cannot access offset 'data' on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaSetupForm.php
-
-		-
-			message: "#^Cannot access offset 'saved' on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaSetupForm.php
-
-		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaSetupForm.php
-
-		-
-			message: "#^Cannot access offset 'validation_skipped' on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaSetupForm.php
-
-		-
 			message: "#^Cannot call method getAccountName\\(\\) on Drupal\\\\user\\\\Entity\\\\User\\|null\\.$#"
 			count: 1
 			path: src/Form/TfaSetupForm.php
@@ -1128,17 +883,7 @@ parameters:
 			path: src/Form/TfaSetupForm.php
 
 		-
-			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaSetupForm\\:\\:deleteUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Form/TfaSetupForm.php
-
-		-
 			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaSetupForm\\:\\:findPlugin\\(\\) should return array\\|null but returns mixed\\.$#"
-			count: 1
-			path: src/Form/TfaSetupForm.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaSetupForm\\:\\:setUserData\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Form/TfaSetupForm.php
 
@@ -1154,11 +899,6 @@ parameters:
 
 		-
 			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaSetupForm\\:\\:tfaNextSetupStep\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Form/TfaSetupForm.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaSetupForm\\:\\:tfaSaveTfaData\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Form/TfaSetupForm.php
 
@@ -1189,11 +929,6 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$uid of method Drupal\\\\tfa\\\\Form\\\\TfaSetupForm\\:\\:tfaGetTfaData\\(\\) expects int, int\\|string\\|null given\\.$#"
-			count: 1
-			path: src/Form/TfaSetupForm.php
-
-		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/Form/TfaSetupForm.php
 
@@ -1283,42 +1018,7 @@ parameters:
 			path: src/Plugin/EncryptionMethod/McryptAES128Encryption.php
 
 		-
-			message: "#^Cannot access offset 'data' on mixed\\.$#"
-			count: 1
-			path: src/Plugin/TfaBasePlugin.php
-
-		-
-			message: "#^Cannot access offset 'saved' on mixed\\.$#"
-			count: 1
-			path: src/Plugin/TfaBasePlugin.php
-
-		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 1
-			path: src/Plugin/TfaBasePlugin.php
-
-		-
-			message: "#^Cannot access offset 'validation_skipped' on mixed\\.$#"
-			count: 1
-			path: src/Plugin/TfaBasePlugin.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\TfaBasePlugin\\:\\:deleteUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Plugin/TfaBasePlugin.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\TfaBasePlugin\\:\\:setUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Plugin/TfaBasePlugin.php
-
-		-
 			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\TfaBasePlugin\\:\\:storeAcceptedCode\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Plugin/TfaBasePlugin.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\TfaBasePlugin\\:\\:tfaSaveTfaData\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Plugin/TfaBasePlugin.php
 
@@ -1339,11 +1039,6 @@ parameters:
 
 		-
 			message: "#^Parameter \\#2 \\$encryption_profile of method Drupal\\\\encrypt\\\\EncryptService\\:\\:encrypt\\(\\) expects Drupal\\\\encrypt\\\\EncryptionProfileInterface, Drupal\\\\encrypt\\\\EncryptionProfileManagerInterface given\\.$#"
-			count: 1
-			path: src/Plugin/TfaBasePlugin.php
-
-		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/Plugin/TfaBasePlugin.php
 
@@ -2081,36 +1776,6 @@ parameters:
 			path: tests/src/Functional/TfaHttpLoginTest.php
 
 		-
-			message: "#^Cannot access offset 'data' on mixed\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaLoginTest.php
-
-		-
-			message: "#^Cannot access offset 'saved' on mixed\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaLoginTest.php
-
-		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaLoginTest.php
-
-		-
-			message: "#^Cannot access offset 'validation_skipped' on mixed\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaLoginTest.php
-
-		-
-			message: "#^Method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaLoginTest\\:\\:deleteUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaLoginTest.php
-
-		-
-			message: "#^Method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaLoginTest\\:\\:setUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaLoginTest.php
-
-		-
 			message: "#^Method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaLoginTest\\:\\:testDefaultPluginDisabled\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaLoginTest.php
@@ -2121,17 +1786,7 @@ parameters:
 			path: tests/src/Functional/TfaLoginTest.php
 
 		-
-			message: "#^Method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaLoginTest\\:\\:tfaSaveTfaData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaLoginTest.php
-
-		-
 			message: "#^Method PHPUnit\\\\Framework\\\\Assert\\:\\:matchesRegularExpression\\(\\) invoked with 2 parameters, 1 required\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaLoginTest.php
-
-		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaLoginTest.php
 
@@ -2601,26 +2256,11 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'data' on mixed\\.$#"
-			count: 2
+			count: 1
 			path: tests/src/Unit/TfaContextTest.php
 
 		-
 			message: "#^Cannot access offset 'plugins' on mixed\\.$#"
-			count: 1
-			path: tests/src/Unit/TfaContextTest.php
-
-		-
-			message: "#^Cannot access offset 'saved' on mixed\\.$#"
-			count: 1
-			path: tests/src/Unit/TfaContextTest.php
-
-		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 1
-			path: tests/src/Unit/TfaContextTest.php
-
-		-
-			message: "#^Cannot access offset 'validation_skipped' on mixed\\.$#"
 			count: 1
 			path: tests/src/Unit/TfaContextTest.php
 
@@ -2645,11 +2285,6 @@ parameters:
 			path: tests/src/Unit/TfaContextTest.php
 
 		-
-			message: "#^Method class@anonymous/tests/src/Unit/TfaContextTest\\.php\\:108\\:\\:deleteUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: tests/src/Unit/TfaContextTest.php
-
-		-
 			message: "#^Method class@anonymous/tests/src/Unit/TfaContextTest\\.php\\:108\\:\\:doUserLogin\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: tests/src/Unit/TfaContextTest.php
@@ -2670,17 +2305,7 @@ parameters:
 			path: tests/src/Unit/TfaContextTest.php
 
 		-
-			message: "#^Method class@anonymous/tests/src/Unit/TfaContextTest\\.php\\:108\\:\\:setUserData\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: tests/src/Unit/TfaContextTest.php
-
-		-
 			message: "#^Method class@anonymous/tests/src/Unit/TfaContextTest\\.php\\:108\\:\\:tempStoreUid\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: tests/src/Unit/TfaContextTest.php
-
-		-
-			message: "#^Method class@anonymous/tests/src/Unit/TfaContextTest\\.php\\:108\\:\\:tfaSaveTfaData\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: tests/src/Unit/TfaContextTest.php
 
@@ -2716,11 +2341,6 @@ parameters:
 
 		-
 			message: "#^Parameter \\#2 \\$uid of method Drupal\\\\user\\\\UserDataInterface\\:\\:get\\(\\) expects int\\|null, int\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Unit/TfaContextTest.php
-
-		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
 			count: 1
 			path: tests/src/Unit/TfaContextTest.php
 

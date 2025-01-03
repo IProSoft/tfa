@@ -53,7 +53,7 @@ final class TfaUserAuth implements UserAuthInterface, UserAuthenticationInterfac
     /** @var \Drupal\user\UserInterface $account */
     $account = $this->lookupAccount($username);
     if ($account && $this->authenticateAccount($account, $password)) {
-      return $account->id();
+      return (int) $account->id();
     }
 
     // User did not exist.

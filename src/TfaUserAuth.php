@@ -108,7 +108,7 @@ final class TfaUserAuth implements UserAuthInterface, UserAuthenticationInterfac
    * {@inheritdoc}
    */
   public function authenticateAccount(UserInterface $account, #[\SensitiveParameter] string $password): bool {
-    $username = $account->get('name')->value;
+    $username = $account->getAccountName();
 
     $login_context = $this->tfaLoginContextFactory->createContextFromUser($account);
 

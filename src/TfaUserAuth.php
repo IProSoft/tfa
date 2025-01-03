@@ -10,7 +10,9 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\user\UserAuthInterface;
+use Drupal\user\UserAuthenticationInterface;
 use Drupal\user\UserDataInterface;
+use Drupal\user\UserInterface;
 
 /**
  * Tfa User Auth service decorator.
@@ -19,7 +21,7 @@ use Drupal\user\UserDataInterface;
  *   This class is publicly called as a decorator for the 'user.auth'
  *   service. The internal operations are subject to change at any time.
  */
-final class TfaUserAuth implements UserAuthInterface {
+final class TfaUserAuth implements UserAuthInterface, UserAuthenticationInterface  {
 
   /**
    * Constructs a TfaUserAuth object.
@@ -48,10 +50,9 @@ final class TfaUserAuth implements UserAuthInterface {
       return $this->innerAuthenticate($username, $password);
     }
 
-    /** @var \Drupal\user\UserInterface[] $account_search */
-    $account_search = $this->entityTypeManager->getStorage('user')->loadByProperties(['name' => $username]);
-
-    if ($account = reset($account_search)) {
+    /** @var \Drupal\user\UserInterface $account */
+    $account = $this->lookupAccount($username);
+    if ($account) {
       $login_context = $this->tfaLoginContextFactory->createContextFromUser($account);
 
       // Is TFA bypass requested, usually for TfaLoginForm which validates.
@@ -179,6 +180,26 @@ final class TfaUserAuth implements UserAuthInterface {
       return $result;
     }
     return FALSE;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function lookupAccount($identifier): UserInterface|FALSE {
+    /** @var \Drupal\user\UserInterface[] $account_search */
+    $account_search = $this->entityTypeManager->getStorage('user')->loadByProperties(['name' => $identifier]);
+
+    if ($account = reset($account_search)) {
+      return $account;
+    }
+    return FALSE;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function authenticateAccount(UserInterface $account, #[\SensitiveParameter] string $password): bool {
+    return (bool) $this->innerAuthenticate($account->get('name')->value, $password);
   }
 
   /**

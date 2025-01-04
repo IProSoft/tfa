@@ -8,6 +8,8 @@ namespace Drupal\tfa;
  * @package Drupal\tfa
  *
  * @api
+ *
+ * cSpell:ignore abcdefghijkmnopqrstuvwxyz ABCDEFGHJKLMNPQRSTUVWXYZ
  */
 trait TfaRandomTrait {
 

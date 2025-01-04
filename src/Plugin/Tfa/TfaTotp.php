@@ -472,6 +472,7 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
         '#tag' => 'style',
         '#value' => ".tfa-qr-code { width:200px }",
       ],
+      // cSpell:disable-next-line qrcode
       'qrcode-css',
     ];
 
@@ -513,7 +514,7 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   }
 
   /**
-   * Get a base64 qrcode image uri of seed.
+   * Get a base64 QR code image uri of seed.
    *
    * @return string
    *   QR-code uri.

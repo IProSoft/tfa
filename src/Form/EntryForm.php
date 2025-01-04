@@ -108,7 +108,7 @@ final class EntryForm extends FormBase {
    * @param \Drupal\Core\Lock\LockBackendInterface $lock
    *   The lock service.
    * @param \Drupal\Core\Cache\CacheBackendInterface $memoryCache
-   *   The tfa memorry cache service.
+   *   The tfa memory cache service.
    */
   public function __construct(TfaPluginManager $tfa_plugin_manager, UserFloodControlInterface $user_flood_control, DateFormatterInterface $date_formatter, UserDataInterface $user_data, UserStorageInterface $user_storage, LockBackendInterface $lock, protected CacheBackendInterface $memoryCache) {
     $this->tfaPluginManager = $tfa_plugin_manager;

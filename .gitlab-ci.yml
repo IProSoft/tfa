@@ -36,6 +36,9 @@ variables:
   # Generate a new phpstan baseline.
   GENERATE_PHPSTAN_BASELINE:
     value: "0"
+  # cSpell ignore files.
+  _CSPELL_IGNORE_PATHS:
+    value: 'docs/css/*'
 
 ################
 # Customize composer stage to not symlink the module as it interferes with

@@ -27,6 +27,8 @@ use PHPUnit\Framework\MockObject\Rule\InvokedCount;
  * @covers  \Drupal\tfa\TfaUserAuth
  *
  * @group tfa
+ *
+ * cSpell:ignore abcxyz
  */
 class TfaUserAuthTest extends UnitTestCase {
 
@@ -537,7 +539,7 @@ class TfaUserAuthTest extends UnitTestCase {
    *
    * @dataProvider providerBypass
    */
-  public function testBypass(int|false $expected_result, InvokedCount $validate_reqeust_constrant, InvokedCount $set_force_logout_constraint, array $callback_match, string $expected_password, int|false $inner_result, \stdClass|null $bypass_result): void {
+  public function testBypass(int|false $expected_result, InvokedCount $validate_request_constraint, InvokedCount $set_force_logout_constraint, array $callback_match, string $expected_password, int|false $inner_result, \stdClass|null $bypass_result): void {
 
     $this->loginContextMock->method('isTfaDisabled')->willReturn(FALSE);
     $this->loginContextMock->method('isReady')->willReturn(TRUE);
@@ -545,7 +547,7 @@ class TfaUserAuthTest extends UnitTestCase {
     $this->innerUserAuthMock->method('authenticate')->with('tfa_user', $expected_password)->willReturn($inner_result);
     $this->loginContextMock->expects($this->never())->method('hasSkipped');
     $this->validationPluginMock->method('ready')->willReturn(TRUE);
-    $this->validationPluginMock->expects($validate_reqeust_constrant)->method('validateRequest')->with('123456')->willReturn(TRUE);
+    $this->validationPluginMock->expects($validate_request_constraint)->method('validateRequest')->with('123456')->willReturn(TRUE);
 
     $callback_list = [];
     $this->memoryCacheMock

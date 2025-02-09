@@ -156,7 +156,7 @@ class TfaPasswordResetTest extends TfaTestBase {
    * @param mixed $assert_session
    *   Web assert object.
    * @param bool $logout
-   *   If ture, logout the user at the end.
+   *   If true, logout the user at the end.
    */
   public function changePassword($assert_session, $logout = TRUE) {
     $assert_session->statusCodeEquals(200);

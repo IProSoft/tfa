@@ -96,6 +96,7 @@ class TfaHotpSetup extends TfaHotpValidation implements TfaSetupInterface {
         '#tag' => 'style',
         '#value' => ".tfa-qr-code { width:200px }",
       ],
+      // cSpell:disable-next-line qrcode
       'qrcode-css',
     ];
 
@@ -143,12 +144,13 @@ class TfaHotpSetup extends TfaHotpValidation implements TfaSetupInterface {
   }
 
   /**
-   * Get a base64 qrcode image uri of seed.
+   * Get a base64 QR code image uri of seed.
    *
    * @return string
    *   QR-code uri.
    */
   protected function getQrCodeUri() {
+    // cSpell:disable-next-line otpauth
     return (new QRCode)->render('otpauth://hotp/' . $this->accountName() . '?secret=' . $this->seed . '&counter=1&issuer=' . urlencode($this->issuer));
   }
 

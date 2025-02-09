@@ -3,6 +3,8 @@
 /**
  * @file
  * Installation related functions for TFA module.
+ *
+ * cSpell:ignore riesen
  */
 
 use Drupal\Core\Session\AccountInterface;

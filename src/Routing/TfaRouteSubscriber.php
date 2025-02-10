@@ -42,6 +42,10 @@ class TfaRouteSubscriber extends RouteSubscriberBase {
         $route->setDefault('_controller', '\Drupal\tfa\Controller\TfaUserController::resetPassLogin');
       }
     }
+    // Change path to user pass reset to our overridden TFA user controller.
+    if ($route = $collection->get('user.reset')) {
+      $route->setDefault('_controller', '\Drupal\tfa\Controller\TfaUserController::resetPass');
+    }
   }
 
 }

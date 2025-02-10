@@ -16,4 +16,8 @@ class TfaUserController extends TfaUserControllerBase {
     return parent::doResetPassLogin($uid, $timestamp, $hash, $request);
   }
 
+  public function resetPass(Request $request, $uid, $timestamp, $hash) {
+    return parent::doResetPassLogin($uid, $timestamp, $hash, $request);
+  }
+
 }

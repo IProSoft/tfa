@@ -160,7 +160,7 @@ class TfaSetupForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state, User $user = NULL, $method = 'tfa_totp', $reset = 0) {
+  public function buildForm(array $form, FormStateInterface $form_state, ?User $user = NULL, $method = 'tfa_totp', $reset = 0) {
     $plugin = $this->findPlugin($method);
     $setup_plugin_id = $plugin['setupPluginId'];
     if (!$this->tfaSetup->hasDefinition($setup_plugin_id)) {

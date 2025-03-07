@@ -221,6 +221,10 @@ class TfaSetupForm extends FormBase {
 
       if (isset($storage['step_method'])) {
         $method = $storage['step_method'];
+
+        // Update the plugin in case of multi step.
+        $plugin = $this->findPlugin($method);
+        $setup_plugin_id = $plugin['setupPluginId'];
       }
 
       // Record methods progressed.

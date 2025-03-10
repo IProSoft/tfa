@@ -139,7 +139,7 @@ class TfaUserSetSubscriberTest extends UnitTestCase {
 
           default:
             return NULL;
-        };
+        }
       }
     );
     $entity_type_manager_mock = $this->createMock(EntityTypeManagerInterface::class);

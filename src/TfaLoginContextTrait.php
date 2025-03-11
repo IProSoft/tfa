@@ -102,6 +102,10 @@ trait TfaLoginContextTrait {
 
     // Check if the user has enabled TFA.
     $user_tfa_data = $this->tfaGetTfaData($this->user->id(), $this->userData);
+    if (empty($user_tfa_data)) {
+      return TRUE;
+    }
+
     if (!empty($user_tfa_data['status']) && !empty($user_tfa_data['data']['plugins'])) {
       return FALSE;
     }

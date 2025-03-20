@@ -46,11 +46,6 @@ parameters:
 			path: src/Form/EntryForm.php
 
 		-
-			message: "#^Parameter \\#1 \\$account of function user_login_finalize expects Drupal\\\\user\\\\UserInterface, mixed given\\.$#"
-			count: 1
-			path: src/Form/EntryForm.php
-
-		-
 			message: "#^Parameter \\#1 \\$interval of method Drupal\\\\Core\\\\Datetime\\\\DateFormatterInterface\\:\\:formatInterval\\(\\) expects int, mixed given\\.$#"
 			count: 1
 			path: src/Form/EntryForm.php

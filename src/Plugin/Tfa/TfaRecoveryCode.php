@@ -16,7 +16,9 @@ use Drupal\encrypt\EncryptServiceInterface;
 use Drupal\tfa\Plugin\TfaSetupInterface;
 use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\tfa\TfaBasePlugin;
+use Drupal\tfa\TfaPluginManager;
 use Drupal\tfa\TfaRandomTrait;
+use Drupal\tfa\TfaUserDataTrait;
 use Drupal\user\UserDataInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -69,7 +71,14 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
    *
    * @var \Drupal\Core\Lock\LockBackendInterface
    */
-  protected $lock;
+  protected LockBackendInterface $lock;
+
+  /**
+   * The TFA plugin manager.
+   *
+   * @var \Drupal\tfa\TfaPluginManager
+   */
+  protected TfaPluginManager $tfaPluginManager;
 
   /**
    * Constructs a new Tfa plugin object.
@@ -92,9 +101,11 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
    *   The current user.
    * @param \Drupal\Core\Lock\LockBackendInterface $lock
    *   The lock service.
+   * @param \Drupal\tfa\TfaPluginManager $tfa_plugin_manager
+   *   The TFA plugin manager.
    */
-  public function __construct(array $configuration, string $plugin_id, $plugin_definition, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EncryptServiceInterface $encrypt_service, ConfigFactoryInterface $config_factory, AccountProxyInterface $current_user, LockBackendInterface $lock) {
-    parent::__construct($configuration, $plugin_id, $plugin_definition);
+  public function __construct(array $configuration, string $plugin_id, $plugin_definition, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EncryptServiceInterface $encrypt_service, ConfigFactoryInterface $config_factory, AccountProxyInterface $current_user, LockBackendInterface $lock, TfaPluginManager $tfa_plugin_manager) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition, $tfa_plugin_manager, $config_factory);
 
     $this->userData = $user_data;
     $this->encryptionProfile = $encryption_profile_manager->getEncryptionProfile($config_factory->get('tfa.settings')->get('encryption'));
@@ -120,7 +131,8 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
       $container->get('encryption'),
       $container->get('config.factory'),
       $container->get('current_user'),
-      $container->get('lock')
+      $container->get('lock'),
+      $container->get('plugin.manager.tfa'),
     );
   }
 
@@ -330,19 +342,7 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
         '#tag' => 'p',
         '#value' => $this->t('Generate one-time use codes for two-factor login. These are generally used to recover your account in case you lose access to another 2nd-factor device.'),
       ],
-      'setup' => [
-        '#theme' => 'links',
-        '#links' => [
-          'reset' => [
-            'title' => !$params['enabled'] ? $this->t('Generate codes') : $this->t('Reset codes'),
-            'url' => Url::fromRoute('tfa.plugin.reset', [
-              'user' => $params['account']->id(),
-              'method' => $params['plugin_id'],
-              'reset' => 1,
-            ]),
-          ],
-        ],
-      ],
+      'setup' => $this->setLinkText($params, $this->getUserData('tfa', 'tfa_user_settings', $this->uid)),
       'show_codes' => [
         '#theme' => 'links',
         '#access' => $params['enabled'],

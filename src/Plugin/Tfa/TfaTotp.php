@@ -17,6 +17,7 @@ use Drupal\encrypt\Exception\EncryptException;
 use Drupal\tfa\Plugin\TfaSetupInterface;
 use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\tfa\TfaBasePlugin;
+use Drupal\tfa\TfaPluginManager;
 use Drupal\user\UserDataInterface;
 use Drupal\user\UserStorageInterface;
 use OTPHP\TOTP;
@@ -115,7 +116,14 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
    *
    * @var \Drupal\Core\Lock\LockBackendInterface
    */
-  protected $lock;
+  protected LockBackendInterface $lock;
+
+  /**
+   * The TFA plugin manager.
+   *
+   * @var \Drupal\tfa\TfaPluginManager
+   */
+  protected TfaPluginManager $tfaPluginManager;
 
   /**
    * Constructs a new Tfa plugin object.
@@ -140,9 +148,11 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
    *   The user storage.
    * @param \Drupal\Core\Lock\LockBackendInterface $lock
    *   The lock service.
+   * @param \Drupal\tfa\TfaPluginManager $tfa_plugin_manager
+   *   The TFA plugin manager.
    */
-  public function __construct(array $configuration, string $plugin_id, $plugin_definition, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EncryptServiceInterface $encrypt_service, ConfigFactoryInterface $config_factory, TimeInterface $time, UserStorageInterface $user_storage, LockBackendInterface $lock) {
-    parent::__construct($configuration, $plugin_id, $plugin_definition);
+  public function __construct(array $configuration, string $plugin_id, $plugin_definition, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EncryptServiceInterface $encrypt_service, ConfigFactoryInterface $config_factory, TimeInterface $time, UserStorageInterface $user_storage, LockBackendInterface $lock, TfaPluginManager $tfa_plugin_manager) {
+    parent::__construct($configuration, $plugin_id, $plugin_definition, $tfa_plugin_manager, $config_factory);
 
     // Allow codes within tolerance range of 2 * 30 second units.
     $plugin_settings = $config_factory->get('tfa.settings')->get('validation_plugin_settings');
@@ -162,6 +172,7 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
     $this->time = $time;
     $this->userStorage = $user_storage;
     $this->lock = $lock;
+    $this->tfaPluginManager = $tfa_plugin_manager;
 
     $this->encryptionProfile = $encryption_profile_manager->getEncryptionProfile($config_factory->get('tfa.settings')->get('encryption'));
     $this->encryptService = $encrypt_service;
@@ -181,7 +192,8 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
       $container->get('config.factory'),
       $container->get('datetime.time'),
       $container->get('entity_type.manager')->getStorage('user'),
-      $container->get('lock')
+      $container->get('lock'),
+      $container->get('plugin.manager.tfa'),
     );
   }
 
@@ -576,7 +588,8 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
         '@plugin' => str_replace(' Setup', '', $this->getLabel()),
       ]
     );
-    $output = [
+
+    return [
       'heading' => [
         '#type' => 'html_tag',
         '#tag' => 'h2',
@@ -591,20 +604,8 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
         '#tag' => 'p',
         '#value' => $this->t('Generate verification codes from a mobile or desktop application.'),
       ],
-      'link' => [
-        '#theme' => 'links',
-        '#links' => [
-          'admin' => [
-            'title' => !$params['enabled'] ? $this->t('Set up application') : $this->t('Reset application'),
-            'url' => Url::fromRoute('tfa.validation.setup', [
-              'user' => $params['account']->id(),
-              'method' => $params['plugin_id'],
-            ]),
-          ],
-        ],
-      ],
+      'link' => $this->setLinkText($params, $this->getUserData('tfa', 'tfa_user_settings', $this->uid)),
     ];
-    return $output;
   }
 
 }

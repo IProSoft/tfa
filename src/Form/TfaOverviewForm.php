@@ -121,6 +121,18 @@ final class TfaOverviewForm extends FormBase {
           '#open' => TRUE,
         ];
 
+        if (!empty($default_validation_plugin) && $config->get('default_validation_plugin')) {
+          foreach ($validation_plugins as $plugin_id => $plugin) {
+            if ($plugin_id === $default_validation_plugin) {
+              unset($validation_plugins[$plugin_id]);
+              $default_plugin = [
+                $plugin_id => $plugin,
+              ];
+              $validation_plugins = $default_plugin + $validation_plugins;
+            }
+          }
+        }
+
         foreach ($validation_plugins as $plugin_id => $plugin) {
           if (!empty($config->get('allowed_validation_plugins')[$plugin_id])) {
             $output['validation'][$plugin_id] = $this->tfaPluginSetupFormOverview($plugin, $user, !empty($enabled_plugins[$plugin_id]));

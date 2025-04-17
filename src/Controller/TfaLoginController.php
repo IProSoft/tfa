@@ -3,19 +3,35 @@
 namespace Drupal\tfa\Controller;
 
 use Drupal\Core\Access\AccessResult;
+use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
+use Drupal\Core\PrivateKey;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\tfa\TfaLoginTrait;
 use Drupal\user\Entity\User;
 use Drupal\user\UserInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides access control on the verification form.
  *
  * @package Drupal\tfa\Controller
  */
-final class TfaLoginController {
+final class TfaLoginController implements ContainerInjectionInterface {
   use TfaLoginTrait;
+
+  public function __construct(PrivateKey $private_key) {
+    $this->setPrivateKey($private_key);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container): self {
+    return new self(
+      $container->get('private_key'),
+    );
+  }
 
   /**
    * Denies access unless user matches hash value.

@@ -7,10 +7,12 @@ namespace Drupal\Tests\tfa\Unit\EventSubscriber;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\Core\PrivateKey;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Routing\UrlGeneratorInterface;
 use Drupal\Core\Session\SessionManagerInterface;
@@ -196,6 +198,13 @@ final class TfaOneTimeLoginEventSubscriberTest extends UnitTestCase {
     $this->sessionManagerMock = $this->createMock(SessionManagerInterface::class);
 
     new Settings(['hash_salt' => 'site_hash']);
+
+    $private_key_mock = $this->createMock(PrivateKey::class);
+    $private_key_mock->method('get')->willReturn('private_key');
+    $this->setPrivateKey($private_key_mock);
+
+    $container = new ContainerBuilder();
+    \Drupal::setContainer($container);
   }
 
   /**
@@ -251,6 +260,7 @@ final class TfaOneTimeLoginEventSubscriberTest extends UnitTestCase {
       $this->getStringTranslationStub(),
       $this->memoryCacheMock,
       $this->sessionManagerMock,
+      $this->getPrivateKey(),
     );
   }
 

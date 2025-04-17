@@ -14,10 +14,12 @@ use Drupal\Core\Form\FormState;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\Core\PrivateKey;
 use Drupal\Core\Render\BareHtmlPageRendererInterface;
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\Routing\RedirectDestinationInterface;
 use Drupal\Core\Session\AccountProxyInterface;
+use Drupal\Core\Site\Settings;
 use Drupal\Core\TempStore\PrivateTempStore;
 use Drupal\Core\TempStore\PrivateTempStoreFactory;
 use Drupal\Tests\UnitTestCase;
@@ -139,13 +141,19 @@ class TfaLoginFormTest extends UnitTestCase {
 
     $this->loginContextMock->method('getUser')->willReturn($user_mock);
 
+    $private_key_mock = $this->createMock(PrivateKey::class);
+    $private_key_mock->method('get')->willReturn('private_key');
+
     $container->set('redirect.destination', $destination_mock);
     $container->set('tempstore.private', $temp_store_factory_mock);
     $container->set('tfa.login_context_factory', $login_context_factory);
     $container->set('cache.tfa_memcache', $this->memoryCacheMock);
+    $container->set('private_key', $private_key_mock);
 
     // Set the global container.
     \Drupal::setContainer($container);
+
+    new Settings(['hash_salt' => 'site_hash']);
 
     return TfaLoginForm::create($container);
   }

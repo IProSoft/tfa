@@ -11,6 +11,7 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Messenger\MessengerInterface;
+use Drupal\Core\PrivateKey;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Routing\UrlGeneratorInterface;
 use Drupal\Core\Session\SessionManagerInterface;
@@ -52,8 +53,10 @@ final class TfaOneTimeLoginEventSubscriber implements EventSubscriberInterface {
     #[Autowire(service: 'cache.tfa_memcache')]
     protected CacheBackendInterface $memoryCache,
     protected SessionManagerInterface $sessionManager,
+    PrivateKey $private_key,
   ) {
     $this->setStringTranslation($translation);
+    $this->setPrivateKey($private_key);
   }
 
   /**

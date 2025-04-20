@@ -165,7 +165,7 @@ final class TfaOverviewForm extends FormBase {
           ];
 
           foreach ($send_plugins as $plugin_id => $plugin) {
-            if (!$enabled && ($plugin_id === $default_validation_plugin)) {
+            if (!$enabled && $plugin_id === $default_validation_plugin) {
               if (!empty($config->get('send_plugins')[$plugin_id])) {
                 $output['send'][$plugin_id] = $this->tfaPluginSetupFormOverview($plugin, $user, TRUE);
               }

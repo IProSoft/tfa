@@ -134,6 +134,7 @@ class TfaLoginTest extends TfaTestBase {
 
     // Check tfa setup as another user.
     $another_user = $this->createUser();
+    $this->assertNotFalse($another_user);
     $this->drupalLogin($this->superAdmin);
     $this->drupalGet('user/' . $another_user->id() . '/security/tfa');
     $assert_session->statusCodeEquals(200);
@@ -152,6 +153,7 @@ class TfaLoginTest extends TfaTestBase {
    */
   public function testDefaultPluginDisabled() {
     $test_user = $this->createUser();
+    $this->assertNotFalse($test_user);
     $settings = $this->config('tfa.settings');
     $settings->set('enabled', TRUE);
     $enabled_plugins = [
@@ -166,10 +168,10 @@ class TfaLoginTest extends TfaTestBase {
     $user_data_service = $this->container->get('user.data');
     // This will be the users 'configured and ready' plugin, it is however
     // not the 'default' plugin.
-    $this->tfaSaveTfaData($test_user->id(), $user_data_service, ['plugins' => 'tfa_test_plugins_validation']);
+    $this->tfaSaveTfaData((int) $test_user->id(), $user_data_service, ['plugins' => 'tfa_test_plugins_validation']);
     // This will be an unknown/invalid/uninstalled plugin to ensure
     // that no exceptions occur on unknown plugins.
-    $this->tfaSaveTfaData($test_user->id(), $user_data_service, ['plugins' => 'tfa_plugin_does_not_exist']);
+    $this->tfaSaveTfaData((int) $test_user->id(), $user_data_service, ['plugins' => 'tfa_plugin_does_not_exist']);
 
     $this->drupalLogout();
     $edit = [

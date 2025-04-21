@@ -144,9 +144,8 @@ final class SettingsForm extends ConfigFormBase {
     $form['tfa_enabled'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Enable TFA'),
-      '#default_value' => $config->get('enabled') && !empty($encryption_profiles),
+      '#default_value' => $config->get('enabled'),
       '#description' => $this->t('Enable TFA for account authentication.'),
-      '#disabled' => empty($encryption_profiles),
     ];
 
     $enabled_state = [

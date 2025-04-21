@@ -70,7 +70,7 @@ class UserData0001RemoveSmsTest extends UnitTestCase {
   public function testNothingToUpdate(): void {
     $sandbox = [];
     $this->userEntityQueryMock->expects(self::once())->method('execute')->willReturnOnConsecutiveCalls([]);
-    $this->userEntityQueryMock->method($this->anything())->will(self::returnSelf());
+    $this->userEntityQueryMock->method($this->anything())->willReturnSelf();
     $this->userDataMock->expects(self::never())->method(self::anything());
     $this->messengerMock->expects(self::never())->method(self::anything());
     tfa_post_update_user_data_0001_remove_sms($sandbox);
@@ -91,7 +91,7 @@ class UserData0001RemoveSmsTest extends UnitTestCase {
   public function testSuccessfulUpdate(): void {
     $sandbox = [];
     $this->userEntityQueryMock->expects(self::exactly(2))->method('execute')->willReturn(['1', '1', '1']);
-    $this->userEntityQueryMock->method($this->anything())->will(self::returnSelf());
+    $this->userEntityQueryMock->method($this->anything())->willReturnSelf();
     $this->userDataMock
       ->expects(self::exactly(3))
       ->method('get')
@@ -144,7 +144,7 @@ class UserData0001RemoveSmsTest extends UnitTestCase {
       range(1, 100),
       range(1, 25),
     );
-    $this->userEntityQueryMock->method($this->anything())->will(self::returnSelf());
+    $this->userEntityQueryMock->method($this->anything())->willReturnSelf();
     $this->userDataMock
       ->expects(self::exactly(25))
       ->method('get')
@@ -200,7 +200,7 @@ class UserData0001RemoveSmsTest extends UnitTestCase {
     $this->userEntityQueryMock->expects(self::exactly(1))->method('execute')->willReturnOnConsecutiveCalls(
       range(76, 100),
     );
-    $this->userEntityQueryMock->method($this->anything())->will(self::returnSelf());
+    $this->userEntityQueryMock->method($this->anything())->willReturnSelf();
     $this->userDataMock
       ->expects(self::exactly(25))
       ->method('get')
@@ -250,7 +250,7 @@ class UserData0001RemoveSmsTest extends UnitTestCase {
   public function testUserHasNoTfaUserData(): void {
     $sandbox = [];
     $this->userEntityQueryMock->expects(self::exactly(2))->method('execute')->willReturn(['1']);
-    $this->userEntityQueryMock->method($this->anything())->will(self::returnSelf());
+    $this->userEntityQueryMock->method($this->anything())->willReturnSelf();
     $this->userDataMock
       ->expects(self::once())
       ->method('get')
@@ -276,7 +276,7 @@ class UserData0001RemoveSmsTest extends UnitTestCase {
   public function testUserHasCorruptTfaUserData(): void {
     $sandbox = [];
     $this->userEntityQueryMock->expects(self::exactly(2))->method('execute')->willReturn(['1']);
-    $this->userEntityQueryMock->method($this->anything())->will(self::returnSelf());
+    $this->userEntityQueryMock->method($this->anything())->willReturnSelf();
     $this->userDataMock
       ->expects(self::once())
       ->method('get')

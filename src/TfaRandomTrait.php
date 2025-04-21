@@ -45,7 +45,7 @@ trait TfaRandomTrait {
    * @throws \Exception
    */
   public function randomInteger(int $length): int {
-    return $this->randomCharacters($length, $this->allowedRandomNumbers);
+    return (int) $this->randomCharacters($length, $this->allowedRandomNumbers);
   }
 
   /**

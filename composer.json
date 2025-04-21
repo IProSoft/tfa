@@ -12,6 +12,7 @@
     },
     "require-dev": {
         "drush/drush": "^11 || ^12 || ^13",
+        "jangregor/phpstan-prophecy": "^1",
         "mglaman/phpstan-drupal": "^1.1",
         "phpstan/extension-installer": "^1.2",
         "phpstan/phpstan": "^1.9",

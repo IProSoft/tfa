@@ -209,7 +209,7 @@ class TfaTestValidationPlugin extends TfaBasePlugin implements TfaValidationInte
         'expected_field' => base64_encode($encrypted),
       ],
     ];
-    $this->setUserData($this->pluginDefinition['id'], $record, $this->uid, $this->userData);
+    $this->setUserData($this->pluginDefinition['id'], $record, $this->uid);
 
     return TRUE;
   }
@@ -224,7 +224,7 @@ class TfaTestValidationPlugin extends TfaBasePlugin implements TfaValidationInte
    * @throws \Drupal\encrypt\Exception\EncryptException
    */
   public function getExpectedFieldData(): ?string {
-    $data = $this->getUserData($this->pluginDefinition['id'], 'test_data', $this->uid, $this->userData);
+    $data = $this->getUserData($this->pluginDefinition['id'], 'test_data', $this->uid);
     if (!empty($data['expected_field'])) {
       return $this->encryptService->decrypt(base64_decode($data['expected_field']), $this->encryptionProfile);
     }

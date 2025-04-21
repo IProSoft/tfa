@@ -67,6 +67,7 @@ final class TfaEncryptionSetupTest extends TfaTestBase {
     $user = $this->createUser([
       'setup own tfa',
     ]);
+    $this->assertNotFalse($user);
 
     $this->drupalLogin($user);
     $this->getSession()->getPage()->pressButton('Next');

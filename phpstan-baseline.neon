@@ -829,11 +829,6 @@ parameters:
 			path: src/Form/TfaSetupForm.php
 
 		-
-			message: "#^Binary operation \"\\.\\=\" between array\\{\\}\\|string and non\\-falsy\\-string results in an error\\.$#"
-			count: 1
-			path: src/Form/TfaSetupForm.php
-
-		-
 			message: """
 				#^Call to deprecated method getDefinition\\(\\) of class Drupal\\\\tfa\\\\TfaLoginPluginManager\\:
 				in tfa\\:8\\.x\\-1\\.0\\-alpha7 and is removed from tfa\\:8\\.x\\-2\\.0\\. Please
@@ -911,18 +906,18 @@ parameters:
 			path: src/Form/TfaSetupForm.php
 
 		-
-			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaSetupForm\\:\\:tfaNextSetupStep\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: src/Form/TfaSetupForm.php
-
-		-
 			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaSetupForm\\:\\:validateForm\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Form/TfaSetupForm.php
 
 		-
-			message: "#^Offset 'setupPluginId' does not exist on array\\|null\\.$#"
+			message: "#^Offset 'label' does not exist on array\\|null\\.$#"
 			count: 1
+			path: src/Form/TfaSetupForm.php
+
+		-
+			message: "#^Offset 'setupPluginId' does not exist on array\\|null\\.$#"
+			count: 2
 			path: src/Form/TfaSetupForm.php
 
 		-

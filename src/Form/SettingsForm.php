@@ -115,10 +115,10 @@ final class SettingsForm extends ConfigFormBase {
     $login_plugins = $this->pluginManager->getLoginDefinitions(FALSE);
 
     // Get Send Plugins.
-    $send_plugins = $this->pluginManager->getSendDefinitions();
+    $send_plugins = $this->pluginManager->getSendDefinitions(FALSE);
 
     // Get Validation Plugins.
-    $validation_plugins = $this->pluginManager->getValidationDefinitions();
+    $validation_plugins = $this->pluginManager->getValidationDefinitions(FALSE);
     // Get validation plugin labels.
     $validation_plugins_labels = [];
     foreach ($validation_plugins as $key => $plugin) {

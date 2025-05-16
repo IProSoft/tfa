@@ -400,7 +400,7 @@ class TfaContextTest extends UnitTestCase {
 
     $this->user->method('hasPermission')->with('setup own tfa')->willReturn($has_permission_setup_own_tfa);
     $this->urlGeneratorMock->method('generateFromRoute')->with('tfa.overview', ['user' => '3'])->willReturn('/user/3/security/tfa');
-    $this->tfaPluginManager->method('getValidationDefinitions')->willReturn(['foo' => 'foo']);
+    $this->tfaPluginManager->method('getValidationDefinitions')->with(FALSE)->willReturn(['foo' => 'foo']);
 
     $settings = [
       'validation_skip' => 3,

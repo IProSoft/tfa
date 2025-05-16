@@ -207,7 +207,7 @@ class TfaLoginContext {
     if (is_array($user_settings) && array_key_exists('data', $user_settings)) {
       $user_enabled_validation_plugins = is_array($user_settings['data']['plugins']) ? $user_settings['data']['plugins'] : [];
     }
-    foreach ($this->tfaPluginManager->getValidationDefinitions() as $plugin_id => $definition) {
+    foreach ($this->tfaPluginManager->getValidationDefinitions(FALSE) as $plugin_id => $definition) {
       if (array_key_exists($plugin_id, $user_enabled_validation_plugins)) {
         /** @var \Drupal\tfa\Plugin\TfaValidationInterface $plugin */
         $plugin = $this->tfaPluginManager->createInstance($plugin_id, ['uid' => $user->id()]);

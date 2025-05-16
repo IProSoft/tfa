@@ -699,11 +699,6 @@ parameters:
 			path: src/TfaPluginManager.php
 
 		-
-			message: "#^Cannot access offset mixed on mixed\\.$#"
-			count: 1
-			path: src/TfaPluginManager.php
-
-		-
 			message: "#^Parameter \\#1 \\$object_or_class of function is_a expects object\\|string, mixed given\\.$#"
 			count: 1
 			path: src/TfaPluginManager.php

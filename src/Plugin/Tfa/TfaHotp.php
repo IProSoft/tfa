@@ -3,6 +3,7 @@
 namespace Drupal\tfa\Plugin\Tfa;
 
 use chillerlan\QRCode\QRCode;
+use chillerlan\QRCode\QROptions;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -517,7 +518,9 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
     $token->setDigits($this->codeLength);
     $token->setLabel($this->getTokenLabel());
     $token->setIssuer($this->issuer);
-    return(new QRCode())->render($token->getProvisioningUri());
+    $qr_options = new QROptions();
+    $qr_options->imageTransparent = FALSE;
+    return(new QRCode($qr_options))->render($token->getProvisioningUri());
   }
 
   /**

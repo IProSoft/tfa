@@ -3,6 +3,7 @@
 namespace Drupal\tfa\Plugin\TfaSetup;
 
 use chillerlan\QRCode\QRCode;
+use chillerlan\QRCode\QROptions;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -150,8 +151,10 @@ class TfaHotpSetup extends TfaHotpValidation implements TfaSetupInterface {
    *   QR-code uri.
    */
   protected function getQrCodeUri() {
+    $qr_options = new QROptions();
+    $qr_options->imageTransparent = FALSE;
     // cSpell:disable-next-line otpauth
-    return (new QRCode)->render('otpauth://hotp/' . $this->accountName() . '?secret=' . $this->seed . '&counter=1&issuer=' . urlencode($this->issuer));
+    return (new QRCode($qr_options))->render('otpauth://hotp/' . $this->accountName() . '?secret=' . $this->seed . '&counter=1&issuer=' . urlencode($this->issuer));
   }
 
   /**

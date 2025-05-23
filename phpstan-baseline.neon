@@ -209,11 +209,6 @@ parameters:
 			path: src/Form/TfaSetupForm.php
 
 		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 2
-			path: src/Form/TfaSetupForm.php
-
-		-
 			message: "#^Cannot call method getAccountName\\(\\) on Drupal\\\\user\\\\UserInterface\\|null\\.$#"
 			count: 1
 			path: src/Form/TfaSetupForm.php

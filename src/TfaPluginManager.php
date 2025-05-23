@@ -4,7 +4,6 @@ namespace Drupal\tfa;
 
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
-use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Plugin\DefaultPluginManager;
 
@@ -15,12 +14,9 @@ use Drupal\Core\Plugin\DefaultPluginManager;
  */
 class TfaPluginManager extends DefaultPluginManager {
 
-  /**
-   * TFA configuration object.
-   *
-   * @var \Drupal\Core\Config\ImmutableConfig
-   */
-  protected ImmutableConfig $tfaSettings;
+  const string PLUGIN_LOGIN = "login_plugins";
+  const string PLUGIN_SEND = "send_plugins";
+  const string PLUGIN_VALIDATION = "allowed_validation_plugins";
 
   /**
    * Constructs TfaPluginManager object.
@@ -32,10 +28,10 @@ class TfaPluginManager extends DefaultPluginManager {
    *   Cache backend instance to use.
    * @param \Drupal\Core\Extension\ModuleHandlerInterface $module_handler
    *   The module handler to invoke the alter hook with.
-   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
+   * @param \Drupal\Core\Config\ConfigFactoryInterface $configFactory
    *   The config factory.
    */
-  public function __construct(\Traversable $namespaces, CacheBackendInterface $cache_backend, ModuleHandlerInterface $module_handler, ConfigFactoryInterface $config_factory) {
+  public function __construct(\Traversable $namespaces, CacheBackendInterface $cache_backend, ModuleHandlerInterface $module_handler, protected ConfigFactoryInterface $configFactory) {
     parent::__construct(
       'Plugin/Tfa',
       $namespaces,
@@ -45,17 +41,19 @@ class TfaPluginManager extends DefaultPluginManager {
     );
     $this->alterInfo('tfa_info');
     $this->setCacheBackend($cache_backend, 'tfa_plugins');
-    $this->tfaSettings = $config_factory->get('tfa.settings');
   }
 
   /**
    * Return plugin definitions for all validation plugins.
    *
+   * @param bool $active_only
+   *   Whether to only get active plugins enabled in config.
+   *
    * @return array
    *   Array of validation plugin definitions.
    */
-  public function getValidationDefinitions(): array {
-    return $this->getClassDefinitions('\Drupal\tfa\Plugin\TfaValidationInterface');
+  public function getValidationDefinitions(bool $active_only = TRUE): array {
+    return $this->getPluginsByTypeAndStatus(self::PLUGIN_VALIDATION, $active_only);
   }
 
   /**
@@ -68,24 +66,20 @@ class TfaPluginManager extends DefaultPluginManager {
    *   Array of login plugin definitions.
    */
   public function getLoginDefinitions(bool $active_only = TRUE): array {
-    $plugins = $this->getClassDefinitions('\Drupal\tfa\Plugin\TfaLoginInterface');
-    if ($active_only) {
-      $login_plugins = $this->tfaSettings->get('login_plugins');
-      $plugins = array_filter($plugins, function (array $plugin) use ($login_plugins) {
-        return ($login_plugins[$plugin['id']] ?? NULL) === $plugin['id'];
-      });
-    }
-    return $plugins;
+    return $this->getPluginsByTypeAndStatus(self::PLUGIN_LOGIN, $active_only);
   }
 
   /**
    * Return plugin definitions for all send plugins.
    *
+   * @param bool $active_only
+   *   Whether to only get active plugins enabled in config.
+   *
    * @return array
    *   Array of send plugin definitions.
    */
-  public function getSendDefinitions(): array {
-    return $this->getClassDefinitions('\Drupal\tfa\Plugin\TfaSendInterface');
+  public function getSendDefinitions(bool $active_only = TRUE): array {
+    return $this->getPluginsByTypeAndStatus(self::PLUGIN_SEND, $active_only);
   }
 
   /**
@@ -105,6 +99,35 @@ class TfaPluginManager extends DefaultPluginManager {
       if (is_a($plugin['class'], $class, TRUE)) {
         $plugins[$key] = $plugin;
       }
+    }
+    return $plugins;
+  }
+
+  /**
+   * Get plugins by type.
+   */
+  protected function getPluginsByTypeAndStatus(string $type, bool $active_only): array {
+    $plugin_classmap = [
+      self::PLUGIN_LOGIN => '\Drupal\tfa\Plugin\TfaLoginInterface',
+      self::PLUGIN_SEND => '\Drupal\tfa\Plugin\TfaSendInterface',
+      self::PLUGIN_VALIDATION => '\Drupal\tfa\Plugin\TfaValidationInterface',
+    ];
+
+    if (!array_key_exists($type, $plugin_classmap)) {
+      return [];
+    }
+
+    $plugins = $this->getClassDefinitions($plugin_classmap[$type]);
+    if ($active_only) {
+      $enabled_plugins = $this->configFactory->get('tfa.settings')->get($type);
+      if (!is_array($enabled_plugins)) {
+        return [];
+      }
+
+      $plugins = array_filter($plugins, function (array $plugin) use ($enabled_plugins) {
+        return ($enabled_plugins[$plugin['id']] ?? NULL) === $plugin['id'];
+      });
+
     }
     return $plugins;
   }

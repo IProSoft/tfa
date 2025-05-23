@@ -96,7 +96,7 @@ final class TfaSetupForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state, UserInterface $user = NULL, string $method = 'tfa_totp', int $reset = 0): array {
+  public function buildForm(array $form, FormStateInterface $form_state, ?UserInterface $user = NULL, string $method = 'tfa_totp', int $reset = 0): array {
     /** @var \Drupal\user\Entity\User $account */
     $account = $this->userStorage->load($this->currentUser()->id());
 

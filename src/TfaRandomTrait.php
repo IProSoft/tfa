@@ -8,6 +8,8 @@ namespace Drupal\tfa;
  * @package Drupal\tfa
  *
  * @api
+ *
+ * cSpell:ignore abcdefghijkmnopqrstuvwxyz ABCDEFGHJKLMNPQRSTUVWXYZ
  */
 trait TfaRandomTrait {
 
@@ -43,7 +45,7 @@ trait TfaRandomTrait {
    * @throws \Exception
    */
   public function randomInteger(int $length): int {
-    return $this->randomCharacters($length, $this->allowedRandomNumbers);
+    return (int) $this->randomCharacters($length, $this->allowedRandomNumbers);
   }
 
   /**

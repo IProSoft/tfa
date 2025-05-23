@@ -16,6 +16,7 @@ use Drupal\user\UserFloodControlInterface;
 use Drupal\user\UserStorageInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * TFA entry form.
@@ -93,6 +94,13 @@ final class EntryForm extends FormBase {
   protected $lock;
 
   /**
+   * The current request.
+   *
+   * @var \Symfony\Component\HttpFoundation\Request
+   */
+  protected $request;
+
+  /**
    * EntryForm constructor.
    *
    * @param \Drupal\tfa\TfaPluginManager $tfa_plugin_manager
@@ -108,9 +116,11 @@ final class EntryForm extends FormBase {
    * @param \Drupal\Core\Lock\LockBackendInterface $lock
    *   The lock service.
    * @param \Drupal\Core\Cache\CacheBackendInterface $memoryCache
-   *   The tfa memorry cache service.
+   *   The tfa memory cache service.
+   * @param \Symfony\Component\HttpFoundation\RequestStack $request_stack
+   *   Request stack.
    */
-  public function __construct(TfaPluginManager $tfa_plugin_manager, UserFloodControlInterface $user_flood_control, DateFormatterInterface $date_formatter, UserDataInterface $user_data, UserStorageInterface $user_storage, LockBackendInterface $lock, protected CacheBackendInterface $memoryCache) {
+  public function __construct(TfaPluginManager $tfa_plugin_manager, UserFloodControlInterface $user_flood_control, DateFormatterInterface $date_formatter, UserDataInterface $user_data, UserStorageInterface $user_storage, LockBackendInterface $lock, protected CacheBackendInterface $memoryCache, RequestStack $request_stack) {
     $this->tfaPluginManager = $tfa_plugin_manager;
     $this->tfaSettings = $this->config('tfa.settings');
     $this->flood = $user_flood_control;
@@ -118,6 +128,7 @@ final class EntryForm extends FormBase {
     $this->userData = $user_data;
     $this->userStorage = $user_storage;
     $this->lock = $lock;
+    $this->requestStack = $request_stack;
   }
 
   /**
@@ -136,7 +147,8 @@ final class EntryForm extends FormBase {
       $container->get('user.data'),
       $container->get('entity_type.manager')->getStorage('user'),
       $container->get('lock'),
-      $container->get('cache.tfa_memcache')
+      $container->get('cache.tfa_memcache'),
+      $container->get('request_stack')
     );
   }
 
@@ -226,13 +238,21 @@ final class EntryForm extends FormBase {
         continue;
       }
 
+      $url = Url::fromRoute('tfa.entry', [
+        'uid' => $uid,
+        'hash' => $hash,
+        'plugin' => $user_enabled_validation_plugin,
+      ]);
+
+      if ($pass_reset_token = $this->requestStack->getCurrentRequest()?->query->get('pass-reset-token')) {
+        $url->setOption('query', [
+          'pass-reset-token' => $pass_reset_token,
+        ]);
+      }
+
       $other_validation_plugin_links[$user_enabled_validation_plugin] = [
         'title' => $validation_plugin_definitions[$user_enabled_validation_plugin]['label'],
-        'url' => Url::fromRoute('tfa.entry', [
-          'uid' => $uid,
-          'hash' => $hash,
-          'plugin' => $user_enabled_validation_plugin,
-        ]),
+        'url' => $url,
       ];
     }
     // Show other enabled and configured validation plugins.
@@ -322,6 +342,7 @@ final class EntryForm extends FormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
+    /** @var \Drupal\user\UserInterface $user */
     $user = $form_state->getValue('account');
     // @todo This could be improved with EventDispatcher.
     if (!empty($this->tfaLoginPlugins)) {
@@ -338,7 +359,24 @@ final class EntryForm extends FormBase {
     // @todo This could be improved with EventDispatcher.
     $this->finalize();
     $this->flood->clear('tfa.failed_validation', $this->floodIdentifier);
-    $form_state->setRedirect('<front>');
+    // Password reset token from the request parameter.
+    $token = $this->getRequest()->get('pass-reset-token');
+    // Check if user is using one time login.
+    if ($token) {
+      $this->messenger()->addStatus($this->t('You have just used your one-time login link. It is no longer necessary to use this link to log in. Please change your password.'));
+      // Clear any flood events for this user.
+      $this->flood->clear('user.password_request_user', (string) $user->id());
+      // User uses a one-time login link,
+      // so the user should be redirected to user edit form,
+      // after validating the TFA.
+      $form_state->setRedirect('entity.user.edit_form', ['user' => $user->id()], [
+        'query' => ['pass-reset-token' => $token],
+        'absolute' => TRUE,
+      ]);
+    }
+    else {
+      $form_state->setRedirect('<front>');
+    }
   }
 
   /**

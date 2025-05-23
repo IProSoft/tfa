@@ -32,7 +32,7 @@ trait TfaUserDataTrait {
     $this->userData->set(
       $module,
       $uid,
-      key($data),
+      (string) key($data),
       current($data)
     );
   }
@@ -130,7 +130,7 @@ trait TfaUserDataTrait {
   protected function tfaGetTfaData(int $uid): array {
     $result = $this->userData->get('tfa', $uid, 'tfa_user_settings');
 
-    if (!empty($result)) {
+    if (!empty($result) && is_array($result)) {
       $result['status'] = ($result['status'] == '1');
       return $result;
     }

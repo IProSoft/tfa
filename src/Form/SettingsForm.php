@@ -3,6 +3,7 @@
 namespace Drupal\tfa\Form;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
+use Drupal\Core\Config\TypedConfigManagerInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
@@ -16,6 +17,9 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * The admin configuration page.
+ *
+ * @phpcs:disable DrupalPractice.Objects.GlobalDrupal.GlobalDrupal
+ *    PHPStan protects against this sniff.
  */
 final class SettingsForm extends ConfigFormBase {
 
@@ -59,10 +63,12 @@ final class SettingsForm extends ConfigFormBase {
    * @param \Drupal\encrypt\EncryptionProfileManagerInterface $encryption_profile_manager
    *   Encrypt profile manager.
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
-   *   Entity Type Manager service.
+   *   The Entity Type Manager service.
+   * @param \Drupal\Core\Config\TypedConfigManagerInterface $typed_config_manager
+   *   The typed config manager.
    */
-  public function __construct(ConfigFactoryInterface $config_factory, TfaPluginManager $plugin_manager, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EntityTypeManagerInterface $entity_type_manager) {
-    parent::__construct($config_factory);
+  public function __construct(ConfigFactoryInterface $config_factory, TfaPluginManager $plugin_manager, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EntityTypeManagerInterface $entity_type_manager, TypedConfigManagerInterface $typed_config_manager) {
+    parent::__construct($config_factory, $typed_config_manager);
     $this->pluginManager = $plugin_manager;
     $this->encryptionProfileManager = $encryption_profile_manager;
     // User Data service to store user-based data in key value pairs.
@@ -79,7 +85,8 @@ final class SettingsForm extends ConfigFormBase {
       $container->get('plugin.manager.tfa'),
       $container->get('user.data'),
       $container->get('encrypt.encryption_profile.manager'),
-      $container->get('entity_type.manager')
+      $container->get('entity_type.manager'),
+      $container->get('config.typed')
     );
   }
 
@@ -108,10 +115,10 @@ final class SettingsForm extends ConfigFormBase {
     $login_plugins = $this->pluginManager->getLoginDefinitions(FALSE);
 
     // Get Send Plugins.
-    $send_plugins = $this->pluginManager->getSendDefinitions();
+    $send_plugins = $this->pluginManager->getSendDefinitions(FALSE);
 
     // Get Validation Plugins.
-    $validation_plugins = $this->pluginManager->getValidationDefinitions();
+    $validation_plugins = $this->pluginManager->getValidationDefinitions(FALSE);
     // Get validation plugin labels.
     $validation_plugins_labels = [];
     foreach ($validation_plugins as $key => $plugin) {
@@ -137,9 +144,8 @@ final class SettingsForm extends ConfigFormBase {
     $form['tfa_enabled'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Enable TFA'),
-      '#default_value' => $config->get('enabled') && !empty($encryption_profiles),
+      '#default_value' => $config->get('enabled'),
       '#description' => $this->t('Enable TFA for account authentication.'),
-      '#disabled' => empty($encryption_profiles),
     ];
 
     $enabled_state = [

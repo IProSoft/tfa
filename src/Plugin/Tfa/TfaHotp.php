@@ -3,6 +3,7 @@
 namespace Drupal\tfa\Plugin\Tfa;
 
 use chillerlan\QRCode\QRCode;
+use chillerlan\QRCode\QROptions;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -460,6 +461,7 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
         '#tag' => 'style',
         '#value' => ".tfa-qr-code { width:200px }",
       ],
+      // cSpell:disable-next-line qrcode
       'qrcode-css',
     ];
 
@@ -501,7 +503,7 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   }
 
   /**
-   * Get a base64 qrcode image uri of seed.
+   * Get a base64 QR code image uri of seed.
    *
    * @return string
    *   QR-code uri.
@@ -516,7 +518,9 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
     $token->setDigits($this->codeLength);
     $token->setLabel($this->getTokenLabel());
     $token->setIssuer($this->issuer);
-    return(new QRCode())->render($token->getProvisioningUri());
+    $qr_options = new QROptions();
+    $qr_options->imageTransparent = FALSE;
+    return(new QRCode($qr_options))->render($token->getProvisioningUri());
   }
 
   /**

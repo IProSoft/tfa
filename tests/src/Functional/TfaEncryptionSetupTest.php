@@ -28,6 +28,11 @@ final class TfaEncryptionSetupTest extends TfaTestBase {
   ];
 
   /**
+   * {@inheritdoc}
+   */
+  protected bool $useOneTimeLoginLinks = FALSE;
+
+  /**
    * Tests handling encryption failure on setup.
    *
    * @param string $encryptionPluginId
@@ -62,6 +67,7 @@ final class TfaEncryptionSetupTest extends TfaTestBase {
     $user = $this->createUser([
       'setup own tfa',
     ]);
+    $this->assertNotFalse($user);
 
     $this->drupalLogin($user);
     $this->getSession()->getPage()->pressButton('Next');

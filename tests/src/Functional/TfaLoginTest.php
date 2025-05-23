@@ -41,11 +41,17 @@ class TfaLoginTest extends TfaTestBase {
    */
   public function setUp(): void {
     parent::setUp();
-    $this->webUser = $this->drupalCreateUser(['setup own tfa']);
-    $this->adminUser = $this->drupalCreateUser(['admin tfa settings']);
-    $this->superAdmin = $this->drupalCreateUser(
+    $web_user = $this->drupalCreateUser(['setup own tfa']);
+    assert($web_user !== FALSE);
+    $this->webUser = $web_user;
+    $admin_user = $this->drupalCreateUser(['admin tfa settings']);
+    assert($admin_user !== FALSE);
+    $this->adminUser = $admin_user;
+    $super_admin = $this->drupalCreateUser(
       ['administer tfa for other users', 'admin tfa settings', 'setup own tfa']
     );
+    assert($super_admin !== FALSE);
+    $this->superAdmin = $super_admin;
     $this->canEnableValidationPlugin('tfa_test_plugins_validation');
   }
 
@@ -175,6 +181,7 @@ class TfaLoginTest extends TfaTestBase {
 
     // Check tfa setup as another user.
     $another_user = $this->createUser();
+    $this->assertNotFalse($another_user);
     $this->drupalLogin($this->superAdmin);
     $this->drupalGet('user/' . $another_user->id() . '/security/tfa');
     $assert_session->statusCodeEquals(200);
@@ -193,6 +200,7 @@ class TfaLoginTest extends TfaTestBase {
    */
   public function testDefaultPluginDisabled(): void {
     $test_user = $this->createUser();
+    $this->assertNotFalse($test_user);
     $settings = $this->config('tfa.settings');
     $settings->set('enabled', TRUE);
     $enabled_plugins = [
@@ -206,10 +214,10 @@ class TfaLoginTest extends TfaTestBase {
     $this->userData = $this->container->get('user.data');
     // This will be the users 'configured and ready' plugin, it is however
     // not the 'default' plugin.
-    $this->tfaSaveTfaData($test_user->id(), ['plugins' => 'tfa_test_plugins_validation']);
+    $this->tfaSaveTfaData((int) $test_user->id(), ['plugins' => 'tfa_test_plugins_validation']);
     // This will be an unknown/invalid/uninstalled plugin to ensure
     // that no exceptions occur on unknown plugins.
-    $this->tfaSaveTfaData($test_user->id(), ['plugins' => 'tfa_plugin_does_not_exist']);
+    $this->tfaSaveTfaData((int) $test_user->id(), ['plugins' => 'tfa_plugin_does_not_exist']);
 
     $this->drupalLogout();
     $edit = [
@@ -222,6 +230,43 @@ class TfaLoginTest extends TfaTestBase {
     $assert_session->statusCodeEquals(200);
     $this->assertNotEmpty($this->getSessionCookies());
     $this->matchesRegularExpression('/.*\/user\/' . $test_user->id() . '.*/');
+  }
+
+  /**
+   * Ensure Disabled plugins are not listed.
+   */
+  public function testAdminDisabledPluginsProhibited(): void {
+    $test_user = $this->createUser();
+    assert($test_user !== FALSE);
+    $settings = $this->config('tfa.settings');
+    $settings->set('enabled', TRUE);
+    $enabled_plugins = [
+      'tfa_test_plugins_validation' => 'tfa_test_plugins_validation',
+    ];
+    $settings->set('allowed_validation_plugins', $enabled_plugins);
+    $settings->set('default_validation_plugin', 'tfa_test_plugins_validation');
+    $settings->save();
+
+    $this->userData = $this->container->get('user.data');
+
+    $this->tfaSaveTfaData((int) $test_user->id(), ['plugins' => 'tfa_test_plugins_validation']);
+    $this->tfaSaveTfaData((int) $test_user->id(), ['plugins' => 'tfa_test_plugins_validation_auxiliary']);
+
+    $this->drupalLogout();
+    $edit = [
+
+      'name' => $test_user->getAccountName(),
+      // @phpstan-ignore property.notFound
+      'pass' => $test_user->passRaw,
+    ];
+    $this->drupalGet('user/login');
+    $this->submitForm($edit, 'Log in');
+    $assert_session = $this->assertSession();
+    $assert_session->statusCodeEquals(200);
+    $this->assertNotEmpty($this->getSessionCookies());
+
+    $assert_session->addressMatches('/\/tfa\/' . $test_user->id() . '/');
+    $assert_session->pageTextNotContains('Auxiliary TFA Test Validation Plugin');
   }
 
 }

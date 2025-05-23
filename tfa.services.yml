@@ -57,3 +57,8 @@ services:
     decorates: account_switcher
     decoration_priority: 250
     autowire: true
+  tfa.subscriber.one_time_login:
+    class: Drupal\tfa\EventSubscriber\TfaOneTimeLoginEventSubscriber
+    autowire: true
+    tags:
+      - 'event_subscriber'

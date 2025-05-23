@@ -23,7 +23,7 @@ final class TfaCommands extends DrushCommands implements SanitizePluginInterface
   protected Connection $database;
 
   /**
-   * TokenManagment service.
+   * TokenManagement service.
    *
    * @var \Drupal\tfa\Commands\TfaTokenManagement
    */

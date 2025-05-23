@@ -139,7 +139,7 @@ class TfaUserSetSubscriberTest extends UnitTestCase {
 
           default:
             return NULL;
-        };
+        }
       }
     );
     $entity_type_manager_mock = $this->createMock(EntityTypeManagerInterface::class);
@@ -160,7 +160,7 @@ class TfaUserSetSubscriberTest extends UnitTestCase {
   /**
    * Test that the event handler is subscribed.
    */
-  public function testSubscribedEventsHandeling(): void {
+  public function testSubscribedEventsHandling(): void {
     $events = TfaUserSetSubscriber::getSubscribedEvents();
     $this->assertArrayHasKey(AccountEvents::SET_USER, $events);
     $this->assertIsArray($events[AccountEvents::SET_USER]);
@@ -463,7 +463,7 @@ class TfaUserSetSubscriberTest extends UnitTestCase {
   }
 
   /**
-   * Tests the Exceptiosn event handler for TfaAccessDenied()
+   * Tests the Exception event handler for TfaAccessDenied()
    *
    * @dataProvider providerTestOnException
    */

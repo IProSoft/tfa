@@ -74,6 +74,7 @@ class TfaLoginForm extends UserLoginForm {
 
     $instance->memoryCache = $container->get('cache.tfa_memcache');
     $instance->session = $container->get('session');
+    $instance->setPrivateKey($container->get('private_key'));
 
     return $instance;
   }

@@ -1,17 +1,20 @@
 parameters:
 	ignoreErrors:
 		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 2
-			path: src/Commands/TfaCommands.php
-
-		-
 			message: "#^Cannot call method success\\(\\) on Drush\\\\Log\\\\DrushLoggerManager\\|null\\.$#"
 			count: 1
 			path: src/Commands/TfaCommands.php
 
 		-
-			message: "#^Method Drupal\\\\tfa\\\\Commands\\\\TfaCommands\\:\\:messages\\(\\) should return array\\<string\\> but return statement is missing\\.$#"
+			message: """
+				#^Class Drupal\\\\tfa\\\\Commands\\\\TfaCommands implements deprecated interface Drush\\\\Drupal\\\\Commands\\\\sql\\\\SanitizePluginInterface\\:
+				use \\\\Drush\\\\Commands\\\\sql\\\\sanitize\\\\SanitizePluginInterface instead\\.$#
+			"""
+			count: 1
+			path: src/Commands/TfaCommands.php
+
+		-
+			message: "#^Method Drupal\\\\tfa\\\\Commands\\\\TfaCommands\\:\\:messages\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Commands/TfaCommands.php
 
@@ -19,31 +22,6 @@ parameters:
 			message: "#^Method Drupal\\\\tfa\\\\Commands\\\\TfaCommands\\:\\:sanitize\\(\\) has parameter \\$result with no type specified\\.$#"
 			count: 1
 			path: src/Commands/TfaCommands.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Commands\\\\TfaCommands\\:\\:tfaGetTfaData\\(\\) should return array but returns mixed\\.$#"
-			count: 1
-			path: src/Commands/TfaCommands.php
-
-		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
-			count: 1
-			path: src/Commands/TfaCommands.php
-
-		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 2
-			path: src/Commands/TfaTokenManagement.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Commands\\\\TfaTokenManagement\\:\\:tfaGetTfaData\\(\\) should return array but returns mixed\\.$#"
-			count: 1
-			path: src/Commands/TfaTokenManagement.php
-
-		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
-			count: 1
-			path: src/Commands/TfaTokenManagement.php
 
 		-
 			message: "#^Cannot cast mixed to int\\.$#"
@@ -72,11 +50,6 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'plugins' on mixed\\.$#"
-			count: 1
-			path: src/Form/EntryForm.php
-
-		-
-			message: "#^Parameter \\#1 \\$account of function user_login_finalize expects Drupal\\\\user\\\\UserInterface, mixed given\\.$#"
 			count: 1
 			path: src/Form/EntryForm.php
 
@@ -116,7 +89,7 @@ parameters:
 			path: src/Form/SettingsForm.php
 
 		-
-			message: "#^Cannot access offset 'title' on 'fieldset'\\|array\\{\\#type\\: 'container', \\#states\\: array\\{visible\\: array\\{non\\-empty\\-array\\<non\\-falsy\\-string, array\\{checked\\: true\\}\\>, array\\{'select\\[name\\=\"tfa_default_validation_plugin\"\\]'\\: array\\{value\\: int\\|string\\}\\}\\}\\}, title\\: array\\{\\#type\\: 'html_tag', \\#tag\\: 'h3', \\#value\\: mixed\\}, form\\: mixed\\}\\|array\\{\\#type\\: 'container', \\#states\\: array\\{visible\\: array\\{non\\-empty\\-array\\<non\\-falsy\\-string, array\\{checked\\: true\\}\\>, array\\{'select\\[name\\=\"tfa_default_validation_plugin\"\\]'\\: array\\{value\\: int\\|string\\}\\}\\}\\}\\}\\|array\\{visible\\: array\\{'\\:input\\[name\\=\"tfa_enabled\"\\]'\\: array\\{checked\\: true\\}\\}, title\\: array\\{\\#type\\: 'html_tag', \\#tag\\: 'h3', \\#value\\: mixed\\}, form\\: mixed\\}\\|array\\{visible\\: array\\{'\\:input\\[name\\=\"tfa_enabled\"\\]'\\: array\\{checked\\: true\\}\\}\\}\\|Drupal\\\\Core\\\\StringTranslation\\\\TranslatableMarkup\\|true\\.$#"
+			message: "#^Cannot access offset 'title' on 'fieldset'\\|array\\{\\#type\\: 'container', \\#states\\: array\\{visible\\: array\\{non\\-empty\\-array\\<non\\-falsy\\-string, array\\{checked\\: true\\}\\>, array\\{'select\\[name\\=\"tfa_default_validation_plugin\"\\]'\\: array\\{value\\: \\(int\\|string\\)\\}\\}\\}\\}, title\\: array\\{\\#type\\: 'html_tag', \\#tag\\: 'h3', \\#value\\: mixed\\}, form\\: mixed\\}\\|array\\{\\#type\\: 'container', \\#states\\: array\\{visible\\: array\\{non\\-empty\\-array\\<non\\-falsy\\-string, array\\{checked\\: true\\}\\>, array\\{'select\\[name\\=\"tfa_default_validation_plugin\"\\]'\\: array\\{value\\: \\(int\\|string\\)\\}\\}\\}\\}\\}\\|array\\{visible\\: array\\{'\\:input\\[name\\=\"tfa_enabled\"\\]'\\: array\\{checked\\: true\\}\\}, title\\: array\\{\\#type\\: 'html_tag', \\#tag\\: 'h3', \\#value\\: mixed\\}, form\\: mixed\\}\\|array\\{visible\\: array\\{'\\:input\\[name\\=\"tfa_enabled\"\\]'\\: array\\{checked\\: true\\}\\}\\}\\|Drupal\\\\Core\\\\StringTranslation\\\\TranslatableMarkup\\|true\\.$#"
 			count: 1
 			path: src/Form/SettingsForm.php
 
@@ -134,21 +107,6 @@ parameters:
 			message: "#^Parameter \\#1 \\$array of function array_filter expects array, mixed given\\.$#"
 			count: 3
 			path: src/Form/SettingsForm.php
-
-		-
-			message: "#^Parameter \\#1 \\$plugin_id of method Drupal\\\\Component\\\\Plugin\\\\PluginManagerBase\\:\\:createInstance\\(\\) expects string, int\\|string given\\.$#"
-			count: 2
-			path: src/Form/SettingsForm.php
-
-		-
-			message: "#^Variable \\$encryption_profiles in empty\\(\\) always exists and is not falsy\\.$#"
-			count: 2
-			path: src/Form/SettingsForm.php
-
-		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 2
-			path: src/Form/TfaDisableForm.php
 
 		-
 			message: "#^Cannot call method getDisplayName\\(\\) on Drupal\\\\user\\\\UserInterface\\|null\\.$#"
@@ -171,17 +129,7 @@ parameters:
 			path: src/Form/TfaDisableForm.php
 
 		-
-			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaDisableForm\\:\\:tfaGetTfaData\\(\\) should return array but returns mixed\\.$#"
-			count: 1
-			path: src/Form/TfaDisableForm.php
-
-		-
 			message: "#^Parameter \\#1 \\$string of function trim expects string, mixed given\\.$#"
-			count: 1
-			path: src/Form/TfaDisableForm.php
-
-		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/Form/TfaDisableForm.php
 
@@ -203,11 +151,6 @@ parameters:
 		-
 			message: "#^Call to an undefined method object\\:\\:getOverview\\(\\)\\.$#"
 			count: 1
-			path: src/Form/TfaOverviewForm.php
-
-		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 2
 			path: src/Form/TfaOverviewForm.php
 
 		-
@@ -236,11 +179,6 @@ parameters:
 			path: src/Form/TfaOverviewForm.php
 
 		-
-			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaOverviewForm\\:\\:tfaGetTfaData\\(\\) should return array but returns mixed\\.$#"
-			count: 1
-			path: src/Form/TfaOverviewForm.php
-
-		-
 			message: "#^Parameter \\#1 \\$account of method Drupal\\\\tfa\\\\Form\\\\TfaOverviewForm\\:\\:canPerformReset\\(\\) expects Drupal\\\\user\\\\UserInterface, Drupal\\\\user\\\\UserInterface\\|null given\\.$#"
 			count: 1
 			path: src/Form/TfaOverviewForm.php
@@ -253,11 +191,6 @@ parameters:
 		-
 			message: "#^Parameter \\#2 \\$account of method Drupal\\\\tfa\\\\Form\\\\TfaOverviewForm\\:\\:tfaPluginSetupFormOverview\\(\\) expects Drupal\\\\user\\\\UserInterface, Drupal\\\\user\\\\UserInterface\\|null given\\.$#"
 			count: 3
-			path: src/Form/TfaOverviewForm.php
-
-		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
-			count: 1
 			path: src/Form/TfaOverviewForm.php
 
 		-
@@ -291,11 +224,6 @@ parameters:
 			path: src/Form/TfaSetupForm.php
 
 		-
-			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaSetupForm\\:\\:tfaGetTfaData\\(\\) should return array but returns mixed\\.$#"
-			count: 1
-			path: src/Form/TfaSetupForm.php
-
-		-
 			message: "#^Offset 'step_method' on array in empty\\(\\) always exists and is not falsy\\.$#"
 			count: 1
 			path: src/Form/TfaSetupForm.php
@@ -317,11 +245,6 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$uid of method Drupal\\\\tfa\\\\Form\\\\TfaSetupForm\\:\\:tfaGetTfaData\\(\\) expects int, int\\|string\\|null given\\.$#"
-			count: 1
-			path: src/Form/TfaSetupForm.php
-
-		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/Form/TfaSetupForm.php
 
@@ -482,11 +405,6 @@ parameters:
 
 		-
 			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaRecoveryCode\\:\\:getCodes\\(\\) should return array but returns mixed\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaRecoveryCode\\:\\:randomInteger\\(\\) should return int but returns string\\.$#"
 			count: 1
 			path: src/Plugin/Tfa/TfaRecoveryCode.php
 
@@ -701,22 +619,27 @@ parameters:
 			path: src/Plugin/views/field/TfaEnabledField.php
 
 		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 2
+			message: "#^Parameter \\#2 \\$uid of method Drupal\\\\user\\\\UserDataInterface\\:\\:get\\(\\) expects int\\|null, mixed given\\.$#"
+			count: 1
+			path: src/Plugin/views/field/TfaEnabledField.php
+
+		-
+			message: "#^Cannot access offset 'helpLinks' on array\\|Drupal\\\\Component\\\\Plugin\\\\Definition\\\\PluginDefinitionInterface\\.$#"
+			count: 1
 			path: src/TfaBasePlugin.php
 
 		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:tfaGetTfaData\\(\\) should return array but returns mixed\\.$#"
+			message: "#^Cannot access offset 'label' on array\\|Drupal\\\\Component\\\\Plugin\\\\Definition\\\\PluginDefinitionInterface\\.$#"
+			count: 1
+			path: src/TfaBasePlugin.php
+
+		-
+			message: "#^Cannot access offset 'setupMessages' on array\\|Drupal\\\\Component\\\\Plugin\\\\Definition\\\\PluginDefinitionInterface\\.$#"
 			count: 1
 			path: src/TfaBasePlugin.php
 
 		-
 			message: "#^Parameter \\#1 \\$data of static method Drupal\\\\Component\\\\Utility\\\\Crypt\\:\\:hashBase64\\(\\) expects string, string\\|null given\\.$#"
-			count: 1
-			path: src/TfaBasePlugin.php
-
-		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/TfaBasePlugin.php
 
@@ -736,11 +659,6 @@ parameters:
 			path: src/TfaLoginContext.php
 
 		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 2
-			path: src/TfaLoginContext.php
-
-		-
 			message: "#^Cannot cast mixed to int\\.$#"
 			count: 1
 			path: src/TfaLoginContext.php
@@ -751,22 +669,12 @@ parameters:
 			path: src/TfaLoginContext.php
 
 		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaLoginContext\\:\\:tfaGetTfaData\\(\\) should return array but returns mixed\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
 			message: "#^Parameter \\#1 \\$array of function array_filter expects array, mixed given\\.$#"
 			count: 1
 			path: src/TfaLoginContext.php
 
 		-
 			message: "#^Parameter \\#1 \\$plugin_id of method Drupal\\\\Component\\\\Plugin\\\\PluginManagerBase\\:\\:createInstance\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: src/TfaLoginContext.php
-
-		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
 			count: 1
 			path: src/TfaLoginContext.php
 
@@ -787,11 +695,6 @@ parameters:
 
 		-
 			message: "#^Cannot access offset 'class' on mixed\\.$#"
-			count: 1
-			path: src/TfaPluginManager.php
-
-		-
-			message: "#^Cannot access offset mixed on mixed\\.$#"
 			count: 1
 			path: src/TfaPluginManager.php
 
@@ -836,17 +739,12 @@ parameters:
 			path: tests/modules/tfa_test_plugins/src/Plugin/Tfa/TfaTestValidationPlugin.php
 
 		-
+			message: "#^Cannot access offset 'id' on array\\|Drupal\\\\Component\\\\Plugin\\\\Definition\\\\PluginDefinitionInterface\\.$#"
+			count: 2
+			path: tests/modules/tfa_test_plugins/src/Plugin/Tfa/TfaTestValidationPlugin.php
+
+		-
 			message: "#^Cannot call method getDisplayName\\(\\) on Drupal\\\\user\\\\Entity\\\\User\\|null\\.$#"
-			count: 1
-			path: tests/modules/tfa_test_plugins/src/Plugin/Tfa/TfaTestValidationPlugin.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:getUserData\\(\\) invoked with 4 parameters, 3 required\\.$#"
-			count: 1
-			path: tests/modules/tfa_test_plugins/src/Plugin/Tfa/TfaTestValidationPlugin.php
-
-		-
-			message: "#^Method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:setUserData\\(\\) invoked with 4 parameters, 3 required\\.$#"
 			count: 1
 			path: tests/modules/tfa_test_plugins/src/Plugin/Tfa/TfaTestValidationPlugin.php
 
@@ -884,6 +782,11 @@ parameters:
 			message: "#^Property Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaConfigTest\\:\\:\\$webUser \\(Drupal\\\\user\\\\Entity\\\\User\\) does not accept Drupal\\\\user\\\\Entity\\\\User\\|false\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaConfigTest.php
+
+		-
+			message: "#^Access to an undefined property Drupal\\\\user\\\\UserInterface\\:\\:\\$passRaw\\.$#"
+			count: 1
+			path: tests/src/Functional/TfaEncryptionSetupTest.php
 
 		-
 			message: "#^Cannot call method id\\(\\) on Drupal\\\\user\\\\Entity\\\\User\\|false\\.$#"
@@ -936,38 +839,13 @@ parameters:
 			path: tests/src/Functional/TfaHotpValidationPluginTest.php
 
 		-
-			message: "#^Cannot access offset 'status' on mixed\\.$#"
-			count: 2
-			path: tests/src/Functional/TfaLoginTest.php
-
-		-
-			message: "#^Method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaLoginTest\\:\\:tfaGetTfaData\\(\\) should return array but returns mixed\\.$#"
+			message: "#^Access to an undefined property Drupal\\\\user\\\\UserInterface\\:\\:\\$passRaw\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaLoginTest.php
 
 		-
-			message: "#^Parameter \\#3 \\$name of method Drupal\\\\user\\\\UserDataInterface\\:\\:set\\(\\) expects string, int\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaLoginTest.php
-
-		-
-			message: "#^Property Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaLoginTest\\:\\:\\$adminUser \\(Drupal\\\\user\\\\Entity\\\\User\\) does not accept Drupal\\\\user\\\\Entity\\\\User\\|false\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaLoginTest.php
-
-		-
-			message: "#^Property Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaLoginTest\\:\\:\\$superAdmin \\(Drupal\\\\user\\\\Entity\\\\User\\) does not accept Drupal\\\\user\\\\Entity\\\\User\\|false\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaLoginTest.php
-
-		-
-			message: "#^Property Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaLoginTest\\:\\:\\$webUser \\(Drupal\\\\user\\\\Entity\\\\User\\) does not accept Drupal\\\\user\\\\Entity\\\\User\\|false\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaLoginTest.php
-
-		-
-			message: "#^Property Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaRecoveryCodePluginTest\\:\\:\\$validationPlugin \\(Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaRecoveryCode\\) does not accept object\\.$#"
-			count: 1
+			message: "#^Access to an undefined property Drupal\\\\user\\\\UserInterface\\:\\:\\$passRaw\\.$#"
+			count: 4
 			path: tests/src/Functional/TfaRecoveryCodePluginTest.php
 
 		-
@@ -1027,17 +905,17 @@ parameters:
 
 		-
 			message: "#^Argument of an invalid type mixed supplied for foreach, only iterables are supported\\.$#"
-			count: 4
+			count: 5
 			path: tfa.install
 
 		-
 			message: "#^Cannot access offset 'data' on mixed\\.$#"
-			count: 1
+			count: 3
 			path: tfa.install
 
 		-
 			message: "#^Cannot access offset 'plugins' on mixed\\.$#"
-			count: 1
+			count: 3
 			path: tfa.install
 
 		-
@@ -1077,7 +955,7 @@ parameters:
 
 		-
 			message: "#^Parameter \\#3 \\$subject of function str_replace expects array\\|string, mixed given\\.$#"
-			count: 3
+			count: 4
 			path: tfa.install
 
 		-

@@ -85,6 +85,7 @@ final class TfaHotpTest extends UnitTestCase {
   /**
    * Seed to be used in tests.
    */
+  // cSpell:disable-next-line
   const SEED = 'ACCZUIQHH4QARV3IYLXQGCEI4NX6BVYRMJVDMMAAX3ILECU4WW6UKBDVDX7N5OQU2WWFRNN2XOH4RYEI3RZVGCB7RO7VHM3GT53GEDQ';
 
   /**
@@ -350,6 +351,7 @@ final class TfaHotpTest extends UnitTestCase {
           [
             ['tfa', 3, 'tfa_hotp_seed', ['seed' => base64_encode(self::SEED)]],
             ['tfa', 3, 'tfa_hotp_counter', (string) self::NEXT_COUNTER],
+            // cSpell:disable-next-line
             ['tfa', 3, 'tfa_accepted_code_2Mg5OyxhHxNGcz-tNhN_BpBsVg_yAGE_irXrQU0_H3A', (string) self::NEXT_COUNTER],
           ]
         );
@@ -362,6 +364,7 @@ final class TfaHotpTest extends UnitTestCase {
       'setup' => function (self $context) {
         $context->replaceUserDataMock(
           [
+            // cSpell:disable-next-line
             ['tfa', 3, 'tfa_hotp_seed', ['seed' => base64_encode('YPW44GO532UJLCPQ')]],
             ['tfa', 3, 'tfa_hotp_counter', (string) self::NEXT_COUNTER],
           ]

@@ -3,19 +3,35 @@
 namespace Drupal\tfa\Controller;
 
 use Drupal\Core\Access\AccessResult;
+use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
+use Drupal\Core\PrivateKey;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\tfa\TfaLoginTrait;
 use Drupal\user\Entity\User;
 use Drupal\user\UserInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides access control on the verification form.
  *
  * @package Drupal\tfa\Controller
  */
-final class TfaLoginController {
+final class TfaLoginController implements ContainerInjectionInterface {
   use TfaLoginTrait;
+
+  public function __construct(PrivateKey $private_key) {
+    $this->setPrivateKey($private_key);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container): self {
+    return new self(
+      $container->get('private_key'),
+    );
+  }
 
   /**
    * Denies access unless user matches hash value.
@@ -92,6 +108,7 @@ final class TfaLoginController {
    */
   public function accessSelfOrAdmin(RouteMatchInterface $route, AccountInterface $account): AccessResult {
     $target_user = $route->getParameter('user');
+    $permission = $route->getRouteObject()?->getOption('_tfa_permission');
 
     // Start with a positive access result that can be cached based on the
     // current route, which includes both route name and parameters.
@@ -131,6 +148,18 @@ final class TfaLoginController {
     }
 
     $is_admin = $account->hasPermission('administer tfa for other users');
+
+    // Permission might not be there only on the "tfa.entry" route. Otherwise,
+    // must be present.
+    if ($is_self && isset($permission)) {
+      if (is_string($permission)) {
+        return $access->andIf(AccessResult::allowedIf($target_user->hasPermission($permission)));
+      }
+      else {
+        throw new \InvalidArgumentException('The "permission" parameter must be a string.');
+      }
+    }
+
     $is_self_or_admin = AccessResult::allowedIf($is_self || $is_admin);
 
     return $access->andIf($is_self_or_admin);

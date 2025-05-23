@@ -85,10 +85,10 @@ final class TfaTotpTest extends UnitTestCase {
   /**
    * Seed to be used in tests.
    */
+  // cSpell:disable-next-line
   const SEED = 'ACCZUIQHH4QARV3IYLXQGCEI4NX6BVYRMJVDMMAAX3ILECU4WW6UKBDVDX7N5OQU2WWFRNN2XOH4RYEI3RZVGCB7RO7VHM3GT53GEDQ';
-
   /**
-   * Time to simulate request occured.
+   * Time to simulate request occurred.
    */
   const SIMULATED_REQUEST_TIME = 1600000000;
 
@@ -337,7 +337,7 @@ final class TfaTotpTest extends UnitTestCase {
       'expected_time_window' => 53333330,
     ];
 
-    yield 'Current token is older than last timeslice.' => [
+    yield 'Current token is older than last time slice.' => [
       'expected_result' => FALSE,
       'submitted_code' => TOTP::createFromSecret(self::SEED)->at(self::SIMULATED_REQUEST_TIME),
       'setup' => function (self $context) {
@@ -350,7 +350,7 @@ final class TfaTotpTest extends UnitTestCase {
       },
     ];
 
-    yield 'Current token is same age as last timeslice.' => [
+    yield 'Current token is same age as last time slice.' => [
       'expected_result' => FALSE,
       'submitted_code' => TOTP::createFromSecret(self::SEED)->now(),
       'setup' => function (self $context) {
@@ -414,6 +414,7 @@ final class TfaTotpTest extends UnitTestCase {
             [
               'tfa',
               3,
+              // cSpell:disable-next-line
               'tfa_accepted_code_JPOGOpgcoSQNvVq--07anlcdCNGgSk5-amAnos3XW5g',
               (string) self::SIMULATED_REQUEST_TIME,
             ],
@@ -428,6 +429,7 @@ final class TfaTotpTest extends UnitTestCase {
       'setup' => function (self $context) {
         $context->replaceUserDataMock(
           [
+            // cSpell:disable-next-line
             ['tfa', 3, 'tfa_totp_seed', ['seed' => base64_encode('YPW44GO532UJLCPQ')]],
             ['tfa', 3, 'tfa_totp_time_window', (string) (floor(self::SIMULATED_REQUEST_TIME / 30) - 10)],
           ]

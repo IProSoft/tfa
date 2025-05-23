@@ -276,11 +276,6 @@ parameters:
 			path: src/Form/TfaSetupForm.php
 
 		-
-			message: "#^Cannot access offset 'label' on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaSetupForm.php
-
-		-
 			message: "#^Cannot access offset 'status' on mixed\\.$#"
 			count: 2
 			path: src/Form/TfaSetupForm.php

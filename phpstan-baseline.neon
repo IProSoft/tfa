@@ -1051,22 +1051,7 @@ parameters:
 			path: src/Plugin/TfaBasePlugin.php
 
 		-
-			message: "#^Parameter \\#2 \\$encryption_profile of method Drupal\\\\encrypt\\\\EncryptService\\:\\:decrypt\\(\\) expects Drupal\\\\encrypt\\\\EncryptionProfileInterface, Drupal\\\\encrypt\\\\EncryptionProfileManagerInterface given\\.$#"
-			count: 1
-			path: src/Plugin/TfaBasePlugin.php
-
-		-
-			message: "#^Parameter \\#2 \\$encryption_profile of method Drupal\\\\encrypt\\\\EncryptService\\:\\:encrypt\\(\\) expects Drupal\\\\encrypt\\\\EncryptionProfileInterface, Drupal\\\\encrypt\\\\EncryptionProfileManagerInterface given\\.$#"
-			count: 1
-			path: src/Plugin/TfaBasePlugin.php
-
-		-
 			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaBasePlugin\\:\\:\\$encryptService \\(Drupal\\\\encrypt\\\\EncryptService\\) does not accept Drupal\\\\encrypt\\\\EncryptServiceInterface\\.$#"
-			count: 1
-			path: src/Plugin/TfaBasePlugin.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaBasePlugin\\:\\:\\$encryptionProfile \\(Drupal\\\\encrypt\\\\EncryptionProfileManagerInterface\\) does not accept Drupal\\\\encrypt\\\\EncryptionProfileInterface\\.$#"
 			count: 1
 			path: src/Plugin/TfaBasePlugin.php
 

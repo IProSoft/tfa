@@ -34,7 +34,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *    "Google Authenticator (Android)" = "https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2",
  *    "Google Authenticator (iOS)" = "https://apps.apple.com/us/app/google-authenticator/id388497605",
  *    "Microsoft Authenticator (Android/iOS)" = "https://www.microsoft.com/en-us/security/mobile-authenticator-app",
- *    "Twilio Authy (Android/iOS/Desktop)" = "https://authy.com",
+ *    "Twilio Authy (Android/iOS)" = "https://authy.com",
  *    "FreeOTP (Android/iOS)" = "https://freeotp.github.io",
  *    "GAuth Authenticator (Desktop)" = "https://github.com/gbraadnl/gauth",
  *   },

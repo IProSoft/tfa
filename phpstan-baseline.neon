@@ -209,6 +209,11 @@ parameters:
 			path: src/Form/TfaSetupForm.php
 
 		-
+			message: "#^Cannot access offset 'label' on mixed\\.$#"
+			count: 1
+			path: src/Form/TfaSetupForm.php
+
+		-
 			message: "#^Cannot call method getAccountName\\(\\) on Drupal\\\\user\\\\UserInterface\\|null\\.$#"
 			count: 1
 			path: src/Form/TfaSetupForm.php

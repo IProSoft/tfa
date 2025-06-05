@@ -207,6 +207,14 @@ final class SettingsForm extends ConfigFormBase {
       '#states' => $enabled_state,
       '#required' => TRUE,
     ];
+    $form['tfa_show_default_plugin_first'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Show default validation plugin first'),
+      '#default_value' => $config->get('show_default_plugin_first'),
+      '#description' => $this->t('If enabled, the default validation plugin will be shown first in the list of validation plugins.'),
+      // Show only when TFA is enabled.
+      '#states' => $enabled_state,
+    ];
 
     // Validation plugin related settings.
     // $validation_plugins_labels has the plugin ids as the key.
@@ -216,6 +224,19 @@ final class SettingsForm extends ConfigFormBase {
       '#tree' => TRUE,
       '#states' => $enabled_state,
     ];
+
+    $default_validation_plugin = $config->get('default_validation_plugin');
+    if (!empty($default_validation_plugin) && $config->get('show_default_plugin_first')) {
+      foreach ($validation_plugins_labels as $plugin_id => $plugin) {
+        if ($plugin_id === $default_validation_plugin) {
+          unset($validation_plugins_labels[$plugin_id]);
+          $default_plugin = [
+            $plugin_id => $plugin,
+          ];
+          $validation_plugins_labels = $default_plugin + $validation_plugins_labels;
+        }
+      }
+    }
 
     foreach ($validation_plugins_labels as $key => $val) {
       $instance = $this->pluginManager->createInstance($key, [
@@ -494,6 +515,7 @@ final class SettingsForm extends ConfigFormBase {
       ->set('login_plugin_settings', $form_state->getValue('login_plugin_settings'))
       ->set('allowed_validation_plugins', array_filter($allowed_validation_plugins))
       ->set('default_validation_plugin', $default_validation_plugin)
+      ->set('show_default_plugin_first', $form_state->getValue('tfa_show_default_plugin_first'))
       ->set('validation_plugin_settings', $form_state->getValue('validation_plugin_settings'))
       ->set('validation_skip', $form_state->getValue(['users_without_tfa', 'validation_skip']))
       ->set('users_without_tfa_redirect', $form_state->getValue(['users_without_tfa', 'redirect']))

@@ -4,6 +4,7 @@ required_roles: { }
 send_plugins: { }
 login_plugins: { }
 default_validation_plugin: ''
+show_default_plugin_first: false
 validation_plugin_settings: { }
 allowed_validation_plugins: { }
 help_text: 'Contact support to reset your access'

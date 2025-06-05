@@ -4,10 +4,12 @@ namespace Drupal\tfa;
 
 use Drupal\Component\Plugin\PluginBase;
 use Drupal\Component\Utility\Crypt;
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\DependencyInjection\DependencySerializationTrait;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -47,9 +49,23 @@ abstract class TfaBasePlugin extends PluginBase implements TfaPluginInterface, C
   protected bool $alreadyAccepted;
 
   /**
+   * The TFA plugin manager.
+   *
+   * @var \Drupal\tfa\TfaPluginManager
+   */
+  protected TfaPluginManager $tfaPluginManager;
+
+  /**
+   * The default validation plugin.
+   *
+   * @var string
+   */
+  protected string $defaultValidationPlugin;
+
+  /**
    * {@inheritdoc}
    */
-  public function __construct(array $configuration, string $plugin_id, $plugin_definition) {
+  public function __construct(array $configuration, string $plugin_id, $plugin_definition, TfaPluginManager $tfa_plugin_manager, ConfigFactoryInterface $config_factory) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
 
     // Default code length is 6.
@@ -57,6 +73,8 @@ abstract class TfaBasePlugin extends PluginBase implements TfaPluginInterface, C
 
     $this->uid = $this->configuration['uid'];
     $this->alreadyAccepted = FALSE;
+    $this->tfaPluginManager = $tfa_plugin_manager;
+    $this->defaultValidationPlugin = $config_factory->get('tfa.settings')->get('default_validation_plugin');
   }
 
   /**
@@ -171,6 +189,69 @@ abstract class TfaBasePlugin extends PluginBase implements TfaPluginInterface, C
    */
   public function tokenLength(#[\SensitiveParameter] string $password): int {
     return $this->codeLength;
+  }
+
+  /**
+   * Check if the default validation plugin is enabled.
+   *
+   * @return bool
+   *   TRUE if the default plugin is enabled.
+   */
+  public function getDefaultPluginEnabled(): bool {
+    $user_data = $this->getUserData('tfa', 'tfa_user_settings', $this->uid);
+
+    if (in_array($this->tfaPluginManager->getDefaultPluginDefinitions(), $user_data['data']['plugins'])) {
+      return TRUE;
+    }
+    else {
+      return FALSE;
+    }
+  }
+
+  public function setLinkText(array $params, array $user_data): array {
+    if (
+      ($params['plugin_id'] === $this->defaultValidationPlugin && !in_array($this->defaultValidationPlugin, $user_data['data']['plugins']))
+      || $params['plugin_id'] !== $this->defaultValidationPlugin && $this->getDefaultPluginEnabled() === TRUE
+    ) {
+      if ($params['plugin_id'] === 'tfa_recovery_code') {
+        return [
+          '#theme' => 'links',
+          '#links' => [
+            'reset' => [
+              'title' => !$params['enabled'] ? $this->t('Generate codes') : $this->t('Reset codes'),
+              'url' => Url::fromRoute('tfa.plugin.reset', [
+                'user' => $params['account']->id(),
+                'method' => $params['plugin_id'],
+                'reset' => 1,
+              ]),
+            ],
+          ],
+        ];
+      }
+      else {
+        return [
+          '#theme' => 'links',
+          '#links' => [
+            'admin' => [
+              'title' => !$params['enabled'] ? $this->t('Set up application') : $this->t('Reset application'),
+              'url' => Url::fromRoute('tfa.validation.setup', [
+                'user' => $params['account']->id(),
+                'method' => $params['plugin_id'],
+              ]),
+            ],
+          ],
+        ];
+      }
+    }
+    else {
+      return [
+        '#type' => 'markup',
+        '#markup' => $this->t('<p>Please set up <strong>@default_validation_plugin</strong> before setting up this authentication method.</p>',
+          [
+            '@default_validation_plugin' => $this->tfaPluginManager->getDefaultPluginDefinitions()['label'],
+          ]),
+      ];
+    }
   }
 
 }

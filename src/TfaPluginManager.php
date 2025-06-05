@@ -70,6 +70,26 @@ class TfaPluginManager extends DefaultPluginManager {
   }
 
   /**
+   * Return plugin definitions for the default validation plugin.
+   *
+   * @return array
+   *   Array of login plugin definitions.
+   */
+  public function getDefaultPluginDefinitions(): array {
+    $plugins = $this->getClassDefinitions('\Drupal\tfa\Plugin\TfaValidationInterface');
+    $default_validation_plugin = $this->tfaSettings->get('default_validation_plugin');
+    $plugins = array_filter($plugins, function (array $plugin) use ($default_validation_plugin) {
+      return ($plugin['id'] === $default_validation_plugin);
+    });
+    if (count($plugins) > 0) {
+      return array_shift($plugins);
+    }
+    else {
+      return [];
+    }
+  }
+
+  /**
    * Return plugin definitions for all send plugins.
    *
    * @param bool $active_only

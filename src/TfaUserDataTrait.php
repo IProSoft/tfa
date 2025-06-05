@@ -78,8 +78,10 @@ trait TfaUserDataTrait {
    *   The user id.
    * @param array $data
    *   Data to be saved.
+   * @param string|null $default_validation_plugin
+   *   The default validation plugin.
    */
-  public function tfaSaveTfaData(int $uid, array $data = []): void {
+  public function tfaSaveTfaData(int $uid, array $data = [], ?string $default_validation_plugin = NULL): void {
     // Check if existing data and update.
     $existing = $this->tfaGetTfaData($uid);
 
@@ -105,6 +107,9 @@ trait TfaUserDataTrait {
     $status = 1;
     if (isset($data['status']) && $data['status'] === FALSE) {
       $tfa_data = [];
+      $status = 0;
+    }
+    if (!is_null($default_validation_plugin) && !in_array($default_validation_plugin, $tfa_data['plugins'])) {
       $status = 0;
     }
 

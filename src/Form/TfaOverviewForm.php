@@ -110,6 +110,7 @@ final class TfaOverviewForm extends FormBase {
 
     if ($config->get('enabled')) {
       $enabled = isset($user_tfa['status'], $user_tfa['data']) && !empty($user_tfa['data']['plugins']) && $user_tfa['status'];
+      $default_validation_plugin = $config->get('default_validation_plugin');
       $enabled_plugins = $user_tfa['data']['plugins'] ?? [];
 
       $validation_plugins = $this->tfaPluginManager->getValidationDefinitions();
@@ -119,6 +120,18 @@ final class TfaOverviewForm extends FormBase {
           '#title' => $this->t('Validation plugins'),
           '#open' => TRUE,
         ];
+
+        if (!empty($default_validation_plugin) && $config->get('default_validation_plugin')) {
+          foreach ($validation_plugins as $plugin_id => $plugin) {
+            if ($plugin_id === $default_validation_plugin) {
+              unset($validation_plugins[$plugin_id]);
+              $default_plugin = [
+                $plugin_id => $plugin,
+              ];
+              $validation_plugins = $default_plugin + $validation_plugins;
+            }
+          }
+        }
 
         foreach ($validation_plugins as $plugin_id => $plugin) {
           if (!empty($config->get('allowed_validation_plugins')[$plugin_id])) {
@@ -152,20 +165,24 @@ final class TfaOverviewForm extends FormBase {
           ];
 
           foreach ($send_plugins as $plugin_id => $plugin) {
-            if (!empty($config->get('send_plugins')[$plugin_id])) {
-              $output['send'][$plugin_id] = $this->tfaPluginSetupFormOverview($plugin, $user, TRUE);
+            if (!$enabled && $plugin_id === $default_validation_plugin) {
+              if (!empty($config->get('send_plugins')[$plugin_id])) {
+                $output['send'][$plugin_id] = $this->tfaPluginSetupFormOverview($plugin, $user, TRUE);
+              }
             }
           }
         }
       }
 
-      $output['validation_skip_status'] = [
-        '#type'   => 'markup',
-        '#markup' => '<p>' . $this->t('Number of times validation skipped: @skipped of @limit', [
-          '@skipped' => $user_tfa['validation_skipped'] ?? 0,
-          '@limit' => $config->get('validation_skip'),
-        ]) . '</p>',
-      ];
+      if ($enabled) {
+        $output['validation_skip_status'] = [
+          '#type'   => 'markup',
+          '#markup' => '<p>' . $this->t('Number of times validation skipped: @skipped of @limit', [
+            '@skipped' => $user_tfa['validation_skipped'] ?? 0,
+            '@limit' => $config->get('validation_skip'),
+          ]) . '</p>',
+        ];
+      }
     }
     else {
       $output['disabled'] = [
@@ -174,7 +191,7 @@ final class TfaOverviewForm extends FormBase {
       ];
     }
 
-    if ($this->canPerformReset($user)) {
+    if ($enabled && $this->canPerformReset($user)) {
       $output['actions'] = ['#type' => 'actions'];
       $output['actions']['reset_skip_attempts'] = [
         '#type' => 'submit',

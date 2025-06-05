@@ -300,7 +300,7 @@ final class TfaSetupForm extends FormBase {
       // Log and notify if this was full setup.
       if (!empty($storage['step_method'])) {
         $data = ['plugins' => $storage['step_method']];
-        $this->tfaSaveTfaData($account->id(), $data);
+        $this->tfaSaveTfaData($account->id(), $data, $this->tfaPluginManager->getDefaultPluginDefinitions()['id']);
         $this->logger('tfa')->info('TFA enabled for user @name UID @uid', [
           '@name' => $account->getAccountName(),
           '@uid' => $account->id(),

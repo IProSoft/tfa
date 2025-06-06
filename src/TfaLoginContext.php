@@ -73,9 +73,14 @@ class TfaLoginContext {
       return FALSE;
     }
 
+    $user_roles = $this->user->getRoles();
+    // TFA is not necessary if the user is administrator
+//    if (in_array('administrator', $user_roles, TRUE)) {
+//      return true;
+//    }
     // TFA is not necessary if the user doesn't have one of the required roles.
     $required_roles = array_filter($config->get('required_roles'));
-    return empty(array_intersect($required_roles, $this->user->getRoles()));
+    return empty(array_intersect($required_roles, $user_roles));
   }
 
   /**
@@ -199,6 +204,11 @@ class TfaLoginContext {
    *   otherwise return false.
    */
   public function canLoginWithoutTfa(): bool {
+    if ($this->forceTFASetup()) {
+      // should we log-in the user now? the method `canLoginWithoutTfa` is being called from various places.
+//      $this->doUserLogin();
+      return true;
+    }
     $user = $this->getUser();
 
     // Users that have configured a TFA method should not be allowed to skip.
@@ -261,5 +271,18 @@ class TfaLoginContext {
     // User can't login without TFA.
     return FALSE;
   }
+
+
+  /**
+   * Should we force TFA setup?
+   *
+   * @return bool
+   *   TRUE if TFA is enabled and there are no remaining skips left.
+   */
+  public function forceTFASetup(): bool {
+    return $this->configFactory->get('tfa.settings')->get('forced')
+      && !$this->isTfaDisabled();
+  }
+
 
 }

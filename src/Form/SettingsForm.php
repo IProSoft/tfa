@@ -154,6 +154,9 @@ final class SettingsForm extends ConfigFormBase {
 
     /** @var \Drupal\user\RoleStorageInterface $role_storage */
     $role_storage = $this->entityTypeManager->getStorage('user_role');
+    /** @var \Drupal\user\RoleInterface $authenticated_role */
+    $authenticated_role = $role_storage->load(RoleInterface::AUTHENTICATED_ID);
+    $authenticated_role_setup_permission = $authenticated_role->hasPermission('setup own tfa');
     /** @var \Drupal\user\RoleInterface|null $roles */
     $roles = $role_storage->loadMultiple();
     $roles_available = [];
@@ -165,6 +168,13 @@ final class SettingsForm extends ConfigFormBase {
 
       if ($role->hasPermission('setup own tfa')) {
         $roles_available[$role->id()] = $role->label();
+      }
+      elseif ($authenticated_role_setup_permission) {
+        $roles_available[$role->id()] = $this->t('@role_name - Role inherits permission from the "authenticated" role.',
+          [
+            '@role_name' => $role->label(),
+          ]
+        );
       }
       else {
         $roles_available[$role->id()] = $this->t(

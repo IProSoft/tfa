@@ -72,3 +72,26 @@ function tfa_post_update_user_data_0001_remove_sms(array &$sandbox): void {
     $sandbox['#finished'] = ($sandbox['current'] / $sandbox['total']);
   }
 }
+
+/**
+ * Update block config to no longer use the tfa_user_login block.
+ */
+function tfa_post_update_replace_tfa_user_login_block(array &$sandbox): void {
+  $result = \Drupal::entityQuery('block')->condition('plugin', 'tfa_user_login_block')->accessCheck(FALSE)->execute();
+  $storage = \Drupal::entityTypeManager()->getStorage('block');
+
+  foreach ($result as $key) {
+    $block = $storage->load($key);
+    if ($block == NULL) {
+      continue;
+    }
+    $block->set('plugin', 'user_login_block');
+    $settings = $block->get('settings');
+    if (!is_array($settings)) {
+      continue;
+    }
+    $settings['provider'] = 'user';
+    $block->set('settings', $settings);
+    $block->save();
+  }
+}

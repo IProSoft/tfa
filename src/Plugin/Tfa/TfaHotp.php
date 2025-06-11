@@ -276,15 +276,9 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
     if (!$this->validate($values['code'])) {
       $this->lock->release($hotp_validation_lock_id);
       $this->errorMessages['code'] = $this->t('Invalid application code. Please try again.');
-      if ($this->alreadyAccepted) {
-        $form_state->clearErrors();
-        $this->errorMessages['code'] = $this->t('Invalid code, it was recently used for a login. Please try a new code.');
-      }
       return FALSE;
     }
     else {
-      // Store accepted code to prevent replay attacks.
-      $this->storeAcceptedCode($values['code']);
       $this->lock->release($hotp_validation_lock_id);
       return TRUE;
     }
@@ -299,7 +293,6 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
       $this->lock->wait($hotp_validation_lock_id);
     }
     if ($this->validate($code)) {
-      $this->storeAcceptedCode($code);
       $this->lock->release($hotp_validation_lock_id);
       return TRUE;
     }
@@ -318,24 +311,22 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
       return FALSE;
     }
 
-    if (!$this->alreadyAcceptedCode($code)) {
-      // Get OTP seed.
-      $seed = $this->getSeed();
-      if ($seed == FALSE) {
-        return FALSE;
-      }
-      $validator = HOTP::createFromSecret($seed);
-      $validator->setDigits($this->codeLength);
-
-      // Get the current counter value.
-      $counter = $this->getHotpCounter();
-      if ($validator->verify($code, $counter, $this->counterWindow)) {
-        $this->setUserData('tfa', [$this->pluginId . '_counter' => $validator->getCounter()], $this->uid);
-        return TRUE;
-      }
+    // Get OTP seed.
+    $seed = $this->getSeed();
+    if ($seed == FALSE) {
       return FALSE;
     }
+    $validator = HOTP::createFromSecret($seed);
+    $validator->setDigits($this->codeLength);
+
+    // Get the current counter value.
+    $counter = $this->getHotpCounter();
+    if ($validator->verify($code, $counter, $this->counterWindow)) {
+      $this->setUserData('tfa', [$this->pluginId . '_counter' => $validator->getCounter()], $this->uid);
+      return TRUE;
+    }
     return FALSE;
+
   }
 
   /**
@@ -481,7 +472,6 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
       $this->errorMessages['code'] = $this->t('Invalid application code. Please try again.');
       return FALSE;
     }
-    $this->storeAcceptedCode($form_state->getValue('code'));
     return TRUE;
   }
 

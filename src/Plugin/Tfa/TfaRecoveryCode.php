@@ -201,7 +201,6 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
    */
   public function validateRequest(#[\SensitiveParameter] string $code): bool {
     if ($this->validate($code)) {
-      $this->storeAcceptedCode($code);
       return TRUE;
     }
 

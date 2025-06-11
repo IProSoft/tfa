@@ -324,11 +324,6 @@ parameters:
 			path: src/Plugin/Tfa/TfaHotp.php
 
 		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:storeAcceptedCode\\(\\) expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
 			message: "#^Parameter \\#1 \\$encryption_profile_id of method Drupal\\\\encrypt\\\\EncryptionProfileManagerInterface\\:\\:getEncryptionProfile\\(\\) expects string, mixed given\\.$#"
 			count: 1
 			path: src/Plugin/Tfa/TfaHotp.php
@@ -435,11 +430,6 @@ parameters:
 
 		-
 			message: "#^Method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:validate\\(\\) has parameter \\$code with no type specified\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Parameter \\#1 \\$code of method Drupal\\\\tfa\\\\TfaBasePlugin\\:\\:storeAcceptedCode\\(\\) expects string, mixed given\\.$#"
 			count: 1
 			path: src/Plugin/Tfa/TfaTotp.php
 

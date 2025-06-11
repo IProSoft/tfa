@@ -139,7 +139,7 @@ class TfaHotpValidationPluginTest extends TfaTestBase {
     $edit = ['code' => $valid_code];
     $this->submitForm($edit, 'Verify');
     $assert->statusCodeEquals(200);
-    $assert->pageTextContains('Invalid code, it was recently used for a login. Please try a new code.');
+    $assert->pageTextContains('Invalid application code. Please try again.');
   }
 
 }

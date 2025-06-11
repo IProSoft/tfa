@@ -209,11 +209,6 @@ parameters:
 			path: src/Form/TfaSetupForm.php
 
 		-
-			message: "#^Offset 'step_method' on array in empty\\(\\) always exists and is not falsy\\.$#"
-			count: 1
-			path: src/Form/TfaSetupForm.php
-
-		-
 			message: "#^Parameter \\#1 \\$plugin of class Drupal\\\\tfa\\\\TfaSetup constructor expects Drupal\\\\tfa\\\\Plugin\\\\TfaSetupInterface, object given\\.$#"
 			count: 1
 			path: src/Form/TfaSetupForm.php

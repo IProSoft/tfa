@@ -84,13 +84,10 @@ tfa.validation.plugin.config.tfa_hotp:
     counter_window:
       type: integer
       label: 'How far ahead from current counter should we check the code.'
-    site_name_prefix:
-      type: integer
-      label: 'If checked, the site name will be used instead of a static string. This can be useful for multi-site installations.'
-    name_prefix:
+    label_format:
       type: string
-      label: 'Prefix for HOTP QR code names. Suffix is account username.'
-    issuer:
+      label: 'Format for label of account.'
+    issuer_format:
       type: string
       label: 'The provider or service this account is associated with.'
 
@@ -123,13 +120,10 @@ tfa.validation.plugin.config.tfa_totp:
     time_skew:
       type: integer
       label: 'Number of 30 second chunks to allow TOTP keys between.'
-    site_name_prefix:
-      type: integer
-      label: 'If checked, the site name will be used instead of a static string. This can be useful for multi-site installations.'
-    name_prefix:
+    label_format:
       type: string
-      label: 'Prefix for TOTP QR code names. Suffix is account username.'
-    issuer:
+      label: 'Format for label of account.'
+    issuer_format:
       type: string
       label: 'The provider or service this account is associated with.'
 

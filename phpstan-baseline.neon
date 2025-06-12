@@ -334,11 +334,6 @@ parameters:
 			path: src/Plugin/Tfa/TfaHotp.php
 
 		-
-			message: "#^Parameter \\#1 \\$string of function strtolower expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
 			message: "#^Parameter \\#2 \\$encryption_profile of method Drupal\\\\encrypt\\\\EncryptServiceInterface\\:\\:decrypt\\(\\) expects Drupal\\\\encrypt\\\\EncryptionProfileInterface, Drupal\\\\encrypt\\\\EncryptionProfileInterface\\|null given\\.$#"
 			count: 1
 			path: src/Plugin/Tfa/TfaHotp.php
@@ -354,22 +349,7 @@ parameters:
 			path: src/Plugin/Tfa/TfaHotp.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:\\$counterWindow \\(int\\<0, max\\>\\) does not accept 10\\|'Drupal'\\|'TFA'\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:\\$namePrefix \\(string\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:\\$siteNamePrefix \\(bool\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaHotp.php
-
-		-
-			message: "#^\\\\Drupal calls should be avoided in classes, use dependency injection instead$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaHotp\\:\\:\\$counterWindow \\(int\\<0, max\\>\\) does not accept 10\\|'\\[site\\:name\\]'\\|'\\[user\\:name\\]'\\.$#"
 			count: 1
 			path: src/Plugin/Tfa/TfaHotp.php
 
@@ -444,11 +424,6 @@ parameters:
 			path: src/Plugin/Tfa/TfaTotp.php
 
 		-
-			message: "#^Parameter \\#1 \\$string of function strtolower expects string, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
 			message: "#^Parameter \\#2 \\$encryption_profile of method Drupal\\\\encrypt\\\\EncryptServiceInterface\\:\\:decrypt\\(\\) expects Drupal\\\\encrypt\\\\EncryptionProfileInterface, Drupal\\\\encrypt\\\\EncryptionProfileInterface\\|null given\\.$#"
 			count: 1
 			path: src/Plugin/Tfa/TfaTotp.php
@@ -464,22 +439,7 @@ parameters:
 			path: src/Plugin/Tfa/TfaTotp.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:\\$namePrefix \\(string\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:\\$siteNamePrefix \\(bool\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:\\$timeSkew \\(int\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaTotp.php
-
-		-
-			message: "#^\\\\Drupal calls should be avoided in classes, use dependency injection instead$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaTotp\\:\\:\\$timeSkew \\(int\\) does not accept int\\|string\\.$#"
 			count: 1
 			path: src/Plugin/Tfa/TfaTotp.php
 

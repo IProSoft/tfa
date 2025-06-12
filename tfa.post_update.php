@@ -186,7 +186,6 @@ function tfa_post_update_convert_totp_from_accepted_codes(array &$sandbox): void
   }
 }
 
-
 /**
  * Convert HOTP/TOTP QR code label formats to support tokens.
  */

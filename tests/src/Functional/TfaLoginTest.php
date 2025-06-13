@@ -90,6 +90,7 @@ class TfaLoginTest extends TfaTestBase {
     // Ensure that if no roles are required, a user with tfa enabled still
     // gets prompted with tfa.
     // Disable TFA for all roles.
+    $edit = [];
     $this->drupalLogin($this->adminUser);
     /** @var \Drupal\user\RoleStorageInterface $role_storage */
     $role_storage = \Drupal::service('entity_type.manager')->getStorage('user_role');

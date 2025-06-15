@@ -6,6 +6,7 @@ use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Plugin\DefaultPluginManager;
+use Drupal\tfa\Attribute\Tfa;
 
 /**
  * Tfa plugin manager.
@@ -37,7 +38,7 @@ class TfaPluginManager extends DefaultPluginManager {
       $namespaces,
       $module_handler,
       'Drupal\tfa\TfaPluginInterface',
-      'Drupal\tfa\Annotation\Tfa'
+      Tfa::class,
     );
     $this->alterInfo('tfa_info');
     $this->setCacheBackend($cache_backend, 'tfa_plugins');

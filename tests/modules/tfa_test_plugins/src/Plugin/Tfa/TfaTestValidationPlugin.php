@@ -7,11 +7,13 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\State\StateInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\encrypt\EncryptionProfileInterface;
 use Drupal\encrypt\EncryptionProfileManagerInterface;
 use Drupal\encrypt\EncryptServiceInterface;
 use Drupal\encrypt\Exception\EncryptException;
+use Drupal\tfa\Attribute\Tfa;
 use Drupal\tfa\Plugin\TfaSetupInterface;
 use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\tfa\TfaBasePlugin;
@@ -23,15 +25,14 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * TFA Test Validation Plugin.
  *
  * @package Drupal\tfa_test_plugins
- *
- * @Tfa(
- *   id = "tfa_test_plugins_validation",
- *   label = @Translation("TFA Test Validation Plugin"),
- *   description = @Translation("TFA Test Validation Plugin"),
- *   helpLinks = {},
- *   setupMessages = {}
- * )
  */
+#[Tfa(
+  "tfa_test_plugins_validation",
+  new TranslatableMarkup("TFA Test Validation Plugin"),
+  new TranslatableMarkup("TFA Test Validation Plugin"),
+  [],
+  []
+)]
 class TfaTestValidationPlugin extends TfaBasePlugin implements TfaValidationInterface, TfaSetupInterface, ContainerFactoryPluginInterface {
   use StringTranslationTrait;
 

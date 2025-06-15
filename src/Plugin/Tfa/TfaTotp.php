@@ -10,11 +10,13 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\encrypt\EncryptionProfileInterface;
 use Drupal\encrypt\EncryptionProfileManagerInterface;
 use Drupal\encrypt\EncryptServiceInterface;
 use Drupal\encrypt\Exception\EncryptException;
+use Drupal\tfa\Attribute\Tfa;
 use Drupal\tfa\Plugin\TfaSetupInterface;
 use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\tfa\TfaBasePlugin;
@@ -26,26 +28,25 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 /**
  * TOTP validation class for performing TOTP validation.
  *
- * @Tfa(
- *   id = "tfa_totp",
- *   label = @Translation("TFA Time-based one-time password (TOTP)"),
- *   description = @Translation("TFA TOTP Validation Plugin"),
- *   helpLinks = {
- *    "Google Authenticator (Android)" = "https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2",
- *    "Google Authenticator (iOS)" = "https://apps.apple.com/us/app/google-authenticator/id388497605",
- *    "Microsoft Authenticator (Android/iOS)" = "https://www.microsoft.com/en-us/security/mobile-authenticator-app",
- *    "Twilio Authy (Android/iOS)" = "https://authy.com",
- *    "FreeOTP (Android/iOS)" = "https://freeotp.github.io",
- *    "GAuth Authenticator (Desktop)" = "https://github.com/gbraadnl/gauth",
- *   },
- *   setupMessages = {
- *    "saved" = @Translation("Application code verified."),
- *    "skipped" = @Translation("Application codes not enabled."),
- *   }
- * )
- *
  * @property int<6> $codeLength
  */
+#[Tfa(
+  "tfa_totp",
+  new TranslatableMarkup("TFA Time-based one-time password (TOTP)"),
+  new TranslatableMarkup("TFA TOTP Validation Plugin"),
+  [
+    "Google Authenticator (Android)" => "https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2",
+    "Google Authenticator (iOS)" => "https://apps.apple.com/us/app/google-authenticator/id388497605",
+    "Microsoft Authenticator (Android/iOS)" => "https://www.microsoft.com/en-us/security/mobile-authenticator-app",
+    "Twilio Authy (Android/iOS)" => "https://authy.com",
+    "FreeOTP (Android/iOS)" => "https://freeotp.github.io",
+    "GAuth Authenticator (Desktop)" => "https://github.com/gbraadnl/gauth",
+  ],
+  [
+    "saved" => new TranslatableMarkup("Application code verified."),
+    "skipped" => new TranslatableMarkup("Application codes not enabled."),
+  ],
+)]
 final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupInterface, ContainerFactoryPluginInterface {
 
   /**

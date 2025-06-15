@@ -10,11 +10,13 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\encrypt\EncryptionProfileInterface;
 use Drupal\encrypt\EncryptionProfileManagerInterface;
 use Drupal\encrypt\EncryptServiceInterface;
 use Drupal\encrypt\Exception\EncryptException;
+use Drupal\tfa\Attribute\Tfa;
 use Drupal\tfa\Plugin\TfaSetupInterface;
 use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\tfa\TfaBasePlugin;
@@ -26,24 +28,23 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 /**
  * HOTP validation class for performing HOTP validation.
  *
- * @Tfa(
- *   id = "tfa_hotp",
- *   label = @Translation("TFA HMAC-based one-time password (HOTP)"),
- *   description = @Translation("TFA HOTP Validation Plugin"),
- *   helpLinks = {
- *    "Google Authenticator (Android)" = "https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2",
- *    "Google Authenticator (iOS)" = "https://apps.apple.com/us/app/google-authenticator/id388497605",
- *    "Microsoft Authenticator (Android/iOS)" = "https://www.microsoft.com/en-us/security/mobile-authenticator-app",
- *    "FreeOTP (Android/iOS)" = "https://freeotp.github.io",
- *   },
- *   setupMessages = {
- *    "saved" = @Translation("Application code verified."),
- *    "skipped" = @Translation("Application codes not enabled."),
- *   }
- * )
- *
  * @property int<6> $codeLength
  */
+#[Tfa(
+  "tfa_hotp",
+  new TranslatableMarkup("TFA HMAC-based one-time password (HOTP)"),
+  new TranslatableMarkup("TFA HOTP Validation Plugin"),
+  [
+    "Google Authenticator (Android)" => "https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2",
+    "Google Authenticator (iOS)" => "https://apps.apple.com/us/app/google-authenticator/id388497605",
+    "Microsoft Authenticator (Android/iOS)" => "https://www.microsoft.com/en-us/security/mobile-authenticator-app",
+    "FreeOTP (Android/iOS)" => "https://freeotp.github.io",
+  ],
+  [
+    "saved" => new TranslatableMarkup("Application code verified."),
+    "skipped" => new TranslatableMarkup("Application codes not enabled."),
+  ]
+)]
 final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupInterface, ContainerFactoryPluginInterface {
 
   /**

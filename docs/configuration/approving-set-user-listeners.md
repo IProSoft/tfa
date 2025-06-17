@@ -20,7 +20,7 @@ Site owners should validate that an event subscriber meets the following conditi
 * Validates that an account does not require prompting for TFA prior to calling ```stopPropagation()```
 
 ### Approving event subscribers
-Callbacks may be exempted by configuring the ```tfa.allowed_user_set_listeners``` container parameter with an array of callbacks (as formated in the status report).
+Callbacks may be exempted by configuring the ```tfa.allowed_user_set_listeners``` container parameter with an array of callbacks (as formatted in the status report).
 
 ```yml title='local.services.yml'
 tfa.allowed_user_set_listeners:

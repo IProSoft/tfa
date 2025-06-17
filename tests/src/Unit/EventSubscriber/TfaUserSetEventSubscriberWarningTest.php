@@ -57,7 +57,7 @@ final class TfaUserSetEventSubscriberWarningTest extends UnitTestCase {
   }
 
   /**
-   * Error when there are no event listners.
+   * Error when there are no event listeners.
    */
   public function testNoEventListenersRegistered(): void {
     $this->eventDispatcherMock->expects($this->atLeastOnce())->method('getListeners')->willReturn([]);
@@ -101,7 +101,7 @@ final class TfaUserSetEventSubscriberWarningTest extends UnitTestCase {
   }
 
   /**
-   * No error when whitelisted listener before TFA.
+   * No error when allowed listener before TFA.
    */
   public function testOnlyAllowedSubscribers(): void {
 

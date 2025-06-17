@@ -3,11 +3,11 @@
 namespace Drupal\Tests\tfa\Functional\UpdateTests;
 
 /**
- * Test basic E2E operation of TOTP time window conversion post_update hook.
+ * Test basic E2E operation of QR Code Format config migration.
  *
  * @group tfa
  *
- * @covers ::tfa_post_update_convert_totp_from_accepted_codes
+ * @covers ::tfa_post_update_qr_code_label_formats()
  */
 class QRCodeFormatMigrationTest extends UpdateTestBase {
 

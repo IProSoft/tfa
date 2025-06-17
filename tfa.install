@@ -5,8 +5,14 @@
  * Installation related functions for TFA module.
  */
 
+use Drupal\Core\Session\AccountEvents;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Site\Settings;
+use Drupal\Core\StringTranslation\PluralTranslatableMarkup;
+use Drupal\tfa\EventSubscriber\TfaUserSetSubscriber;
 use Drupal\user\Entity\Role;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 /**
  * Implements hook_requirements().
@@ -48,6 +54,115 @@ function tfa_requirements(string $phase): array {
   }
   return $requirements;
 }
+
+/**
+ * Validate TFA EventSubscribers are applying security policy.
+ * 
+ * @internal
+ */
+function _tfa_user_set_validation(): array {
+
+  $event_validation['tfa_user_set'] = [
+    'title' => t('TFA protection of AccountEvents::SET_USER events'),
+    'severity' => REQUIREMENT_ERROR,
+  ];
+
+  $dispatcher = \Drupal::service('event_dispatcher');
+
+  if (!$dispatcher instanceof Symfony\Component\EventDispatcher\EventDispatcherInterface) {
+    $event_validation['tfa_user_set']['value'] = t('Unable to determine event priorities');
+    return $event_validation;
+  }
+
+    $event_listeners = $dispatcher->getListeners(AccountEvents::SET_USER);
+
+  if (empty($event_listeners)) {
+    $event_validation['tfa_user_set']['value'] = t('No event subscribers present. TFA is not protecting authentication.');
+    return $event_validation;
+  }
+
+  /** @var string[] $listener_stack */
+  $listener_stack = [];
+
+  foreach ($event_listeners as $listener) {
+    if (is_string($listener)) {
+      $listener_stack[] = $listener;
+    }
+    else if (is_array($listener) && is_object($listener[0]) && is_string($listener[1])) {
+      $listener_stack[] = get_class($listener[0]) . "->" . $listener[1];
+    }
+    else if (is_array($listener) && is_string($listener[0]) && is_string($listener[1])) {
+        $listener_stack[] = $listener[0] . "::" . $listener[1];
+    }
+    else {
+      $listener_stack[] = 'Unknown callable';
+    }
+  }
+
+  // If the first listener is TfaUserSetSubscriber we know events are
+  // being protected.
+  if (reset($listener_stack) === TfaUserSetSubscriber::class . '->rejectUserIfTfaBypassed') {
+    $event_validation['tfa_user_set']['severity'] = REQUIREMENT_OK;
+    return $event_validation;
+  }
+
+  $tfa_listener_present = FALSE;
+  $allowed_listeners = \Drupal::getContainer()->getParameter('tfa.allowed_user_set_listeners');
+  $allowed_listeners = is_array($allowed_listeners) ? $allowed_listeners : [];
+  $present_allowed_listeners = [];
+  $present_not_allowed_listeners = [];
+  foreach ($listener_stack as $listener) {
+    if ($listener === TfaUserSetSubscriber::class . '->rejectUserIfTfaBypassed') {
+      $tfa_listener_present = TRUE;
+      break;
+    }
+
+    if (in_array($listener, $allowed_listeners)){
+      $present_allowed_listeners[] = $listener;
+    }
+    else {
+      $present_not_allowed_listeners[] = $listener;
+    }
+  }
+
+  if(!$tfa_listener_present) {
+    $event_validation['tfa_user_set']['value'] = t('TFA User Set listener not present. TFA is not protecting authentication.');
+    return $event_validation;
+  }
+
+  if (in_array('Unknown callable', $allowed_listeners)) {
+    $event_validation['tfa_user_set_unknown_allowed'] = [
+      'title' => t('Unknown callable allowed'),
+      'severity' => REQUIREMENT_WARNING,
+      'description' => t('Unknown callables can not be uniquely identified and may correspond to more than a single callable.')
+    ];
+  }
+
+  if (!empty($present_allowed_listeners)) {
+    //$event_validation['tfa_user_set']['severity'] = REQUIREMENT_OK;
+    $event_validation['tfa_user_set_allowed'] = [
+      'title' => t('Present allowed subscribers'),
+      'severity' => REQUIREMENT_INFO,
+      'value' => implode(', ', $present_allowed_listeners),
+      'description' => t('Event subscribers may allow TFA protection to be bypassed. Site owners accept all responsibility for security of allowed subscribers.')
+    ];
+  }
+
+  if (empty($present_not_allowed_listeners)) {
+    $event_validation['tfa_user_set']['severity'] = REQUIREMENT_OK;
+    return $event_validation;
+  }
+
+  $event_validation['tfa_user_set']['value'] = t(
+    'Unknown listeners: @listeners',
+    [
+      '@listeners' => implode(', ', $present_not_allowed_listeners),
+    ]
+  );
+
+  return $event_validation;
+}
+
 
 /**
  * Clear plugin cache as validation plugins moved to ga_login module.

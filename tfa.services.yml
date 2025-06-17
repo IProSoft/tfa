@@ -1,6 +1,7 @@
 parameters:
   tfa.auth_provider_bypass: []
   tfa.auth_provider_bypass_priority: 50
+  tfa.allowed_user_set_listeners: []
 
 services:
   plugin.manager.tfa:

@@ -10,6 +10,8 @@ use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Routing\UrlGeneratorInterface;
 use Drupal\Core\StringTranslation\PluralTranslatableMarkup;
 use Drupal\Tests\UnitTestCase;
+use Drupal\tfa\Event\TfaEvents;
+use Drupal\tfa\Event\TfaSetUserDataEvent;
 use Drupal\tfa\Plugin\TfaLoginInterface;
 use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\tfa\TfaLoginContext;
@@ -18,6 +20,7 @@ use Drupal\user\UserDataInterface;
 use Drupal\user\UserInterface;
 use PHPUnit\Framework\Constraint\Constraint;
 use PHPUnit\Framework\MockObject\MockObject;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
  * @coversDefaultClass \Drupal\tfa\TfaLoginContext
@@ -90,6 +93,13 @@ class TfaContextTest extends UnitTestCase {
   protected bool $isValidationPluginReady;
 
   /**
+   * The event dispatcher mock.
+   *
+   * @var \Symfony\Component\EventDispatcher\EventDispatcherInterface&\PHPUnit\Framework\MockObject\MockObject
+   */
+  protected $eventDispatcherMock;
+
+  /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
@@ -119,6 +129,11 @@ class TfaContextTest extends UnitTestCase {
     $this->messengerMock = $this->createMock(MessengerInterface::class);
     $this->loggerChannelMock = $this->createMock(LoggerChannelInterface::class);
     $this->urlGeneratorMock = $this->createMock(UrlGeneratorInterface::class);
+    $this->eventDispatcherMock = $this->createMock(EventDispatcherInterface::class);
+
+    $container = new ContainerBuilder();
+    $container->set('event_dispatcher', $this->eventDispatcherMock);
+    \Drupal::setContainer($container);
   }
 
   /**
@@ -425,6 +440,52 @@ class TfaContextTest extends UnitTestCase {
 
     $this->assertSame($expected_result, $fixture->canLoginWithoutTfa());
 
+  }
+
+
+  /**
+   * @covers ::tfaSaveTfaData
+   * @covers \Drupal\tfa\Event\TfaSetUserDataEvent
+   */
+  public function testTfaSetUserDataEvent(): void {
+    $time_mock = $this->createMock(TimeInterface::class);
+    $time_mock->method('getRequestTime')->willReturn('1600000000');
+    $container = \Drupal::getContainer();
+    $container->set('datetime.time', $time_mock);
+    \Drupal::setContainer($container);
+
+    $uid = 3;
+    $new_data = [
+      'status' => TRUE,
+      'plugins' => 'test_plugin',
+    ];
+    $existing_data = [
+      'status' => FALSE,
+      'saved' => '1500000000',
+      'data' => ['plugins' => ['existing_plugin' => 'existing_plugin']],
+      'validation_skipped' => 1,
+    ];
+
+    $this->userData->method('get')->with('tfa', $uid, 'tfa_user_settings')->willReturn($existing_data);
+
+    $this->eventDispatcherMock
+      ->expects($this->once())
+      ->method('dispatch')
+      ->with(
+        $this->callback(function (TfaSetUserDataEvent $event) use ($uid, $existing_data, $new_data) {
+          $this->assertEquals($uid, $event->getUserId());
+          $this->assertEquals($existing_data, $event->getOriginalData());;
+          $new_record = $event->getData();
+          $this->assertEquals('1600000000', $new_record['saved']);
+          $this->assertEquals(TRUE, $new_record['status']);
+          $this->assertArrayHasKey('test_plugin', $new_record['data']['plugins']);
+          return TRUE;
+        }),
+        TfaEvents::SET_USER_DATA
+      );
+
+    $fixture = $this->getFixture();
+    $fixture->tfaSaveTfaData($uid, $new_data);
   }
 
   /**

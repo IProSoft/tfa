@@ -2,6 +2,8 @@
 
 namespace Drupal\tfa;
 
+use Drupal\tfa\Event\TfaEvents;
+use Drupal\tfa\Event\TfaSetUserDataEvent;
 use Drupal\user\UserDataInterface;
 
 /**
@@ -116,6 +118,13 @@ trait TfaUserDataTrait {
     ];
 
     $this->userData->set('tfa', $uid, 'tfa_user_settings', $record);
+
+    // Dispatch an event to let other modules respond to changes in TFA settings
+    // for a given user.
+    /** @var \Symfony\Component\EventDispatcher\EventDispatcherInterface $event_dispatcher */
+    $event_dispatcher = \Drupal::service('event_dispatcher');
+    $event = new TfaSetUserDataEvent($uid, $record, $existing);
+    $event_dispatcher->dispatch($event, TfaEvents::SET_USER_DATA);
   }
 
   /**

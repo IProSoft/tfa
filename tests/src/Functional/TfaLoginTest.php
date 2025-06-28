@@ -270,4 +270,55 @@ class TfaLoginTest extends TfaTestBase {
     $assert_session->pageTextNotContains('Auxiliary TFA Test Validation Plugin');
   }
 
+  /**
+   * Tests session is migrated before token entry form.
+   */
+  public function testLoginSessionFixationPrevention(): void {
+    $this->userData = $this->container->get('user.data');
+
+    $assert_session = $this->assertSession();
+
+    // Enable TFA for the webUser role only.
+    $this->drupalLogin($this->adminUser);
+    $web_user_roles = $this->webUser->getRoles(TRUE);
+    $edit = [
+      'tfa_required_roles[' . $web_user_roles[0] . ']' => TRUE,
+    ];
+    $this->drupalGet('admin/config/people/tfa');
+    $this->submitForm($edit, 'Save configuration');
+    $assert_session->statusCodeEquals(200);
+    $this->assertSession()->pageTextContains('The configuration options have been saved.');
+    $this->drupalLogout();
+
+    $seed_data = [
+      'seed' => base64_encode('foo'),
+      'created' => '12345',
+    ];
+
+    $this->setUserData('tfa', ['tfa_totp_seed' => $seed_data], (int) $this->webUser->id());
+
+    // Reset any session data and set a fixated session id.
+    $this->getSession()->restart();
+    $this->getSession()->setCookie($this->getSessionName(), '1');
+
+    // Submit the login page.
+    $edit = [
+      'name' => $this->webUser->getAccountName(),
+      'pass' => $this->webUser->passRaw,
+    ];
+    $this->drupalGet('user/login');
+    $this->submitForm($edit, 'Log in');
+    // Ensure this is tfa\Form\EntryForm.
+    $assert_session->statusCodeEquals(200);
+    $assert_session->addressMatches('/\/tfa\/' . $this->webUser->id() . '/');
+    $assert_session->pageTextContains('Two-Factor Authentication');
+
+    // Note: drupalGet() followed the 302 redirect. We are testing after
+    // redirect followed, ideally we would test the redirect response.
+    $this->assertNotNull($this->getSessionCookies()->getCookieByName($this->sessionName));
+    $after_reset_page_session_value = $this->getSessionCookies()->getCookieByName($this->sessionName)->getValue();
+    $this->assertNotEquals('1', $after_reset_page_session_value, "Ensure session migrated");
+
+  }
+
 }

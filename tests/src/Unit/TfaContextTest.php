@@ -315,7 +315,7 @@ class TfaContextTest extends UnitTestCase {
   public function testHasSkipped(): void {
     $time_mock = $this->createMock(TimeInterface::class);
     $time_mock->method('getRequestTime')->willReturn('1600000000');
-    $container = new ContainerBuilder();
+    $container = \Drupal::getContainer();
     $container->set('datetime.time', $time_mock);
     \Drupal::setContainer($container);
 

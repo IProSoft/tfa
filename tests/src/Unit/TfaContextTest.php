@@ -439,9 +439,7 @@ class TfaContextTest extends UnitTestCase {
     $fixture = $this->getFixture();
 
     $this->assertSame($expected_result, $fixture->canLoginWithoutTfa());
-
   }
-
 
   /**
    * @covers ::tfaSaveTfaData
@@ -472,9 +470,10 @@ class TfaContextTest extends UnitTestCase {
       ->expects($this->once())
       ->method('dispatch')
       ->with(
-        $this->callback(function (TfaSetUserDataEvent $event) use ($uid, $existing_data, $new_data) {
+        $this->callback(function (TfaSetUserDataEvent $event) use ($uid, $existing_data) {
           $this->assertEquals($uid, $event->getUserId());
-          $this->assertEquals($existing_data, $event->getOriginalData());;
+          $this->assertEquals($existing_data, $event->getOriginalData());
+
           $new_record = $event->getData();
           $this->assertEquals('1600000000', $new_record['saved']);
           $this->assertEquals(TRUE, $new_record['status']);

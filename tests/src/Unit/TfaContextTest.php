@@ -546,7 +546,7 @@ class TfaContextTest extends UnitTestCase {
   }
 
   /**
-   * Provider for canLoginWithouTfaEventstTfa().
+   * Provider for canLoginWithoutTfa().
    */
   public function providerCanLoginWithoutTfa() : \Generator {
 

@@ -10,8 +10,8 @@ use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Routing\UrlGeneratorInterface;
 use Drupal\Core\StringTranslation\PluralTranslatableMarkup;
 use Drupal\Tests\UnitTestCase;
-use Drupal\tfa\Event\TfaEvents;
-use Drupal\tfa\Event\TfaSetUserDataEvent;
+use Drupal\tfa\Event\TfaDisabledEvent;
+use Drupal\tfa\Event\TfaEnabledEvent;
 use Drupal\tfa\Plugin\TfaLoginInterface;
 use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\tfa\TfaLoginContext;
@@ -443,52 +443,110 @@ class TfaContextTest extends UnitTestCase {
 
   /**
    * @covers ::tfaSaveTfaData
-   * @covers \Drupal\tfa\Event\TfaSetUserDataEvent
+   * @covers \Drupal\tfa\Event\TfaEnabledEvent
    */
-  public function testTfaSetUserDataEvent(): void {
+  public function testTfaEnabledEvent(): void {
     $time_mock = $this->createMock(TimeInterface::class);
     $time_mock->method('getRequestTime')->willReturn('1600000000');
     $container = \Drupal::getContainer();
     $container->set('datetime.time', $time_mock);
-    \Drupal::setContainer($container);
 
     $uid = 3;
     $new_data = [
       'status' => TRUE,
-      'plugins' => 'test_plugin',
     ];
+    // Simulate changing status from disabled to enabled.
     $existing_data = [
       'status' => FALSE,
-      'saved' => '1500000000',
-      'data' => ['plugins' => ['existing_plugin' => 'existing_plugin']],
-      'validation_skipped' => 1,
+      'data' => [],
     ];
 
-    $this->userData->method('get')->with('tfa', $uid, 'tfa_user_settings')->willReturn($existing_data);
+    $this->userData->method('get')
+      ->with('tfa', $uid, 'tfa_user_settings')
+      ->willReturn($existing_data);
 
     $this->eventDispatcherMock
       ->expects($this->once())
       ->method('dispatch')
-      ->with(
-        $this->callback(function (TfaSetUserDataEvent $event) use ($uid, $existing_data) {
-          $this->assertEquals($uid, $event->getUserId());
-          $this->assertEquals($existing_data, $event->getOriginalData());
-
-          $new_record = $event->getData();
-          $this->assertEquals('1600000000', $new_record['saved']);
-          $this->assertEquals(TRUE, $new_record['status']);
-          $this->assertArrayHasKey('test_plugin', $new_record['data']['plugins']);
-          return TRUE;
-        }),
-        TfaEvents::SET_USER_DATA
-      );
+      ->with($this->callback(function (TfaEnabledEvent $event) use ($uid) {
+        $this->assertEquals($uid, $event->getUserId());
+        return TRUE;
+      }));
 
     $fixture = $this->getFixture();
     $fixture->tfaSaveTfaData($uid, $new_data);
   }
 
   /**
-   * Provider for canLoginWithoutTfa().
+   * @covers ::tfaSaveTfaData
+   * @covers \Drupal\tfa\Event\TfaDisabledEvent
+   */
+  public function testTfaDisabledEvent(): void {
+    $time_mock = $this->createMock(TimeInterface::class);
+    $time_mock->method('getRequestTime')->willReturn('1600000000');
+    $container = \Drupal::getContainer();
+    $container->set('datetime.time', $time_mock);
+
+    $uid = 3;
+    $new_data = [
+      'status' => FALSE,
+    ];
+    // Simulate changing status from enabled to disabled.
+    $existing_data = [
+      'status' => TRUE,
+      'data' => ['plugins' => ['some_plugin' => 'some_plugin']],
+    ];
+
+    $this->userData->method('get')
+      ->with('tfa', $uid, 'tfa_user_settings')
+      ->willReturn($existing_data);
+
+    $this->eventDispatcherMock
+      ->expects($this->once())
+      ->method('dispatch')
+      ->with($this->callback(function (TfaDisabledEvent $event) use ($uid) {
+        $this->assertEquals($uid, $event->getUserId());
+        return TRUE;
+      }));
+
+    $fixture = $this->getFixture();
+    $fixture->tfaSaveTfaData($uid, $new_data);
+  }
+
+  /**
+   * @covers ::tfaSaveTfaData
+   */
+  public function testTfaEventNotDispatchedWhenStatusIsUnchanged(): void {
+    $time_mock = $this->createMock(TimeInterface::class);
+    $time_mock->method('getRequestTime')->willReturn('1600000000');
+    $container = \Drupal::getContainer();
+    $container->set('datetime.time', $time_mock);
+
+    $uid = 3;
+    $new_data = [
+      'status' => TRUE,
+      'plugins' => 'another_plugin',
+    ];
+    $existing_data = [
+      'status' => TRUE,
+      'data' => ['plugins' => ['some_plugin' => 'some_plugin']],
+    ];
+
+    $this->userData->method('get')
+      ->with('tfa', $uid, 'tfa_user_settings')
+      ->willReturn($existing_data);
+
+    // Ensure dispatch is never called because the status hasn't changed.
+    $this->eventDispatcherMock
+      ->expects($this->never())
+      ->method('dispatch');
+
+    $fixture = $this->getFixture();
+    $fixture->tfaSaveTfaData($uid, $new_data);
+  }
+
+  /**
+   * Provider for canLoginWithouTfaEventstTfa().
    */
   public function providerCanLoginWithoutTfa() : \Generator {
 

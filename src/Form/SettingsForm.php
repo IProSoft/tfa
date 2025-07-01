@@ -159,43 +159,60 @@ final class SettingsForm extends ConfigFormBase {
     $authenticated_role_setup_permission = $authenticated_role->hasPermission('setup own tfa');
     /** @var \Drupal\user\RoleInterface|null $roles */
     $roles = $role_storage->loadMultiple();
-    $roles_available = [];
+
+    $form['tfa_required_roles_container'] = [
+      '#type' => 'fieldset',
+      '#title' => $this->t('Roles required to set up TFA'),
+      '#description' => $this->t('Require users with these roles to set up TFA. Note: If a role does not have the "setup own tfa" permission users will be unable to configure a TFA token without administrator assistance. The account will be locked out once the skip limit is reached unless a token is configured through other methods.'),
+      '#states' => $enabled_state,
+    ];
+    $form['tfa_required_roles_container']['tfa_required_roles'] = [
+      '#type' => 'tableselect',
+      '#title' => $this->t('Roles required to set up TFA'),
+      '#header' => [
+        $this->t('Role'),
+        $this->t('Permission to set up TFA'),
+      ],
+      '#options' => [],
+      '#empty' => $this->t('No Roles found.'),
+      '#default_value' => $config->get('required_roles') ?: [],
+    ];
 
     foreach ($roles as $role) {
       if ($role->id() == RoleInterface::ANONYMOUS_ID) {
         continue;
       }
 
-      if ($role->hasPermission('setup own tfa')) {
-        $roles_available[$role->id()] = $role->label();
+      if ($authenticated_role_setup_permission && !$role->hasPermission('setup own tfa')) {
+        $form['tfa_required_roles_container']['tfa_required_roles']['#options'][$role->id()] = [
+          $role->label(),
+          $this->t('Role both has permission to "Set up TFA for account" and inherits permission from the "authenticated" role.'),
+        ];
       }
       elseif ($authenticated_role_setup_permission) {
-        $roles_available[$role->id()] = $this->t('@role_name - Role inherits permission from the "authenticated" role.',
-          [
-            '@role_name' => $role->label(),
-          ]
-        );
+        $form['tfa_required_roles_container']['tfa_required_roles']['#options'][$role->id()] = [
+          $role->label(),
+          $this->t('Role inherits permission from the "authenticated" role.'),
+        ];
+      }
+      elseif ($role->hasPermission('setup own tfa')) {
+        $form['tfa_required_roles_container']['tfa_required_roles']['#options'][$role->id()] = [
+          $role->label(),
+          $this->t('Role has permission "Set up TFA for account"'),
+        ];
       }
       else {
-        $roles_available[$role->id()] = $this->t(
-          '@role_name - Role does not have access to configure own tokens, verify <a href=":permissions_link">permissions</a>',
-          [
-            '@role_name' => $role->label(),
-            ':permissions_link' => Url::fromRoute('user.admin_permissions', [], ['fragment' => 'module-tfa'])->toString(),
-          ]
-        );
+        $form['tfa_required_roles_container']['tfa_required_roles']['#options'][$role->id()] = [
+          $role->label(),
+          $this->t(
+            'Role does not have access to configure own tokens, verify <a href=":permissions_link">permissions</a>',
+            [
+              ':permissions_link' => Url::fromRoute('user.admin_permissions', [], ['fragment' => 'module-tfa'])->toString(),
+            ]
+          ),
+        ];
       }
     }
-
-    $form['tfa_required_roles'] = [
-      '#type' => 'checkboxes',
-      '#title' => $this->t('Roles required to set up TFA'),
-      '#options' => $roles_available,
-      '#default_value' => $config->get('required_roles') ?: [],
-      '#description' => $this->t('Require users with these roles to set up TFA. Note: If a role does not have the "setup own tfa" permission users will be unable to configure a TFA token without administrator assistance. The account will be locked out once the skip limit is reached unless a token is configured through other methods.'),
-      '#states' => $enabled_state,
-      '#required' => FALSE,
-    ];
 
     $form['tfa_allowed_validation_plugins'] = [
       '#type' => 'checkboxes',

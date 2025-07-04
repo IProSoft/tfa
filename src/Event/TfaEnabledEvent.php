@@ -16,6 +16,8 @@ final class TfaEnabledEvent extends Event {
    *
    * @param int $uid
    *   The User ID for which TFA was enabled.
+   *
+   * @internal
    */
   public function __construct(
     protected int $uid,

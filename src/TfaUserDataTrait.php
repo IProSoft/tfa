@@ -5,6 +5,7 @@ namespace Drupal\tfa;
 use Drupal\tfa\Event\TfaDisabledEvent;
 use Drupal\tfa\Event\TfaEnabledEvent;
 use Drupal\user\UserDataInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Provides methods to save tfa user settings.
@@ -19,6 +20,13 @@ trait TfaUserDataTrait {
    * @var \Drupal\user\UserDataInterface
    */
   protected UserDataInterface $userData;
+
+  /**
+   * The event dispatcher service.
+   *
+   * @var \Symfony\Component\EventDispatcher\EventDispatcherInterface
+   */
+  protected EventDispatcherInterface $eventDispatcher;
 
   /**
    * Store user specific information.
@@ -121,15 +129,13 @@ trait TfaUserDataTrait {
 
     // Dispatch an event to let other modules respond to enabling or disabling
     // of TFA for the user.
-    /** @var \Symfony\Component\EventDispatcher\EventDispatcherInterface $event_dispatcher */
-    $event_dispatcher = \Drupal::service('event_dispatcher');
     $original_status = $existing['status'] ?? 0;
     if ($status !== (int) $original_status) {
       if ($status === 1) {
-        $event_dispatcher->dispatch(new TfaEnabledEvent($uid));
+        $this->getEventDispatcher()->dispatch(new TfaEnabledEvent($uid));
       }
       else {
-        $event_dispatcher->dispatch(new TfaDisabledEvent($uid));
+        $this->getEventDispatcher()->dispatch(new TfaDisabledEvent($uid));
       }
     }
   }
@@ -151,6 +157,29 @@ trait TfaUserDataTrait {
       return $result;
     }
     return [];
+  }
+
+  /**
+   * Returns the event dispatcher service.
+   *
+   * @return \Symfony\Component\EventDispatcher\EventDispatcherInterface
+   *   The event dispatcher.
+   */
+  protected function getEventDispatcher(): EventDispatcherInterface {
+    if (!isset($this->eventDispatcher)) {
+      $this->eventDispatcher = \Drupal::service('event_dispatcher');
+    }
+    return $this->eventDispatcher;
+  }
+
+  /**
+   * Sets the event dispatcher service.
+   *
+   * @param \Symfony\Component\EventDispatcher\EventDispatcherInterface $eventDispatcher
+   *   The event dispatcher.
+   */
+  public function setEventDispatcher(EventDispatcherInterface $eventDispatcher): void {
+    $this->eventDispatcher = $eventDispatcher;
   }
 
 }

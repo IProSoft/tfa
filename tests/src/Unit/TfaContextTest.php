@@ -18,6 +18,7 @@ use Drupal\user\UserDataInterface;
 use Drupal\user\UserInterface;
 use PHPUnit\Framework\Constraint\Constraint;
 use PHPUnit\Framework\MockObject\MockObject;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
  * @coversDefaultClass \Drupal\tfa\TfaLoginContext
@@ -83,6 +84,13 @@ class TfaContextTest extends UnitTestCase {
   protected MessengerInterface&MockObject $messengerMock;
 
   /**
+   * The event dispatcher mock.
+   *
+   * @var \Symfony\Component\EventDispatcher\EventDispatcherInterface&\PHPUnit\Framework\MockObject\MockObject
+   */
+  protected EventDispatcherInterface $eventDispatcherMock;
+
+  /**
    * Value that the validation plugin mock will return for ready().
    *
    * @var bool
@@ -119,6 +127,11 @@ class TfaContextTest extends UnitTestCase {
     $this->messengerMock = $this->createMock(MessengerInterface::class);
     $this->loggerChannelMock = $this->createMock(LoggerChannelInterface::class);
     $this->urlGeneratorMock = $this->createMock(UrlGeneratorInterface::class);
+    $this->eventDispatcherMock = $this->createMock(EventDispatcherInterface::class);
+
+    $container = new ContainerBuilder();
+    $container->set('event_dispatcher', $this->eventDispatcherMock);
+    \Drupal::setContainer($container);
   }
 
   /**
@@ -300,7 +313,7 @@ class TfaContextTest extends UnitTestCase {
   public function testHasSkipped(): void {
     $time_mock = $this->createMock(TimeInterface::class);
     $time_mock->method('getRequestTime')->willReturn('1600000000');
-    $container = new ContainerBuilder();
+    $container = \Drupal::getContainer();
     $container->set('datetime.time', $time_mock);
     \Drupal::setContainer($container);
 
@@ -424,6 +437,7 @@ class TfaContextTest extends UnitTestCase {
     $fixture = $this->getFixture();
 
     $this->assertSame($expected_result, $fixture->canLoginWithoutTfa());
+
   }
 
   /**

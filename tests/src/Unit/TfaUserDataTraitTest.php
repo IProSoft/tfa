@@ -94,7 +94,7 @@ class TfaUserDataTraitTest extends UnitTestCase {
    *
    * @var \Symfony\Component\EventDispatcher\EventDispatcherInterface&\PHPUnit\Framework\MockObject\MockObject
    */
-  protected $eventDispatcherMock;
+  protected EventDispatcherInterface $eventDispatcherMock;
 
   /**
    * {@inheritdoc}

@@ -12,7 +12,7 @@ tfa.settings:
         type: string
         label: 'Role'
     forced:
-      type: integer
+      type: boolean
       label: 'Force required roles to setup when'
     send_plugins:
       type: sequence

@@ -130,7 +130,6 @@ class TfaContextTest extends UnitTestCase {
     $this->eventDispatcherMock = $this->createMock(EventDispatcherInterface::class);
 
     $container = new ContainerBuilder();
-    $container->set('event_dispatcher', $this->eventDispatcherMock);
     \Drupal::setContainer($container);
   }
 

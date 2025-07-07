@@ -19,6 +19,8 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
  * @coversDefaultClass \Drupal\tfa\TfaLoginContext
  *
  * @group tfa
+ *
+ * @property \Drupal\user\UserDataInterface&\PHPUnit\Framework\MockObject\MockObject $userData
  */
 class TfaUserDataTraitTest extends UnitTestCase {
   use TfaUserDataTrait;

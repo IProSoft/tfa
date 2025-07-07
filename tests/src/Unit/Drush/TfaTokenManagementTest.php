@@ -13,6 +13,7 @@ use Drupal\user\UserStorageInterface;
 use Drush\Exceptions\UserAbortException;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 require_once __DIR__ . '/../../../../../../../../vendor/drush/drush/includes/output.inc';
 
@@ -56,6 +57,13 @@ final class TfaTokenManagementTest extends UnitTestCase {
   protected UserInterface&MockObject $validUserMock;
 
   /**
+   * The event dispatcher mock.
+   *
+   * @var \Symfony\Component\EventDispatcher\EventDispatcherInterface&\PHPUnit\Framework\MockObject\MockObject
+   */
+  protected EventDispatcherInterface $eventDispatcherMock;
+
+  /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
@@ -70,6 +78,7 @@ final class TfaTokenManagementTest extends UnitTestCase {
     $this->validUserMock->method('id')->willReturn('10');
     $this->validUserMock->method('getAccountName')->willReturn('valid_user');
     $this->validUserMock->method('getPreferredLangcode')->willReturn('EN');
+    $this->eventDispatcherMock = $this->createMock(EventDispatcherInterface::class);
   }
 
   /**
@@ -86,6 +95,7 @@ final class TfaTokenManagementTest extends UnitTestCase {
       $this->userDataMock,
       $entity_type_manager_mock,
       $this->loggerChannelMock,
+      $this->eventDispatcherMock,
     );
   }
 

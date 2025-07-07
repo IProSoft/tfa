@@ -85,7 +85,7 @@ trait TfaUserDataTrait {
     if (!$key || $key === 'tfa_user_settings') {
       $existing = $this->tfaGetTfaData($uid);
       $original_status = $existing['status'] ?? 0;
-      if ((int)$original_status === 1) {
+      if ((int) $original_status === 1) {
         $this->getEventDispatcher()->dispatch(new TfaDisabledEvent($uid));
       }
     }

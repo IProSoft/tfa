@@ -128,9 +128,6 @@ class TfaContextTest extends UnitTestCase {
     $this->loggerChannelMock = $this->createMock(LoggerChannelInterface::class);
     $this->urlGeneratorMock = $this->createMock(UrlGeneratorInterface::class);
     $this->eventDispatcherMock = $this->createMock(EventDispatcherInterface::class);
-
-    $container = new ContainerBuilder();
-    \Drupal::setContainer($container);
   }
 
   /**
@@ -313,7 +310,7 @@ class TfaContextTest extends UnitTestCase {
   public function testHasSkipped(): void {
     $time_mock = $this->createMock(TimeInterface::class);
     $time_mock->method('getRequestTime')->willReturn('1600000000');
-    $container = \Drupal::getContainer();
+    $container = new ContainerBuilder();
     $container->set('datetime.time', $time_mock);
     \Drupal::setContainer($container);
 

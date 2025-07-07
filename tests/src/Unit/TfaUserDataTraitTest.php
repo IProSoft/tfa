@@ -197,7 +197,6 @@ class TfaUserDataTraitTest extends UnitTestCase {
 
     // Switch from enabled to deleting user data should result in disabled
     // event.
-    $this->userData = $this->createMock(UserDataInterface::class);
     $this->userData->method('get')->willReturn(['status' => TRUE]);
     $this->eventDispatcherMock
       ->expects($this->once())
@@ -216,7 +215,6 @@ class TfaUserDataTraitTest extends UnitTestCase {
     $uid = 3;
 
     // Switch from disabled to deleting user data should result in no event.
-    $this->userData = $this->createMock(UserDataInterface::class);
     $this->userData->method('get')->willReturn(['status' => FALSE]);
     $this->eventDispatcherMock
       ->expects($this->never())
@@ -231,7 +229,6 @@ class TfaUserDataTraitTest extends UnitTestCase {
     $uid = 3;
 
     // Deleting all data should result in disabled event.
-    $this->userData = $this->createMock(UserDataInterface::class);
     $this->userData->method('get')->willReturn(['status' => TRUE]);
     $this->eventDispatcherMock
       ->expects($this->once())

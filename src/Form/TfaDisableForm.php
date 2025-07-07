@@ -183,6 +183,7 @@ final class TfaDisableForm extends FormBase {
     }
 
     // Delete all user data.
+    $this->setEventDispatcher($this->eventDispatcher);
     $this->deleteUserData('tfa', NULL, $account->id());
 
     $this->logger('tfa')->notice('TFA disabled for user @name UID @uid', [

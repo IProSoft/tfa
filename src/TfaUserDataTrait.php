@@ -67,6 +67,9 @@ trait TfaUserDataTrait {
   /**
    * Deletes data stored for the current validated user account.
    *
+   * Note that <code>setEventDispatcher()</code> should be called first if there
+   * is a chance of status change.
+   *
    * @param string $module
    *   The name of the module the data is associated with.
    * @param string|null $key
@@ -76,11 +79,15 @@ trait TfaUserDataTrait {
    */
   protected function deleteUserData(string $module, ?string $key, int $uid): void {
 
-    // Removing user data when TFA is enabled should send the disabled event.
-    $existing = $this->tfaGetTfaData($uid);
-    $original_status = $existing['status'] ?? 0;
-    if ((int) $original_status === 1) {
-      $this->getEventDispatcher()->dispatch(new TfaDisabledEvent($uid));
+    // Removing user data when TFA is enabled should send the disabled event. If
+    // the key is null, or specifically where the status is stored, TFA might be
+    // getting disabled.
+    if (!$key || $key === 'tfa_user_settings') {
+      $existing = $this->tfaGetTfaData($uid);
+      $original_status = $existing['status'] ?? 0;
+      if ((int)$original_status === 1) {
+        $this->getEventDispatcher()->dispatch(new TfaDisabledEvent($uid));
+      }
     }
 
     $this->userData->delete($module, $uid, $key);

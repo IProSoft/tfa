@@ -11,6 +11,7 @@ use Drupal\user\UserDataInterface;
 use Drush\Exceptions\UserAbortException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Provides management of tokens via Drush.
@@ -31,12 +32,15 @@ final class TfaTokenManagement {
    *   The entity manager .
    * @param \Psr\Log\LoggerInterface $logger
    *   The logger.channel.tfa service.
+   * @param \Symfony\Component\EventDispatcher\EventDispatcherInterface $eventDispatcher
+   *   The event dispatcher service.
    */
   public function __construct(
     protected MailManagerInterface $mailManager,
     protected UserDataInterface $userData,
     protected EntityTypeManagerInterface $entityTypeManager,
     protected LoggerInterface $logger,
+    protected EventDispatcherInterface $eventDispatcher,
   ) {
   }
 
@@ -95,6 +99,7 @@ final class TfaTokenManagement {
     }
 
     // Delete all user data.
+    $this->setEventDispatcher($this->eventDispatcher);
     $this->deleteUserData('tfa', NULL, (int) $uid);
 
     $this->logger->notice(

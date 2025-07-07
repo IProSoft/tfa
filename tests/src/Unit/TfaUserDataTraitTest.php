@@ -10,12 +10,8 @@ use Drupal\Core\Routing\UrlGeneratorInterface;
 use Drupal\Tests\UnitTestCase;
 use Drupal\tfa\Event\TfaDisabledEvent;
 use Drupal\tfa\Event\TfaEnabledEvent;
-use Drupal\tfa\Plugin\TfaLoginInterface;
-use Drupal\tfa\Plugin\TfaValidationInterface;
-use Drupal\tfa\TfaLoginContext;
-use Drupal\tfa\TfaPluginManager;
+use Drupal\tfa\TfaUserDataTrait;
 use Drupal\user\UserDataInterface;
-use Drupal\user\UserInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
@@ -25,6 +21,7 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
  * @group tfa
  */
 class TfaUserDataTraitTest extends UnitTestCase {
+  use TfaUserDataTrait;
 
   /**
    * The user storage.
@@ -53,13 +50,6 @@ class TfaUserDataTraitTest extends UnitTestCase {
    * @var \Drupal\user\UserInterface&\PHPUnit\Framework\MockObject\MockObject
    */
   protected $user;
-
-  /**
-   * User data service.
-   *
-   * @var \Drupal\user\UserDataInterface&\PHPUnit\Framework\MockObject\MockObject
-   */
-  protected $userData;
 
   /**
    * The logger channel mock.
@@ -102,55 +92,15 @@ class TfaUserDataTraitTest extends UnitTestCase {
   protected function setUp(): void {
     parent::setUp();
 
-    // Setup default mocked services. These can be overridden by
-    // re-instantiating them as needed prior to calling ::getFixture().
-    $this->isValidationPluginReady = FALSE;
-    $validation_plugin = $this->createMock(TfaValidationInterface::class);
-    $validation_plugin->method('ready')->willReturnReference($this->isValidationPluginReady);
-    $login_plugin = $this->createMock(TfaLoginInterface::class);
-    $this->tfaPluginManager = $this->createMock(TfaPluginManager::class);
-    $this->tfaPluginManager->method('getLoginDefinitions')->willReturn(['bar' => 'bar']);
-    $this->tfaPluginManager->method('createInstance')->willReturnMap(
-      [
-        ['foo', ['uid' => "3"], $validation_plugin],
-        ['bar', ['uid' => "3"], $login_plugin],
-      ],
-    );
-    $this->configFactory = $this->getConfigFactoryStub(['tfa.settings' => []]);
-
-    $this->user = $this->createMock(UserInterface::class);
-    $this->user->method('id')->willReturn("3");
-    $this->user->method('getAccountName')->willReturn('tfa_user');
-
     $this->userData = $this->createMock(UserDataInterface::class);
-    $this->messengerMock = $this->createMock(MessengerInterface::class);
-    $this->loggerChannelMock = $this->createMock(LoggerChannelInterface::class);
-    $this->urlGeneratorMock = $this->createMock(UrlGeneratorInterface::class);
     $this->eventDispatcherMock = $this->createMock(EventDispatcherInterface::class);
+    $this->setEventDispatcher($this->eventDispatcherMock);
 
+    $time_mock = $this->createMock(TimeInterface::class);
+    $time_mock->method('getRequestTime')->willReturn('1600000000');
     $container = new ContainerBuilder();
+    $container->set('datetime.time', $time_mock);
     \Drupal::setContainer($container);
-  }
-
-  /**
-   * Helper method to instantiate the test fixture.
-   *
-   * @return \Drupal\tfa\TfaLoginContext
-   *   TFA context.
-   */
-  protected function getFixture(): TfaLoginContext {
-    // Use simple anonymous class to add the TfaLoginContextTrait.
-    return new TfaLoginContext(
-      $this->user,
-      $this->tfaPluginManager,
-      $this->configFactory,
-      $this->userData,
-      $this->getStringTranslationStub(),
-      $this->messengerMock,
-      $this->loggerChannelMock,
-      $this->urlGeneratorMock,
-      $this->eventDispatcherMock,
-    );
   }
 
   /**
@@ -158,11 +108,6 @@ class TfaUserDataTraitTest extends UnitTestCase {
    * @covers \Drupal\tfa\Event\TfaEnabledEvent
    */
   public function testTfaEnabledEvent(): void {
-    $time_mock = $this->createMock(TimeInterface::class);
-    $time_mock->method('getRequestTime')->willReturn('1600000000');
-    $container = \Drupal::getContainer();
-    $container->set('datetime.time', $time_mock);
-
     $uid = 3;
     $new_data = [
       'status' => TRUE,
@@ -185,9 +130,7 @@ class TfaUserDataTraitTest extends UnitTestCase {
         return TRUE;
       }));
 
-    $fixture = $this->getFixture();
-    $fixture->setEventDispatcher($this->eventDispatcherMock);
-    $fixture->tfaSaveTfaData($uid, $new_data);
+    $this->tfaSaveTfaData($uid, $new_data);
   }
 
   /**
@@ -195,11 +138,6 @@ class TfaUserDataTraitTest extends UnitTestCase {
    * @covers \Drupal\tfa\Event\TfaDisabledEvent
    */
   public function testTfaDisabledEvent(): void {
-    $time_mock = $this->createMock(TimeInterface::class);
-    $time_mock->method('getRequestTime')->willReturn('1600000000');
-    $container = \Drupal::getContainer();
-    $container->set('datetime.time', $time_mock);
-
     $uid = 3;
     $new_data = [
       'status' => FALSE,
@@ -222,20 +160,13 @@ class TfaUserDataTraitTest extends UnitTestCase {
         return TRUE;
       }));
 
-    $fixture = $this->getFixture();
-    $fixture->setEventDispatcher($this->eventDispatcherMock);
-    $fixture->tfaSaveTfaData($uid, $new_data);
+    $this->tfaSaveTfaData($uid, $new_data);
   }
 
   /**
    * @covers ::tfaSaveTfaData
    */
   public function testTfaEventNotDispatchedWhenStatusIsUnchanged(): void {
-    $time_mock = $this->createMock(TimeInterface::class);
-    $time_mock->method('getRequestTime')->willReturn('1600000000');
-    $container = \Drupal::getContainer();
-    $container->set('datetime.time', $time_mock);
-
     $uid = 3;
     $new_data = [
       'status' => TRUE,
@@ -255,9 +186,71 @@ class TfaUserDataTraitTest extends UnitTestCase {
       ->expects($this->never())
       ->method('dispatch');
 
-    $fixture = $this->getFixture();
-    $fixture->setEventDispatcher($this->eventDispatcherMock);
-    $fixture->tfaSaveTfaData($uid, $new_data);
+    $this->tfaSaveTfaData($uid, $new_data);
+  }
+
+  /**
+   * @covers ::deleteUserData
+   */
+  public function testTfaEnabledEventDispatchedDeleteUserData(): void {
+    $uid = 3;
+
+    // Switch from enabled to deleting user data should result in disabled
+    // event.
+    $this->userData->method('get')->willReturn(['status' => TRUE]);
+    $this->eventDispatcherMock
+      ->expects($this->once())
+      ->method('dispatch')
+      ->with($this->callback(function (TfaDisabledEvent $event) use ($uid) {
+        $this->assertEquals($uid, $event->getUserId());
+        return TRUE;
+      }));
+    $this->deleteUserData('tfa', 'tfa_user_settings', $uid);
+  }
+
+  /**
+   * @covers ::deleteUserData
+   */
+  public function testTfaDisabledEventNotDispatchedDeleteUserData(): void {
+    $uid = 3;
+
+    // Switch from disabled to deleting user data should result in no event.
+    $this->userData->method('get')->willReturn(['status' => FALSE]);
+    $this->eventDispatcherMock
+      ->expects($this->never())
+      ->method('dispatch');
+    $this->deleteUserData('tfa', 'tfa_user_settings', $uid);
+  }
+
+  /**
+   * @covers ::deleteUserData
+   */
+  public function testTfaEventDispatchedDeleteAllUserData(): void {
+    $uid = 3;
+
+    // Deleting all data should result in disabled event.
+    $this->userData->method('get')->willReturn(['status' => TRUE]);
+    $this->eventDispatcherMock
+      ->expects($this->once())
+      ->method('dispatch')
+      ->with($this->callback(function (TfaDisabledEvent $event) use ($uid) {
+        $this->assertEquals($uid, $event->getUserId());
+        return TRUE;
+      }));
+    $this->deleteUserData('tfa', NULL, $uid);
+  }
+
+  /**
+   * @covers ::deleteUserData
+   */
+  public function testTfaEventNotDispatchedDeleteDifferentUserData(): void {
+    $uid = 3;
+
+    // Deleting other data should not result in a disabled event.
+    $this->eventDispatcherMock
+      ->expects($this->never())
+      ->method('dispatch');
+    $this->deleteUserData('tfa', 'tfa_another_data', $uid);
   }
 
 }

@@ -75,6 +75,14 @@ trait TfaUserDataTrait {
    *   The user id.
    */
   protected function deleteUserData(string $module, ?string $key, int $uid): void {
+
+    // Removing user data when TFA is enabled should send the disabled event.
+    $existing = $this->tfaGetTfaData($uid);
+    $original_status = $existing['status'] ?? 0;
+    if ((int) $original_status === 1) {
+      $this->getEventDispatcher()->dispatch(new TfaDisabledEvent($uid));
+    }
+
     $this->userData->delete($module, $uid, $key);
   }
 
@@ -82,7 +90,9 @@ trait TfaUserDataTrait {
    * Save TFA data for an account.
    *
    * The data like status of tfa, timestamp of last activation
-   * or deactivation etc. is stored here.
+   * or deactivation etc. is stored here. Note that
+   * <code>setEventDispatcher()</code> should be called first if there is a
+   * chance of status change.
    *
    * @param int $uid
    *   The user id.
@@ -166,9 +176,6 @@ trait TfaUserDataTrait {
    *   The event dispatcher.
    */
   protected function getEventDispatcher(): EventDispatcherInterface {
-    if (!isset($this->eventDispatcher)) {
-      $this->eventDispatcher = \Drupal::service('event_dispatcher');
-    }
     return $this->eventDispatcher;
   }
 

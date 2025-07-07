@@ -321,3 +321,10 @@ function tfa_update_8013(): void {
     ->clear('trust_cookie_name')
     ->save();
 }
+
+/**
+ * Ensure new dependencies for services are injected.
+ */
+function tfa_update_8014(): void {
+  // Empty update hook to clear cache for new injected dependencies.
+}

@@ -151,6 +151,7 @@ class TfaContextTest extends UnitTestCase {
       $this->messengerMock,
       $this->loggerChannelMock,
       $this->urlGeneratorMock,
+      $this->eventDispatcherMock,
     );
   }
 

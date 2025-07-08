@@ -117,6 +117,8 @@ trait TfaUserDataTrait {
       $validation_skipped = $data['validation_skipped'] ?? 0;
     }
 
+    // Default the status to 0.
+    $status = 0;
     if (!empty($existing['data'])) {
       $tfa_data = $existing['data'];
     }
@@ -129,9 +131,17 @@ trait TfaUserDataTrait {
       $tfa_data['plugins'][$data['plugins']] = $data['plugins'];
     }
 
-    $status = 1;
+    // If there is at least 1 plugin enabled, status should be 1.
+    if (!empty($tfa_data['plugins']) && !empty(array_filter($tfa_data['plugins']))) {
+      $status = 1;
+    }
+
+    // If the status is being explicitly disabled in the data passed, we are
+    // removing the plugins and should reset the status back to 0 for disabled.
     if (isset($data['status']) && $data['status'] === FALSE) {
-      $tfa_data = [];
+      $tfa_data = [
+        'plugins' => [],
+      ];
       $status = 0;
     }
 

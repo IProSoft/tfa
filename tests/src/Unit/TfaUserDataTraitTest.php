@@ -113,6 +113,7 @@ class TfaUserDataTraitTest extends UnitTestCase {
     $uid = 3;
     $new_data = [
       'status' => TRUE,
+      'plugins' => 'foo',
     ];
     // Simulate changing status from disabled to enabled.
     $existing_data = [

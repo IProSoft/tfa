@@ -183,6 +183,11 @@ trait TfaUserDataTrait {
    *   The event dispatcher.
    */
   protected function getEventDispatcher(): EventDispatcherInterface {
+    // @todo Remove once https://www.drupal.org/project/tfa/issues/3534600 is
+    // resolved.
+    if (!isset($this->eventDispatcher)) {
+      $this->eventDispatcher = \Drupal::service('event_dispatcher');
+    }
     return $this->eventDispatcher;
   }
 

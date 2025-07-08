@@ -18,7 +18,6 @@ use Drupal\user\UserDataInterface;
 use Drupal\user\UserInterface;
 use PHPUnit\Framework\Constraint\Constraint;
 use PHPUnit\Framework\MockObject\MockObject;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
  * @coversDefaultClass \Drupal\tfa\TfaLoginContext
@@ -84,13 +83,6 @@ class TfaContextTest extends UnitTestCase {
   protected MessengerInterface&MockObject $messengerMock;
 
   /**
-   * The event dispatcher mock.
-   *
-   * @var \Symfony\Component\EventDispatcher\EventDispatcherInterface&\PHPUnit\Framework\MockObject\MockObject
-   */
-  protected EventDispatcherInterface $eventDispatcherMock;
-
-  /**
    * Value that the validation plugin mock will return for ready().
    *
    * @var bool
@@ -127,7 +119,6 @@ class TfaContextTest extends UnitTestCase {
     $this->messengerMock = $this->createMock(MessengerInterface::class);
     $this->loggerChannelMock = $this->createMock(LoggerChannelInterface::class);
     $this->urlGeneratorMock = $this->createMock(UrlGeneratorInterface::class);
-    $this->eventDispatcherMock = $this->createMock(EventDispatcherInterface::class);
   }
 
   /**
@@ -147,7 +138,6 @@ class TfaContextTest extends UnitTestCase {
       $this->messengerMock,
       $this->loggerChannelMock,
       $this->urlGeneratorMock,
-      $this->eventDispatcherMock,
     );
   }
 
@@ -420,7 +410,6 @@ class TfaContextTest extends UnitTestCase {
 
     $this->userData = $this->createMock(UserDataInterface::class);
     $this->userData->method('get')->with('tfa', 3, 'tfa_user_settings')->willReturn([
-      'status' => 1,
       'saved' => FALSE,
       'data' => ['plugins' => ['foo' => 'foo']],
       'validation_skipped' => $skips_used,

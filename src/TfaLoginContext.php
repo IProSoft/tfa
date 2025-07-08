@@ -14,7 +14,6 @@ use Drupal\Core\StringTranslation\TranslationInterface;
 use Drupal\Core\Url;
 use Drupal\user\UserDataInterface;
 use Drupal\user\UserInterface;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Provide context for the current login attempt.
@@ -41,7 +40,6 @@ class TfaLoginContext {
     protected MessengerInterface $messenger,
     protected LoggerChannelInterface $loggerChannel,
     protected UrlGeneratorInterface $urlGenerator,
-    protected EventDispatcherInterface $eventDispatcher,
   ) {
     $this->setStringTranslation($translation);
   }
@@ -154,7 +152,6 @@ class TfaLoginContext {
     $user_tfa_data = $this->tfaGetTfaData((int) $this->user->id());
     $validation_skipped = $user_tfa_data['validation_skipped'] ?? 0;
     $user_tfa_data['validation_skipped'] = $validation_skipped + 1;
-    $this->setEventDispatcher($this->eventDispatcher);
     $this->tfaSaveTfaData((int) $this->user->id(), $user_tfa_data);
   }
 

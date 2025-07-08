@@ -1,7 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\Tests\tfa\Unit;
 
+use Drupal\Core\StringTranslation\TranslationInterface;
+use PHPUnit\Framework\Assert;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Plugin\Exception\PluginException;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
@@ -430,20 +434,20 @@ class TfaContextTest extends UnitTestCase {
   /**
    * Provider for canLoginWithoutTfa().
    */
-  public function providerCanLoginWithoutTfa() : \Generator {
+  public static function providerCanLoginWithoutTfa() : \Generator {
 
     yield 'All skips remaining, can setup own TFA.' => [
       'expected_result' => TRUE,
       'has_permission_setup_own_tfa' => TRUE,
       'skips_used' => 0,
-      'message_constraint' => $this->equalTo(
+      'message_constraint' => Assert::equalTo(
         new PluralTranslatableMarkup(
           2,
           'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempt left. After this you will be unable to login.',
           'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempts left. After this you will be unable to login.',
           ['@remaining' => 2, '@link' => '/user/3/security/tfa'],
           [],
-          $this->getStringTranslationStub(),
+          UnitTestCase::createStub(TranslationInterface::class)
         )
       ),
     ];
@@ -452,7 +456,7 @@ class TfaContextTest extends UnitTestCase {
       'expected_result' => FALSE,
       'has_permission_setup_own_tfa' => TRUE,
       'skips_used' => 0,
-      'message_constraint' => $this->stringContains('help text here'),
+      'message_constraint' => Assert::stringContains('help text here'),
       'setupFunction' => function (self $context) {
         $context->isValidationPluginReady = TRUE;
       },
@@ -462,14 +466,14 @@ class TfaContextTest extends UnitTestCase {
       'expected_result' => TRUE,
       'has_permission_setup_own_tfa' => TRUE,
       'skips_used' => 1,
-      'message_constraint' => $this->equalTo(
+      'message_constraint' => Assert::equalTo(
         new PluralTranslatableMarkup(
           1,
           'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempt left. After this you will be unable to login.',
           'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempts left. After this you will be unable to login.',
           ['@remaining' => 1, '@link' => '/user/3/security/tfa'],
           [],
-          $this->getStringTranslationStub(),
+          UnitTestCase::createStub(TranslationInterface::class),
         )
       ),
     ];
@@ -478,14 +482,14 @@ class TfaContextTest extends UnitTestCase {
       'expected_result' => TRUE,
       'has_permission_setup_own_tfa' => TRUE,
       'skips_used' => 2,
-      'message_constraint' => $this->equalTo(
+      'message_constraint' => Assert::equalTo(
         new PluralTranslatableMarkup(
           0,
           'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempt left. After this you will be unable to login.',
           'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempts left. After this you will be unable to login.',
           ['@remaining' => 0, '@link' => '/user/3/security/tfa'],
           [],
-          $this->getStringTranslationStub(),
+          UnitTestCase::createStub(TranslationInterface::class)
         )
       ),
     ];
@@ -494,14 +498,14 @@ class TfaContextTest extends UnitTestCase {
       'expected_result' => TRUE,
       'has_permission_setup_own_tfa' => FALSE,
       'skips_used' => 1,
-      'message_constraint' => $this->equalTo(
+      'message_constraint' => Assert::equalTo(
         new PluralTranslatableMarkup(
           1,
           'You are required to setup two-factor authentication however your account does not have the necessary permissions. Please contact an administrator. You have @remaining attempt left. After this you will be unable to login.',
           'You are required to setup two-factor authentication however your account does not have the necessary permissions. Please contact an administrator. You have @remaining attempts left. After this you will be unable to login.',
           ['@remaining' => 1],
           [],
-          $this->getStringTranslationStub(),
+          UnitTestCase::createStub(TranslationInterface::class)
         )
       ),
     ];
@@ -510,14 +514,14 @@ class TfaContextTest extends UnitTestCase {
       'expected_result' => TRUE,
       'has_permission_setup_own_tfa' => FALSE,
       'skips_used' => 2,
-      'message_constraint' => $this->equalTo(
+      'message_constraint' => Assert::equalTo(
         new PluralTranslatableMarkup(
           0,
           'You are required to setup two-factor authentication however your account does not have the necessary permissions. Please contact an administrator. You have @remaining attempt left. After this you will be unable to login.',
           'You are required to setup two-factor authentication however your account does not have the necessary permissions. Please contact an administrator. You have @remaining attempts left. After this you will be unable to login.',
           ['@remaining' => 0],
           [],
-          $this->getStringTranslationStub(),
+          UnitTestCase::createStub(TranslationInterface::class)
         )
       ),
     ];
@@ -526,7 +530,7 @@ class TfaContextTest extends UnitTestCase {
       'expected_result' => FALSE,
       'has_permission_setup_own_tfa' => TRUE,
       'skips_used' => 3,
-      'message_constraint' => $this->stringContains('help text here'),
+      'message_constraint' => Assert::stringContains('help text here'),
     ];
 
   }

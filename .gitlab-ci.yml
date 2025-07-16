@@ -61,7 +61,7 @@ variables:
 composer:
   extends: .composer-local
   variables:
-    DRUPAL_CORE: "$CORE_STABLE"
+    DRUPAL_CORE: "$CORE_PREVIOUS_MAJOR"
 
 ################
 # Add PHPStan validation.

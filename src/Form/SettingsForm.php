@@ -180,6 +180,14 @@ class SettingsForm extends ConfigFormBase {
       ],
     ];
 
+    $form['tfa_forced'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Force TFA setup'),
+      '#default_value' => $config->get('forced'),
+      '#description' => $this->t('Force TFA setup on login, redirect user to TFA overview page.'),
+      '#states' => $enabled_state,
+    ];
+
     /** @var \Drupal\user\RoleStorageInterface $role_storage */
     $role_storage = $this->entityTypeManager->getStorage('user_role');
     /** @var \Drupal\user\RoleInterface[] $roles */
@@ -521,6 +529,7 @@ class SettingsForm extends ConfigFormBase {
     $login_plugins = $form_state->getValue('tfa_login') ?: [];
     $this->config('tfa.settings')
       ->set('enabled', $form_state->getValue('tfa_enabled'))
+      ->set('forced', $form_state->getValue('tfa_forced'))
       ->set('required_roles', $form_state->getValue('tfa_required_roles'))
       ->set('send_plugins', array_filter($send_plugins))
       ->set('login_plugins', array_filter($login_plugins))

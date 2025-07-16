@@ -157,6 +157,17 @@ trait TfaLoginContextTrait {
   }
 
   /**
+   * Should we force TFA setup?
+   *
+   * @return bool
+   *   TRUE if TFA is enabled and there are no remaining skips left.
+   */
+  public function forceTFASetup(): bool {
+    return !$this->isTfaDisabled()
+      && $this->tfaSettings->get('forced');
+  }
+
+  /**
    * Remaining number of allowed logins without setting up TFA.
    *
    * @return int|false
@@ -238,6 +249,11 @@ trait TfaLoginContextTrait {
    *   otherwise return false.
    */
   public function canLoginWithoutTfa(LoggerInterface $logger) {
+    if ($this->forceTFASetup()) {
+      $this->doUserLogin();
+      return;
+    }
+
     $user = $this->getUser();
 
     // Users that have configured a TFA method should not be allowed to skip.

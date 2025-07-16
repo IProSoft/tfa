@@ -162,7 +162,7 @@ trait TfaLoginContextTrait {
    * @return bool
    *   TRUE if TFA is enabled and there are no remaining skips left.
    */
-  public function forceTFASetup(): bool {
+  public function forceTfaSetup(): bool {
     return !$this->isTfaDisabled()
       && $this->tfaSettings->get('forced');
   }
@@ -249,9 +249,8 @@ trait TfaLoginContextTrait {
    *   otherwise return false.
    */
   public function canLoginWithoutTfa(LoggerInterface $logger) {
-    if ($this->forceTFASetup()) {
-      $this->doUserLogin();
-      return;
+    if ($this->forceTfaSetup()) {
+      return TRUE;
     }
 
     $user = $this->getUser();

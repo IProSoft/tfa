@@ -197,6 +197,7 @@ class TfaOverviewForm extends FormBase {
           }
         }
       }
+
       if (!$config->get('forced')) {
         $output['validation_skip_status'] = [
           '#type'   => 'markup',

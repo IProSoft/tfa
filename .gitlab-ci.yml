@@ -26,8 +26,7 @@ include:
 # Docs at https://git.drupalcode.org/project/gitlab_templates/-/blob/1.0.x/includes/include.drupalci.variables.yml
 ################
 variables:
-  DRUPAL_CORE:
-    value: "$CORE_PREVIOUS_STABLE"
+  DRUPAL_CORE: "$CORE_PREVIOUS_STABLE"
   _TARGET_PHP:
     value: "$CORE_PHP_MAX"
   # Collect code coverage data.

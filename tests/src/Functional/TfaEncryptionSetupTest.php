@@ -93,7 +93,7 @@ final class TfaEncryptionSetupTest extends TfaTestBase {
    * @return array[]
    *   Data for testing.
    */
-  public function providerEncryptionOnSetup(): array {
+  public static function providerEncryptionOnSetup(): array {
     return [
       'failure' => [
         FailingEncryption::PLUGIN_ID,

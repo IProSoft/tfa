@@ -502,7 +502,7 @@ final class TfaOneTimeLoginEventSubscriberTest extends UnitTestCase {
    *     string $link_hash,
    *     string $expected_messenger_error
    */
-  public function providerTestLinkValidationLogic(): \Generator {
+  public static function providerTestLinkValidationLogic(): \Generator {
 
     yield 'Link valid, redirect to entry page' => [
       FALSE,

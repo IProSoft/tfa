@@ -262,7 +262,7 @@ final class TfaHotpTest extends UnitTestCase {
    * @return \Generator
    *   The test data.
    */
-  public function providerValidate(): \Generator {
+  public static function providerValidate(): \Generator {
 
     yield 'Successful validation' => [
       'expected_result' => TRUE,

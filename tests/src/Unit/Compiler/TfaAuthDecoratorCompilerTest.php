@@ -136,7 +136,7 @@ class TfaAuthDecoratorCompilerTest extends UnitTestCase {
       ['cookie', 'http_basic'],
       50,
       function (self $context) {
-        $context->containerBuilderMock->expects(self::never())->method('addDefinitions');
+        $context->containerBuilderMock->expects($context->never())->method('addDefinitions');
       },
     ];
 
@@ -145,7 +145,7 @@ class TfaAuthDecoratorCompilerTest extends UnitTestCase {
       50,
       function (self $context) {
         $context->containerBuilderMock
-          ->expects(self::once())
+          ->expects($context->once())
           ->method('addDefinitions')
           ->with(
             self::equalTo(

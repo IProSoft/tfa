@@ -147,7 +147,7 @@ class McryptAES128Encryption extends EncryptionMethodBase implements EncryptionM
    * @return array
    *   An array of error messages, providing info on missing dependencies.
    */
-  public function checkDependencies($text = NULL, $key = NULL) {
+  public function checkDependencies(?string $text = NULL, ?string $key = NULL) {
     $errors = [];
 
     if (!extension_loaded('openssl') && !extension_loaded('mcrypt')) {

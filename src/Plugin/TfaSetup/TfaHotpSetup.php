@@ -65,10 +65,14 @@ class TfaHotpSetup extends TfaHotpValidation implements TfaSetupInterface {
       $items[] = Link::fromTextAndUrl($item, Url::fromUri($link, ['attributes' => ['target' => '_blank']]));
     }
 
+    $form['title'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'h2',
+      '#value' => $this->t('Install authentication code application on your mobile or desktop device:'),
+    ];
     $form['apps'] = [
       '#theme' => 'item_list',
       '#items' => $items,
-      '#title' => $this->t('Install authentication code application on your mobile or desktop device:'),
     ];
     $form['info'] = [
       '#type' => 'html_tag',

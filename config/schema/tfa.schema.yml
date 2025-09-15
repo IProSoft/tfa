@@ -5,6 +5,9 @@ tfa.settings:
     enabled:
       type: boolean
       label: 'TFA enabled'
+    forced:
+      type: boolean
+      label: 'Force required roles to setup when on last validation skip'
     required_roles:
       type: sequence
       label: 'Roles required to setup TFA'

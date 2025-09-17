@@ -168,7 +168,7 @@ class TfaHotpValidation extends TfaBasePlugin implements TfaValidationInterface,
       '#title' => $this->t('Application verification code'),
       '#description' => $message,
       '#required'  => TRUE,
-      '#attributes' => ['autocomplete' => 'off'],
+      '#attributes' => ['autocomplete' => 'one-time-code'],
     ];
 
     $form['actions']['#type'] = 'actions';

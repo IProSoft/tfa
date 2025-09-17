@@ -170,7 +170,7 @@ class TfaTotpValidation extends TfaBasePlugin implements TfaValidationInterface,
       '#description' => $message,
       '#required'  => TRUE,
       '#attributes' => [
-        'autocomplete' => 'off',
+        'autocomplete' => 'one-time-code',
         'autofocus' => 'autofocus',
       ],
     ];

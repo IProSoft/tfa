@@ -214,7 +214,7 @@ final class TfaUserSetEventSubscriberWarningTest extends UnitTestCase {
   }
 
   /**
-   * Execute \_tfa_user_set_validation(),test and return a copy of the result.
+   * Execute \_tfa_user_set_validation(), test and return a copy of the result.
    */
   private function validateSubscriberMessage(int $expected_severity, ?string $expected_message = NULL): array {
     $validation = _tfa_user_set_validation();

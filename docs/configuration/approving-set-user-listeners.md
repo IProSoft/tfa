@@ -1,17 +1,17 @@
 # Approving AccountEvents::SET_USER subscribers operating prior to TFA
 
 ## Background
-The ```TfaUserSetSubscriber``` is a 'security critical' event subscriber that providers final defense for enforcement of authorization with TFA.
+The ```TfaUserSetSubscriber``` is a 'security critical' event subscriber that provides final defense for enforcement of authorization with TFA.
 
 More details of the subscriber operations are available in [AccountEvents::SET_USER event protection](../technical/set-user-protection.md)
 
 ## Status reports
-To provide site owners feedback of the proper operations of the ```TFAUserSetSubscriber``` the priority of listeners is validated as part of Drupal Core Status Reports (```admin/reports/status```)
+To provide site owners feedback of the proper operations of the ```TfaUserSetSubscriber``` the priority of listeners is validated as part of Drupal Core Status Reports (```admin/reports/status```)
 
 TFA will report listener callbacks that operate with a priority higher than ```TfaUserSetSubscriber```.
 
 ## Exempting a subscriber from error reporting
-:warning: Exempting a subscriber could allow users to login without completing two-factor validation.
+:warning: Subscribers operating prior to TFA may allow users to login without completing two-factor validation.
 
 ### Evaluations prior to approving a subscriber
 Site owners should validate that an event subscriber meets the following conditions:

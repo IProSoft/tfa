@@ -49,6 +49,9 @@ function tfa_requirements(string $phase): array {
       $requirements['tfa_libraries']['description'] = t("Please install the 'spomky-labs/otphp' library via composer. See the module README for instructions.");
     }
   }
+
+  $requirements += _tfa_user_set_validation();
+
   return $requirements;
 }
 

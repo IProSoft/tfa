@@ -805,7 +805,7 @@ parameters:
 
 		-
 			message: "#^Access to an undefined property Drupal\\\\user\\\\UserInterface\\:\\:\\$passRaw\\.$#"
-			count: 4
+			count: 3
 			path: tests/src/Functional/TfaRecoveryCodePluginTest.php
 
 		-

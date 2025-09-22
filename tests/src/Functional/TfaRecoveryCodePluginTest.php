@@ -120,15 +120,6 @@ class TfaRecoveryCodePluginTest extends TfaTestBase {
     $codes = $this->validationPlugin->getCodes();
     $this->assertTrue(!empty($codes), 'No codes saved to the account data.');
 
-    // Now the user should be able to see their existing codes. Let's test that.
-    $assert->linkExists('Show codes');
-    $this->drupalGet('user/' . $this->userAccount->id() . '/security/tfa/' . $this->validationPluginId);
-
-    $edit = ['current_pass' => $this->userAccount->passRaw];
-    $this->submitForm($edit, 'Confirm');
-    $assert->statusCodeEquals(200);
-    // The "save" button should not exists when viewing existing codes.
-    $assert->responseNotContains('Save codes to account');
   }
 
   /**

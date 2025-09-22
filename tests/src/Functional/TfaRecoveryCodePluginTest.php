@@ -140,7 +140,21 @@ class TfaRecoveryCodePluginTest extends TfaTestBase {
     $assert = $this->assertSession();
 
     $codes = $this->validationPlugin->generateCodes();
-    $this->validationPlugin->storeCodes($codes);
+
+    $hashed_codes = [];
+    // Hash each code.
+    array_walk($codes, function (&$v, $k) use (&$hashed_codes) {
+      if (!is_string($v)) {
+        unset($v);
+        return;
+      }
+      $trimmed_code = str_replace(' ', '', $v);
+      $salt = random_bytes(16);
+      $hash = hash_pbkdf2(TfaRecoveryCode::ALGO, $trimmed_code, $salt, TfaRecoveryCode::KDF_ROUNDS);
+      $hashed_codes[] = sprintf('pbkdf2:%s:%s:%s:%s', TfaRecoveryCode::ALGO, TfaRecoveryCode::KDF_ROUNDS, base64_encode($salt), $hash);
+    });
+
+    $this->validationPlugin->storeCodes($hashed_codes);
     $this->drupalLogout();
 
     // Password form.

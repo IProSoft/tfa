@@ -5,6 +5,8 @@
  * Hook_post_update_NAME functions for tfa module.
  */
 
+use Drupal\tfa\Plugin\Tfa\TfaRecoveryCode;
+
 /**
  * Redirect users to TFA setup page default to disabled.
  */
@@ -174,6 +176,82 @@ function tfa_post_update_convert_totp_from_accepted_codes(array &$sandbox): void
     // max time future time skew.
     $time_slice = (int) (floor($most_recent_accepted_timestamp / 30) + $time_skew);
     $user_data_service->set('tfa', (int) $uid, 'tfa_totp_time_window', $time_slice);
+  }
+
+  $sandbox['progress_message'] = "Processed record {$sandbox['current']} of {$sandbox['total']}";
+
+  if ($sandbox['current'] >= $sandbox['total']) {
+    $sandbox['#finished'] = 1;
+  }
+  else {
+    $sandbox['#finished'] = ($sandbox['current'] / $sandbox['total']);
+  }
+}
+
+/**
+ * Convert Recovery Code to use one-way hashing.
+ */
+function tfa_post_update_hash_all_existing_recovery_codes(array &$sandbox): void {
+  if (!isset($sandbox['total'])) {
+    $uids = \Drupal::entityQuery('user')
+      ->accessCheck(FALSE)
+      ->execute();
+    $sandbox['total'] = count($uids);
+    $sandbox['current'] = 0;
+
+    if (empty($sandbox['total'])) {
+      $sandbox['#finished'] = 1;
+      return;
+    }
+  }
+
+  $users_per_batch = 25;
+  $uids = \Drupal::entityQuery('user')
+    ->accessCheck(FALSE)
+    ->range($sandbox['current'], $users_per_batch)
+    ->execute();
+  if (empty($uids)) {
+    $sandbox['#finished'] = 1;
+    return;
+  }
+
+  $encryption_profile_name = \Drupal::config('tfa.settings')->get('encryption');
+  if (!is_string($encryption_profile_name)) {
+    throw new \InvalidArgumentException('Encryption profile name must be a string');
+  }
+
+  $encryption_profile = \Drupal::service('encrypt.encryption_profile.manager')->getEncryptionProfile($encryption_profile_name);
+  if ($encryption_profile == NULL) {
+    throw new \InvalidArgumentException('Encryption profile name is not a valid profile');
+  }
+
+  /** @var \Drupal\user\UserDataInterface $user_data_service */
+  $user_data_service = \Drupal::service('user.data');
+  $encrypt_service = Drupal::service('encryption');
+
+  foreach ($uids as $uid) {
+    $sandbox['current']++;
+    $recovery_codes = $user_data_service->get('tfa', (int) $uid, 'tfa_recovery_code');
+    if (!is_array($recovery_codes) || empty($recovery_codes)) {
+      // User has no recovery_code data.
+      continue;
+    }
+
+    // Decrypt the recovery codes.
+    array_walk($recovery_codes, function (&$v, $k) use ($encryption_profile, $encrypt_service) {
+      $decrypted_code = $encrypt_service->decrypt($v, $encryption_profile);
+      // Skip if code has already been migrated.
+      if (str_starts_with($decrypted_code, 'pbkdf2')) {
+        return;
+      }
+      $decrypted_code = str_replace(' ', '', $decrypted_code);
+      $salt = random_bytes(16);
+      $hash = hash_pbkdf2(TfaRecoveryCode::ALGO, $decrypted_code, $salt, TfaRecoveryCode::KDF_ROUNDS);
+      $entry = sprintf('pbkdf2:%s:%s:%s:%s', TfaRecoveryCode::ALGO, TfaRecoveryCode::KDF_ROUNDS, base64_encode($salt), $hash);
+      $v = $encrypt_service->encrypt($entry, $encryption_profile);
+    });
+
+    $user_data_service->set('tfa', (int) $uid, 'tfa_recovery_code', $recovery_codes);
   }
 
   $sandbox['progress_message'] = "Processed record {$sandbox['current']} of {$sandbox['total']}";

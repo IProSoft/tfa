@@ -137,11 +137,17 @@ class TfaRecoveryCodeTest extends UnitTestCase {
 
     // Fake some codes for user 3.
     $this->userData->method('get')->with('tfa', 3, 'tfa_recovery_code')
-      ->willReturn(['foo', 'bar']);
+      ->willReturn(['foo', 'bar', 'pbkdf2_encrypted']);
     $this->encryptionService->method('decrypt')->willReturnMap(
       [
         ['foo', $this->encryptionProfile, 'foo_decrypted'],
         ['bar', $this->encryptionProfile, 'bar_decrypted'],
+        [
+          'pbkdf2_encrypted',
+          $this->encryptionProfile,
+          /* cSpell:disable-next-line */
+          'pbkdf2:sha512:10000:namr6bl1xcNChOSXWgqCfw==:6999fc0f3b15a12eb86e9b18b290148db340969d90cccc4f9bc5f8069ccd64a87e65267566278399adb3118b5564a3d1c288058e98a5eb04213ab711bdc8e200',
+        ],
       ]
     );
     $this->tfaSettings = [
@@ -155,6 +161,8 @@ class TfaRecoveryCodeTest extends UnitTestCase {
     $this->assertEquals([
       'foo_decrypted',
       'bar_decrypted',
+      /* cSpell:disable-next-line */
+      'pbkdf2:sha512:10000:namr6bl1xcNChOSXWgqCfw==:6999fc0f3b15a12eb86e9b18b290148db340969d90cccc4f9bc5f8069ccd64a87e65267566278399adb3118b5564a3d1c288058e98a5eb04213ab711bdc8e200',
     ], $fixture->getCodes());
 
     // Validate with a bad code.
@@ -165,12 +173,29 @@ class TfaRecoveryCodeTest extends UnitTestCase {
     $this->assertFalse($fixture->validateForm([], $form_state));
     $this->assertCount(1, $fixture->getErrorMessages());
 
-    // Validate with a good code. This will remove the code and re-encrypt the
-    // remaining code 'bar_decrypted'.
-    $this->encryptionService->method('encrypt')->with('bar_decrypted', $this->encryptionProfile)->willReturn('bar');
-    $this->userData->expects($this->atLeastOnce())->method('set')->with('tfa', 3, 'tfa_recovery_code', [1 => 'bar']);
+    // Ensure a code that has not been rotated to pbkdf2 is not accepted.
+    $this->userData->expects($this->atLeastOnce())->method('delete')->with('tfa', 3, 'tfa_recovery_code');
     $fixture = $this->getFixture();
+    $form_state = new FormState();
     $form_state->setValues(['code' => 'foo_decrypted']);
+    $this->assertFalse($fixture->validateForm([], $form_state));
+    $this->assertCount(1, $fixture->getErrorMessages());
+
+    // Validate with a good code. This will remove the code and re-encrypt the
+    // remaining codes.
+    $this->encryptionService->method('encrypt')->willReturnMap(
+      [
+        ['bar_decrypted', $this->encryptionProfile, 'bar'],
+        ['foo_decrypted', $this->encryptionProfile, 'foo'],
+      ]
+    );
+    $this->userData
+      ->expects($this->atLeastOnce())
+      ->method('set')
+      ->with('tfa', 3, 'tfa_recovery_code', [0 => 'foo', 1 => 'bar']);
+
+    $fixture = $this->getFixture();
+    $form_state->setValues(['code' => '123456789']);
     $this->assertTrue($fixture->validateForm([], $form_state));
     $this->assertEmpty($fixture->getErrorMessages());
   }

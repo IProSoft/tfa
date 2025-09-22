@@ -384,11 +384,6 @@ parameters:
 			path: src/Plugin/Tfa/TfaRecoveryCode.php
 
 		-
-			message: "#^Parameter \\#1 \\$codes of method Drupal\\\\tfa\\\\Plugin\\\\Tfa\\\\TfaRecoveryCode\\:\\:storeCodes\\(\\) expects array, mixed given\\.$#"
-			count: 1
-			path: src/Plugin/Tfa/TfaRecoveryCode.php
-
-		-
 			message: "#^Parameter \\#1 \\$encryption_profile_id of method Drupal\\\\encrypt\\\\EncryptionProfileManagerInterface\\:\\:getEncryptionProfile\\(\\) expects string, mixed given\\.$#"
 			count: 1
 			path: src/Plugin/Tfa/TfaRecoveryCode.php

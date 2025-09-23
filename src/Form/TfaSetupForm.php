@@ -221,6 +221,10 @@ class TfaSetupForm extends FormBase {
 
       if (isset($storage['step_method'])) {
         $method = $storage['step_method'];
+
+        // Update the plugin in case of multi step.
+        $plugin = $this->findPlugin($method);
+        $setup_plugin_id = $plugin['setupPluginId'];
       }
 
       // Record methods progressed.
@@ -332,6 +336,7 @@ class TfaSetupForm extends FormBase {
       return;
     }
     elseif (!empty($storage['step_method'])) {
+      $messages = [];
       $method = $storage['step_method'];
       $skipped_method = FALSE;
 
@@ -345,12 +350,16 @@ class TfaSetupForm extends FormBase {
       if (!empty($storage[$method])) {
         // Trigger multi-step if in full setup.
         if (!empty($storage['full_setup'])) {
-          $this->tfaNextSetupStep($form_state, $method, $storage[$method], $skipped_method);
+          $messages = $this->tfaNextSetupStep($form_state, $method, $storage[$method], $skipped_method);
         }
 
         // Plugin form submit.
         $setup_class = $storage[$method];
         if (!$setup_class->submitForm($form, $form_state)) {
+          foreach ($messages as $message) {
+            $this->messenger()->addStatus($message);
+          }
+
           $this->messenger()->addError($this->t('There was an error during TFA setup. Your settings have not been saved.'));
           $form_state->setRedirect('tfa.overview', ['user' => $account->id()]);
           return;
@@ -361,8 +370,17 @@ class TfaSetupForm extends FormBase {
       if ($form_state->getRebuildInfo()) {
         return;
       }
-      // Else, setup complete and return to overview page.
-      $this->messenger()->addStatus($this->t('TFA setup complete.'));
+      // Else, setup complete and return to overview page. Output the messages
+      // from plugins and indicate setup is complete.
+      if ($messages) {
+        $messages[] = $this->t('TFA setup otherwise complete.');
+      }
+      else {
+        $messages[] = $this->t('TFA setup complete.');
+      }
+      foreach ($messages as $message) {
+        $this->messenger()->addStatus($message);
+      }
       $form_state->setRedirect('tfa.overview', ['user' => $account->id()]);
 
       // Log and notify if this was full setup.
@@ -412,21 +430,28 @@ class TfaSetupForm extends FormBase {
    *   The setup instance of the current step.
    * @param bool $skipped_step
    *   Whether the step was skipped.
+   *
+   * @return array
+   *   Potential messages to display.
    */
-  private function tfaNextSetupStep(FormStateInterface &$form_state, $this_step, TfaSetup $step_class, $skipped_step = FALSE) {
+  private function tfaNextSetupStep(FormStateInterface &$form_state, $this_step, TfaSetup $step_class, $skipped_step = FALSE): array {
+    $messages = [];
     $storage = $form_state->getStorage();
     // Remove this step from steps left.
     $storage['steps_left'] = array_diff($storage['steps_left'], [$this_step]);
     if (!empty($storage['steps_left'])) {
       // Contextual reporting.
       if ($output = $step_class->getSetupMessages()) {
-        $output = $skipped_step ? $output['skipped'] : $output['saved'];
+        $messages[] = $skipped_step ? $output['skipped'] : $output['saved'];
       }
       $count = count($storage['steps_left']);
-      $output .= ' ' . $this->formatPlural($count, 'One setup step remaining.', '@count TFA setup steps remain.', ['@count' => $count]);
-      if ($output) {
-        $this->messenger()->addStatus($output);
-      }
+      $messages[] = $this->formatPlural($count, 'One setup step remaining: @plugins', '@count TFA setup steps remain: @plugins', [
+        '@count' => $count,
+        '@plugins' => implode(", ", array_map(
+          fn ($step_id) => $this->findPlugin($step_id)['label'],
+          $storage['steps_left'],
+        )),
+      ]);
 
       // Set next step and mark form for rebuild.
       $next_step = array_shift($storage['steps_left']);
@@ -434,6 +459,8 @@ class TfaSetupForm extends FormBase {
       $form_state->setRebuild();
     }
     $form_state->setStorage($storage);
+
+    return $messages;
   }
 
 }

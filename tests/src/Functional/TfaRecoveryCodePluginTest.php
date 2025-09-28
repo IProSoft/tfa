@@ -120,15 +120,6 @@ class TfaRecoveryCodePluginTest extends TfaTestBase {
     $codes = $this->validationPlugin->getCodes();
     $this->assertTrue(!empty($codes), 'No codes saved to the account data.');
 
-    // Now the user should be able to see their existing codes. Let's test that.
-    $assert->linkExists('Show codes');
-    $this->drupalGet('user/' . $this->userAccount->id() . '/security/tfa/' . $this->validationPluginId);
-
-    $edit = ['current_pass' => $this->userAccount->passRaw];
-    $this->submitForm($edit, 'Confirm');
-    $assert->statusCodeEquals(200);
-    // The "save" button should not exists when viewing existing codes.
-    $assert->responseNotContains('Save codes to account');
   }
 
   /**
@@ -140,7 +131,21 @@ class TfaRecoveryCodePluginTest extends TfaTestBase {
     $assert = $this->assertSession();
 
     $codes = $this->validationPlugin->generateCodes();
-    $this->validationPlugin->storeCodes($codes);
+
+    $hashed_codes = [];
+    // Hash each code.
+    array_walk($codes, function (&$v, $k) use (&$hashed_codes) {
+      if (!is_string($v)) {
+        unset($v);
+        return;
+      }
+      $trimmed_code = str_replace(' ', '', $v);
+      $salt = random_bytes(16);
+      $hash = hash_pbkdf2(TfaRecoveryCode::ALGO, $trimmed_code, $salt, TfaRecoveryCode::KDF_ROUNDS);
+      $hashed_codes[] = sprintf('pbkdf2:%s:%s:%s:%s', TfaRecoveryCode::ALGO, TfaRecoveryCode::KDF_ROUNDS, base64_encode($salt), $hash);
+    });
+
+    $this->validationPlugin->storeCodes($hashed_codes);
     $this->drupalLogout();
 
     // Password form.

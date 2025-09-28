@@ -6,8 +6,6 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
-use Drupal\Core\Routing\RouteMatchInterface;
-use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
@@ -37,6 +35,9 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  )]
 final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, TfaSetupInterface, ContainerFactoryPluginInterface {
   use TfaRandomTrait;
+
+  public const KDF_ROUNDS = 10000;
+  public const ALGO = 'sha512';
 
   /**
    * The number of recovery codes to generate.
@@ -132,28 +133,6 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
   public function ready(): bool {
     $codes = $this->getCodes();
     return !empty($codes);
-  }
-
-  /**
-   * Check if account has access to the user plugin configuration.
-   *
-   * @param \Drupal\Core\Routing\RouteMatchInterface $route
-   *   The route to be checked.
-   * @param \Drupal\Core\Session\AccountInterface $account
-   *   The account requesting access.
-   *
-   * @return bool
-   *   Returns true if the access is allowed.
-   */
-  public function allowUserSetupAccess(RouteMatchInterface $route, AccountInterface $account): bool {
-    // Only allow user setup access to the 'show codes' if user is self.
-    $route_name = $route->getRouteName();
-    $is_recovery_code_view = ($route_name === 'tfa.plugin.reset' && $route->getParameter('reset') !== "1");
-    $admin_is_allowed = (
-      $route_name !== 'tfa.validation.setup'
-      && !$is_recovery_code_view
-    );
-    return (($this->uid === $account->id()) || $admin_is_allowed);
   }
 
   /**
@@ -299,8 +278,36 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
     // Remove empty spaces.
     $code = str_replace(' ', '', $code);
     foreach ($codes as $id => $stored) {
-      // Remove spaces from stored code.
-      if (hash_equals(trim(str_replace(' ', '', $stored)), $code)) {
+      if (!str_starts_with($stored, 'pbkdf2')) {
+        // Code is not hashed.
+        continue;
+      }
+
+      // Hash code format is 'pbkdf2:<algo>:<rounds>:<salt>:<stored code>'.
+      $stored_exploded = explode(':', $stored);
+      if (
+        !is_array($stored_exploded)
+        // Incorrect number of entries.
+        || count($stored_exploded) !== 5
+        // Unknown algorithm.
+        || !in_array($stored_exploded[1], hash_hmac_algos())
+        // Rounds is not numeric.
+        || !is_numeric($stored_exploded[2])
+        // Salt can not be decoded.
+        || !base64_decode($stored_exploded[3])
+      ) {
+        // Malformed data. Attempt next code.
+        continue;
+      }
+
+      $algo = $stored_exploded[1];
+      $rounds = (int) $stored_exploded[2];
+      $salt = base64_decode($stored_exploded[3]);
+      $stored_hash = $stored_exploded[4];
+
+      $submitted_hash = hash_pbkdf2($algo, $code, $salt, $rounds);
+
+      if (hash_equals($stored_hash, $submitted_hash)) {
         unset($codes[$id]);
         $this->storeCodes($codes);
         $this->lock->release($recovery_validation_lock_id);
@@ -350,25 +357,7 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
           ],
         ],
       ],
-      'show_codes' => [
-        '#theme' => 'links',
-        '#access' => $params['enabled'],
-        '#links' => [
-          'show' => [
-            'title' => $this->t('Show codes'),
-            'url' => Url::fromRoute('tfa.validation.setup', [
-              'user' => $params['account']->id(),
-              'method' => $params['plugin_id'],
-            ]),
-          ],
-        ],
-      ],
     ];
-
-    // Don't show codes to other users.
-    if ((int) $this->currentUser->id() !== (int) $this->uid) {
-      unset($ret['show_codes']);
-    }
 
     return $ret;
   }
@@ -387,21 +376,21 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
    *   Form API array.
    */
   public function getSetupForm(array $form, FormStateInterface $form_state, int $reset = 0): array {
-    $codes = $this->getCodes();
 
-    // If $reset has a value, we're setting up new codes.
-    if (!empty($reset)) {
-      $codes = $this->generateCodes();
-
-      // Make the human friendly.
-      foreach ($codes as $key => $code) {
-        $codes[$key] = implode(' ', str_split($code, 3));
-      }
-      $form['recovery_codes'] = [
-        '#type' => 'value',
-        '#value' => $codes,
-      ];
+    if ($reset !== 1) {
+      return [];
     }
+
+    $codes = $this->generateCodes();
+
+    // Make the human friendly.
+    foreach ($codes as $key => $code) {
+      $codes[$key] = implode(' ', str_split($code, 3));
+    }
+    $form['recovery_codes'] = [
+      '#type' => 'value',
+      '#value' => $codes,
+    ];
 
     $form['recovery_codes_output'] = [
       '#title' => $this->t('Recovery Codes'),
@@ -414,14 +403,12 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
       '#value' => $this->t('Print or copy these codes and store them somewhere safe before continuing.'),
     ];
 
-    if (!empty($reset)) {
-      $form['actions'] = ['#type' => 'actions'];
-      $form['actions']['save'] = [
-        '#type' => 'submit',
-        '#button_type' => 'primary',
-        '#value' => $this->t('Save codes to account'),
-      ];
-    }
+    $form['actions'] = ['#type' => 'actions'];
+    $form['actions']['save'] = [
+      '#type' => 'submit',
+      '#button_type' => 'primary',
+      '#value' => $this->t('Save codes to account'),
+    ];
 
     return $form;
   }
@@ -441,7 +428,25 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
    * {@inheritdoc}
    */
   public function submitSetupForm(array $form, FormStateInterface $form_state): bool {
-    $this->storeCodes($form_state->getValue('recovery_codes'));
+    $codes = $form_state->getValue('recovery_codes');
+
+    if (!is_array($codes)) {
+      return FALSE;
+    }
+
+    // Hash each code.
+    array_walk($codes, function (&$v, $k) {
+      if (!is_string($v)) {
+        unset($v);
+        return;
+      }
+      $trimmed_code = str_replace(' ', '', $v);
+      $salt = random_bytes(16);
+      $hash = hash_pbkdf2(self::ALGO, $trimmed_code, $salt, self::KDF_ROUNDS);
+      $v = sprintf('pbkdf2:%s:%s:%s:%s', self::ALGO, self::KDF_ROUNDS, base64_encode($salt), $hash);
+    });
+
+    $this->storeCodes($codes);
     return TRUE;
   }
 

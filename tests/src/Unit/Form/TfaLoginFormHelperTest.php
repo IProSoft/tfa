@@ -137,6 +137,11 @@ class TfaLoginFormHelperTest extends UnitTestCase {
     }
 
     $this->memoryCacheMock
+      ->method('get')
+      ->with('tfa_complete')
+      ->willReturn(FALSE);
+
+    $this->memoryCacheMock
       ->expects($expected_memcache_calls)
       ->method('set')
       ->with(
@@ -174,6 +179,11 @@ class TfaLoginFormHelperTest extends UnitTestCase {
     if ($tfa_entry_required) {
       $expected_call_count = $this->once();
     }
+
+    $this->memoryCacheMock
+      ->method('get')
+      ->with('tfa_complete')
+      ->willReturn(FALSE);
 
     $this->sessionServiceMock
       ->expects($expected_call_count)
@@ -235,6 +245,37 @@ class TfaLoginFormHelperTest extends UnitTestCase {
         'pluginAllowsLogin' => FALSE,
       ],
     ];
+  }
+
+  /**
+   * Validate early return when tfa_complete set for user.
+   */
+  public function testValidationAlreadyComplete(): void {
+
+    // First run will match user, second run will continue due to UID
+    // mismatch.
+    $this->memoryCacheMock
+      ->method('get')
+      ->with('tfa_complete')
+      ->willReturnOnConsecutiveCalls((object) ['data' => 3], (object) ['data' => 4]);
+
+    // Use login context to detect if early return occurred.
+    // Only a single run should reach a context check.
+    $this->loginContextMock
+      ->expects(self::once())
+      ->method('isTfaDisabled')
+      ->willReturn(TRUE);
+
+    $fixture = $this->getFixture();
+    $form_state = new FormState();
+    $form = [];
+    $form_state->set('uid', 3);
+    $fixture->tfaValidateSubmit($form, $form_state);
+
+    $form_state = new FormState();
+    $form = [];
+    $form_state->set('uid', 3);
+    $fixture->tfaValidateSubmit($form, $form_state);
   }
 
 }

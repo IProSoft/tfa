@@ -162,6 +162,7 @@ final class TfaLoginFormHelper {
     if ($tfa_complete_this_request !== FALSE) {
       $user_auth_as_id = $tfa_complete_this_request->data;
       if (is_int($user_auth_as_id) && $user_auth_as_id === (int) $user->id()) {
+        // Early return, allow the rest of normal Drupal UI to process.
         return;
       }
     }

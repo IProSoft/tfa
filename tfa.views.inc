@@ -17,5 +17,9 @@ function tfa_views_data_alter(array &$data): void {
       'help' => t('Whether the user has enabled two-factor authentication.'),
       'id' => 'tfa_enabled_field',
     ],
+    'filter' => [
+      'id' => 'tfa_enabled_filter',
+      'help' => t('Filter users based on TFA status.'),
+    ],
   ];
 }

@@ -10,6 +10,7 @@ use Drupal\Core\Form\FormState;
 use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Site\Settings;
+use Drupal\Core\Utility\Token;
 use Drupal\encrypt\EncryptionProfileInterface;
 use Drupal\encrypt\EncryptionProfileManagerInterface;
 use Drupal\encrypt\EncryptServiceInterface;
@@ -178,6 +179,8 @@ final class TfaTotpTest extends UnitTestCase {
     $encryption_profile_manager_mock = $this->createMock(EncryptionProfileManagerInterface::class);
     $encryption_profile_manager_mock->method('getEncryptionProfile')->with('foo')->willReturn($this->encryptionProfile);
 
+    $token_mock = $this->createMock(Token::class);
+
     // The plugin calls out to the global \Drupal object, so mock that here.
     $container = new ContainerBuilder();
     $container->set('config.factory', $config_factory);
@@ -198,6 +201,7 @@ final class TfaTotpTest extends UnitTestCase {
       $time_mock,
       $user_storage_mock,
       $this->lockMock,
+      $token_mock,
     );
   }
 

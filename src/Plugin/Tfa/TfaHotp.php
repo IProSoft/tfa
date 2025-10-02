@@ -12,6 +12,7 @@ use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
+use Drupal\Core\Utility\Token;
 use Drupal\encrypt\EncryptionProfileInterface;
 use Drupal\encrypt\EncryptionProfileManagerInterface;
 use Drupal\encrypt\EncryptServiceInterface;
@@ -55,25 +56,18 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
   protected int $counterWindow;
 
   /**
-   * Whether or not the prefix should use the site name.
+   * The format of the account label.
    *
-   * @var bool
+   * @var non-empty-string
    */
-  protected bool $siteNamePrefix;
-
-  /**
-   * Name prefix.
-   *
-   * @var string
-   */
-  protected string $namePrefix;
+  protected string $labelFormat;
 
   /**
    * Configurable name of the issuer.
    *
    * @var non-empty-string
    */
-  protected string $issuer;
+  protected string $issuerFormat;
 
   /**
    * The Datetime service.
@@ -140,23 +134,23 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
    *   The user storage.
    * @param \Drupal\Core\Lock\LockBackendInterface $lock
    *   The lock service.
+   * @param \Drupal\Core\Utility\Token $token
+   *   The token service.
    */
-  public function __construct(array $configuration, string $plugin_id, $plugin_definition, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EncryptServiceInterface $encrypt_service, ConfigFactoryInterface $config_factory, TimeInterface $time, UserStorageInterface $user_storage, LockBackendInterface $lock) {
+  public function __construct(array $configuration, string $plugin_id, $plugin_definition, UserDataInterface $user_data, EncryptionProfileManagerInterface $encryption_profile_manager, EncryptServiceInterface $encrypt_service, ConfigFactoryInterface $config_factory, TimeInterface $time, UserStorageInterface $user_storage, LockBackendInterface $lock, protected readonly Token $token) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
 
     $plugin_settings = $config_factory->get('tfa.settings')->get('validation_plugin_settings');
     $settings = $plugin_settings[$plugin_id] ?? [];
     $settings = array_replace([
       'counter_window' => 10,
-      'site_name_prefix' => TRUE,
-      'name_prefix' => 'TFA',
-      'issuer' => 'Drupal',
+      'label_format' => '[user:name]',
+      'issuer_format' => '[site:name]',
     ], $settings);
     $this->userData = $user_data;
     $this->counterWindow = $settings['counter_window'];
-    $this->siteNamePrefix = $settings['site_name_prefix'];
-    $this->namePrefix = $settings['name_prefix'];
-    $this->issuer = !empty($settings['issuer']) && is_string($settings['issuer']) ? $settings['issuer'] : 'Drupal';
+    $this->labelFormat = !empty($settings['label_format']) && is_string($settings['label_format']) ? $settings['label_format'] : '[user:name]';
+    $this->issuerFormat = !empty($settings['issuer_format']) && is_string($settings['issuer_format']) ? $settings['issuer_format'] : '[site:name]';
     $this->time = $time;
     $this->userStorage = $user_storage;
     $this->lock = $lock;
@@ -179,7 +173,8 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
       $container->get('config.factory'),
       $container->get('datetime.time'),
       $container->get('entity_type.manager')->getStorage('user'),
-      $container->get('lock')
+      $container->get('lock'),
+      $container->get('token'),
     );
   }
 
@@ -235,29 +230,20 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
       '#required' => TRUE,
     ];
 
-    $settings_form['site_name_prefix'] = [
-      '#type' => 'checkbox',
-      '#title' => $this->t('Use site name as OTP QR code name prefix.'),
-      '#default_value' => $this->siteNamePrefix,
-      '#description' => $this->t('If checked, the site name will be used instead of a static string. This can be useful for multi-site installations.'),
-    ];
-
-    $settings_form['name_prefix'] = [
+    $settings_form['label_format'] = [
       '#type' => 'textfield',
-      '#title' => $this->t('OTP QR Code Prefix'),
-      '#default_value' => $this->namePrefix ?? 'tfa',
-      '#description' => $this->t('Prefix for OTP QR code names. Suffix is account username.'),
+      '#title' => $this->t('Token label'),
+      '#default_value' => $this->labelFormat,
+      '#description' => $this->t('Format of account label. Tokens supported.'),
       '#size' => 15,
-      '#states' => [
-        'visible' => [':input[name="validation_plugin_settings[' . $this->pluginId . '][site_name_prefix]"]' => ['checked' => FALSE]],
-      ],
+      '#required' => TRUE,
     ];
 
-    $settings_form['issuer'] = [
+    $settings_form['issuer_format'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Issuer'),
-      '#default_value' => $this->issuer,
-      '#description' => $this->t('The provider or service this account is associated with.'),
+      '#default_value' => $this->issuerFormat,
+      '#description' => $this->t('The provider or service this account is associated with. Tokens supported'),
       '#size' => 15,
       '#required' => TRUE,
     ];
@@ -508,7 +494,7 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
     $token = HOTP::createFromSecret($seed);
     $token->setDigits($this->codeLength);
     $token->setLabel($this->getTokenLabel());
-    $token->setIssuer($this->issuer);
+    $token->setIssuer($this->getTokenIssuer());
     $qr_options = new QROptions();
     $qr_options->imageTransparent = FALSE;
     return(new QRCode($qr_options))->render($token->getProvisioningUri());
@@ -538,15 +524,26 @@ final class TfaHotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
    * Get label for QR image.
    *
    * @return non-empty-string
-   *   String to be used as label. Contains non-sanitized account name.
+   *   String to be used as label. May contain non-sanitized data from tokens.
    */
   protected function getTokenLabel(): string {
     /** @var \Drupal\user\Entity\User $account */
     $account = $this->userStorage->load($this->configuration['uid']);
-    $prefix = $this->siteNamePrefix ? preg_replace('@[^a-z0-9-:]+@', '-', strtolower(\Drupal::config('system.site')->get('name'))) : $this->namePrefix;
-    $prefix = !empty($prefix) ? $prefix . '-' : '';
-    $full_label = $prefix . $account->getAccountName();
-    return !empty($full_label) ? $full_label : 'HOTP Token';
+    $full_label = $this->token->replacePlain($this->labelFormat, ['user' => $account]);
+    $full_label = preg_replace('@:@', '-', $full_label);
+    return !empty($full_label) ? $full_label : 'TOTP Token';
+  }
+
+  /**
+   * Get token issuer for QR image.
+   *
+   * @return non-empty-string
+   *   String to be used as label. May contain non-sanitized data from tokens.
+   */
+  protected function getTokenIssuer(): string {
+    $issuer = $this->token->replacePlain($this->issuerFormat);
+    $issuer = preg_replace('@:@', '-', $issuer);
+    return !empty($issuer) ? $issuer : 'Drupal';
   }
 
   /**

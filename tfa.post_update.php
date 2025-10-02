@@ -185,3 +185,49 @@ function tfa_post_update_convert_totp_from_accepted_codes(array &$sandbox): void
     $sandbox['#finished'] = ($sandbox['current'] / $sandbox['total']);
   }
 }
+
+/**
+ * Convert HOTP/TOTP QR code label formats to support tokens.
+ */
+function tfa_post_update_qr_code_label_formats(): void {
+  $config = \Drupal::configFactory()->getEditable('tfa.settings');
+  $plugin_configs = $config->get('validation_plugin_settings');
+
+  if (!is_array($plugin_configs)) {
+    throw new \Exception('validation_plugin_settings is not an array');
+  }
+
+  foreach (['tfa_hotp', 'tfa_totp'] as $plugin_name) {
+    if (!array_key_exists($plugin_name, $plugin_configs)) {
+      continue;
+    }
+
+    $label_format = '';
+    if ($plugin_configs[$plugin_name]['site_name_prefix'] === 1) {
+      // Site has configured a specific prefix.
+      $label_format = $plugin_configs[$plugin_name]['name_prefix'] . '-[user:name]';
+    }
+    else {
+      // Fallback to pre 2.x default.
+      $site_name = \Drupal::config('system.site')->get('name');
+      if (is_string($site_name)) {
+        $site_name = strtolower($site_name);
+        $site_name = preg_replace('@[^a-z0-9-:]+@', '-', $site_name);
+        $label_format = $site_name . '-[user:name]';
+      }
+      else {
+        // Unable to get site name, use 2.x token default instead.
+        $label_format = '[site-name]-[user:name]';
+      }
+    }
+
+    $plugin_configs[$plugin_name]['label_format'] = $label_format;
+    $plugin_configs[$plugin_name]['issuer_format'] = $plugin_configs[$plugin_name]['issuer'];
+    unset($plugin_configs[$plugin_name]['site_name_prefix']);
+    unset($plugin_configs[$plugin_name]['name_prefix']);
+    unset($plugin_configs[$plugin_name]['issuer']);
+  }
+
+  $config->set('validation_plugin_settings', $plugin_configs)->save();
+
+}

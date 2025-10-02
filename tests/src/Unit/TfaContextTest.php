@@ -313,7 +313,7 @@ class TfaContextTest extends UnitTestCase {
         'tfa_user_settings',
         [
           'saved' => '1600000000',
-          'status' => 1,
+          'status' => 0,
           'data' => [
             'plugins' => [],
           ],
@@ -326,7 +326,7 @@ class TfaContextTest extends UnitTestCase {
     // Test with 1 skip already present.
     $this->userData = $this->createMock(UserDataInterface::class);
     $this->userData->method('get')->with('tfa', 3, 'tfa_user_settings')->willReturn([
-      'status' => 1,
+      'status' => 0,
       'saved' => FALSE,
       'data' => [],
       'validation_skipped' => 1,
@@ -339,7 +339,7 @@ class TfaContextTest extends UnitTestCase {
         'tfa_user_settings',
         [
           'saved' => '1600000000',
-          'status' => 1,
+          'status' => 0,
           'data' => [
             'plugins' => [],
           ],

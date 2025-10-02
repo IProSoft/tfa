@@ -213,6 +213,7 @@ class TfaLoginTest extends TfaTestBase {
     $settings->save();
 
     $this->userData = $this->container->get('user.data');
+    $this->setEventDispatcher($this->container->get('event_dispatcher'));
     // This will be the users 'configured and ready' plugin, it is however
     // not the 'default' plugin.
     $this->tfaSaveTfaData((int) $test_user->id(), ['plugins' => 'tfa_test_plugins_validation']);
@@ -249,6 +250,7 @@ class TfaLoginTest extends TfaTestBase {
     $settings->save();
 
     $this->userData = $this->container->get('user.data');
+    $this->setEventDispatcher($this->container->get('event_dispatcher'));
 
     $this->tfaSaveTfaData((int) $test_user->id(), ['plugins' => 'tfa_test_plugins_validation']);
     $this->tfaSaveTfaData((int) $test_user->id(), ['plugins' => 'tfa_test_plugins_validation_auxiliary']);

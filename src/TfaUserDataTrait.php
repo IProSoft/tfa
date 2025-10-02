@@ -2,7 +2,10 @@
 
 namespace Drupal\tfa;
 
+use Drupal\tfa\Event\TfaDisabledEvent;
+use Drupal\tfa\Event\TfaEnabledEvent;
 use Drupal\user\UserDataInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Provides methods to save tfa user settings.
@@ -17,6 +20,13 @@ trait TfaUserDataTrait {
    * @var \Drupal\user\UserDataInterface
    */
   protected UserDataInterface $userData;
+
+  /**
+   * The event dispatcher service.
+   *
+   * @var \Symfony\Component\EventDispatcher\EventDispatcherInterface
+   */
+  protected EventDispatcherInterface $eventDispatcher;
 
   /**
    * Store user specific information.
@@ -57,6 +67,9 @@ trait TfaUserDataTrait {
   /**
    * Deletes data stored for the current validated user account.
    *
+   * Note that <code>setEventDispatcher()</code> should be called first if there
+   * is a chance of status change.
+   *
    * @param string $module
    *   The name of the module the data is associated with.
    * @param string|null $key
@@ -65,6 +78,18 @@ trait TfaUserDataTrait {
    *   The user id.
    */
   protected function deleteUserData(string $module, ?string $key, int $uid): void {
+
+    // Removing user data when TFA is enabled should send the disabled event. If
+    // the key is null, or specifically where the status is stored, TFA might be
+    // getting disabled.
+    if (!$key || $key === 'tfa_user_settings') {
+      $existing = $this->tfaGetTfaData($uid);
+      $original_status = $existing['status'] ?? 0;
+      if ((int) $original_status === 1) {
+        $this->getEventDispatcher()->dispatch(new TfaDisabledEvent($uid));
+      }
+    }
+
     $this->userData->delete($module, $uid, $key);
   }
 
@@ -72,7 +97,9 @@ trait TfaUserDataTrait {
    * Save TFA data for an account.
    *
    * The data like status of tfa, timestamp of last activation
-   * or deactivation etc. is stored here.
+   * or deactivation etc. is stored here. Note that
+   * <code>setEventDispatcher()</code> should be called first if there is a
+   * chance of status change.
    *
    * @param int $uid
    *   The user id.
@@ -116,6 +143,18 @@ trait TfaUserDataTrait {
     ];
 
     $this->userData->set('tfa', $uid, 'tfa_user_settings', $record);
+
+    // Dispatch an event to let other modules respond to enabling or disabling
+    // of TFA for the user.
+    $original_status = $existing['status'] ?? 0;
+    if ($status !== (int) $original_status) {
+      if ($status === 1) {
+        $this->getEventDispatcher()->dispatch(new TfaEnabledEvent($uid));
+      }
+      else {
+        $this->getEventDispatcher()->dispatch(new TfaDisabledEvent($uid));
+      }
+    }
   }
 
   /**
@@ -135,6 +174,31 @@ trait TfaUserDataTrait {
       return $result;
     }
     return [];
+  }
+
+  /**
+   * Returns the event dispatcher service.
+   *
+   * @return \Symfony\Component\EventDispatcher\EventDispatcherInterface
+   *   The event dispatcher.
+   */
+  protected function getEventDispatcher(): EventDispatcherInterface {
+    // @todo Remove once https://www.drupal.org/project/tfa/issues/3534600 is
+    // resolved.
+    if (!isset($this->eventDispatcher)) {
+      $this->eventDispatcher = \Drupal::service('event_dispatcher');
+    }
+    return $this->eventDispatcher;
+  }
+
+  /**
+   * Sets the event dispatcher service.
+   *
+   * @param \Symfony\Component\EventDispatcher\EventDispatcherInterface $eventDispatcher
+   *   The event dispatcher.
+   */
+  public function setEventDispatcher(EventDispatcherInterface $eventDispatcher): void {
+    $this->eventDispatcher = $eventDispatcher;
   }
 
 }

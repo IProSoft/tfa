@@ -6,6 +6,7 @@ services:
       - '@user.data'
       - '@entity_type.manager'
       - '@logger.channel.tfa'
+      - '@event_dispatcher'
   tfa.commands:
     class: \Drupal\tfa\Commands\TfaCommands
     arguments:

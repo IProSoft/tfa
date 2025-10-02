@@ -52,6 +52,7 @@ final class TfaPasswordResetTest extends TfaTestBase {
       ->set('default_validation_plugin', 'tfa_test_plugins_validation')
       ->save();
 
+    $this->setEventDispatcher($this->container->get('event_dispatcher'));
     $this->tfaSaveTfaData((int) $web_user->id(), ['plugins' => 'tfa_test_plugins_validation']);
 
     // Check that TFA is not required but user warned when TFA not ready.
@@ -91,6 +92,7 @@ final class TfaPasswordResetTest extends TfaTestBase {
     // Allow $web_user to setup own tfa.
     $web_user = $this->drupalCreateUser(['setup own tfa']);
     $this->assertNotFalse($web_user);
+    $this->setEventDispatcher($this->container->get('event_dispatcher'));
     $this->tfaSaveTfaData((int) $web_user->id(), ['plugins' => 'tfa_test_plugins_validation']);
 
     $this->drupalLogin($web_user);

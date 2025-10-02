@@ -15,6 +15,7 @@ use Drupal\user\UserInterface;
 use Drupal\user\UserStorageInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -60,6 +61,13 @@ final class TfaSetupForm extends FormBase {
   protected LoggerInterface $tfaLogger;
 
   /**
+   * The event dispatcher service.
+   *
+   * @var \Symfony\Component\EventDispatcher\EventDispatcherInterface
+   */
+  protected EventDispatcherInterface $eventDispatcher;
+
+  /**
    * TFA Setup form constructor.
    *
    * @param \Drupal\tfa\TfaPluginManager $tfa_plugin_manager
@@ -74,14 +82,17 @@ final class TfaSetupForm extends FormBase {
    *   The user storage.
    * @param \Psr\Log\LoggerInterface $tfa_logger
    *   The TFA logger channel.
+   * @param \Symfony\Component\EventDispatcher\EventDispatcherInterface $event_dispatcher
+   *   The event dispatcher service.
    */
-  public function __construct(TfaPluginManager $tfa_plugin_manager, UserDataInterface $user_data, PasswordInterface $password_checker, MailManagerInterface $mail_manager, UserStorageInterface $user_storage, LoggerInterface $tfa_logger) {
+  public function __construct(TfaPluginManager $tfa_plugin_manager, UserDataInterface $user_data, PasswordInterface $password_checker, MailManagerInterface $mail_manager, UserStorageInterface $user_storage, LoggerInterface $tfa_logger, EventDispatcherInterface $event_dispatcher) {
     $this->tfaPluginManager = $tfa_plugin_manager;
     $this->userData = $user_data;
     $this->passwordChecker = $password_checker;
     $this->mailManager = $mail_manager;
     $this->userStorage = $user_storage;
     $this->tfaLogger = $tfa_logger;
+    $this->eventDispatcher = $event_dispatcher;
   }
 
   /**
@@ -95,6 +106,7 @@ final class TfaSetupForm extends FormBase {
       $container->get('plugin.manager.mail'),
       $container->get('entity_type.manager')->getStorage('user'),
       $container->get('logger.channel.tfa'),
+      $container->get('event_dispatcher'),
     );
   }
 
@@ -366,6 +378,7 @@ final class TfaSetupForm extends FormBase {
       // Log and notify if this was full setup.
       if (!empty($form_state->get('step_method'))) {
         $data = ['plugins' => $form_state->get('step_method')];
+        $this->setEventDispatcher($this->eventDispatcher);
         $this->tfaSaveTfaData($account->id(), $data);
         $this->logger('tfa')->info('TFA enabled for user @name UID @uid', [
           '@name' => $account->getAccountName(),

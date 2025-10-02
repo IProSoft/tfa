@@ -11,6 +11,7 @@ use Drupal\user\UserDataInterface;
 use Drupal\user\UserInterface;
 use Drupal\user\UserStorageInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
  * TFA disable form router.
@@ -40,6 +41,13 @@ final class TfaDisableForm extends FormBase {
   protected UserStorageInterface $userStorage;
 
   /**
+   * The event dispatcher service.
+   *
+   * @var \Symfony\Component\EventDispatcher\EventDispatcherInterface
+   */
+  protected EventDispatcherInterface $eventDispatcher;
+
+  /**
    * TFA disable form constructor.
    *
    * @param \Drupal\user\UserDataInterface $user_data
@@ -50,12 +58,15 @@ final class TfaDisableForm extends FormBase {
    *   The mail manager.
    * @param \Drupal\user\UserStorageInterface $user_storage
    *   The user storage.
+   * @param \Symfony\Component\EventDispatcher\EventDispatcherInterface $event_dispatcher
+   *   The event dispatcher service.
    */
-  public function __construct(UserDataInterface $user_data, PasswordInterface $password_checker, MailManagerInterface $mail_manager, UserStorageInterface $user_storage) {
+  public function __construct(UserDataInterface $user_data, PasswordInterface $password_checker, MailManagerInterface $mail_manager, UserStorageInterface $user_storage, EventDispatcherInterface $event_dispatcher) {
     $this->userData = $user_data;
     $this->passwordChecker = $password_checker;
     $this->mailManager = $mail_manager;
     $this->userStorage = $user_storage;
+    $this->eventDispatcher = $event_dispatcher;
   }
 
   /**
@@ -66,7 +77,8 @@ final class TfaDisableForm extends FormBase {
       $container->get('user.data'),
       $container->get('password'),
       $container->get('plugin.manager.mail'),
-      $container->get('entity_type.manager')->getStorage('user')
+      $container->get('entity_type.manager')->getStorage('user'),
+      $container->get('event_dispatcher'),
     );
   }
 
@@ -171,6 +183,7 @@ final class TfaDisableForm extends FormBase {
     }
 
     // Delete all user data.
+    $this->setEventDispatcher($this->eventDispatcher);
     $this->deleteUserData('tfa', NULL, $account->id());
 
     $this->logger('tfa')->notice('TFA disabled for user @name UID @uid', [

@@ -408,7 +408,6 @@ class TfaContextTest extends UnitTestCase {
 
     $this->userData = $this->createMock(UserDataInterface::class);
     $this->userData->method('get')->with('tfa', 3, 'tfa_user_settings')->willReturn([
-      'status' => 1,
       'saved' => FALSE,
       'data' => ['plugins' => ['foo' => 'foo']],
       'validation_skipped' => $skips_used,

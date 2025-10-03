@@ -30,10 +30,10 @@ define('REQUIREMENT_ERROR', 2);
  *
  * @group tfa
  *
- * @covers ::\_tfa_event_validation()
+ * @covers ::_tfa_event_validation()
  */
 #[Group('tfa')]
-#[CoversFunction('\_tfa_user_set_validation')]
+#[CoversFunction('_tfa_user_set_validation')]
 final class TfaUserSetEventSubscriberWarningTest extends UnitTestCase {
 
   /**

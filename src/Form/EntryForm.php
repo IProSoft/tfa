@@ -164,7 +164,7 @@ final class EntryForm extends FormBase {
    */
   public function buildForm(array $form, FormStateInterface $form_state, ?int $uid = NULL, string $hash = ''): array {
     $alternate_plugin = $this->getRequest()->get('plugin');
-    $validation_plugin_definitions = $this->tfaPluginManager->getValidationDefinitions();
+    $validation_plugin_definitions = array_intersect_key($this->tfaPluginManager->getValidationDefinitions(), $this->tfaSettings->get('allowed_validation_plugins'));
     $user_settings = $this->userData->get('tfa', $uid, 'tfa_user_settings');
     /** @var array<string, string> $user_enabled_validation_plugins */
     $user_enabled_validation_plugins = $user_settings['data']['plugins'] ?? [];

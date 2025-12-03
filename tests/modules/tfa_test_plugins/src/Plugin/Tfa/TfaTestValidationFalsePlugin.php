@@ -3,6 +3,8 @@
 namespace Drupal\tfa_test_plugins\Plugin\Tfa;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\tfa\Attribute\Tfa;
 use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\tfa\TfaBasePlugin;
 
@@ -12,15 +14,14 @@ use Drupal\tfa\TfaBasePlugin;
  * Provides a plugin that will return FALSE when interrogated.
  *
  * @package Drupal\tfa_test_plugins
- *
- * @Tfa(
- *    id = "tfa_test_plugins_validation_false",
- *    label = @Translation("TFA Test Validation Plugin - FALSE Response"),
- *    description = @Translation("TFA Test Validation Plugin - FALSE Response"),
- *    helpLinks = {},
- *    setupMessages = {}
- *  )
  */
+#[Tfa(
+  "tfa_test_plugins_validation_false",
+  new TranslatableMarkup("TFA Test Validation Plugin - FALSE Response"),
+  new TranslatableMarkup("TFA Test Validation Plugin - FALSE Response"),
+  [],
+  []
+)]
 class TfaTestValidationFalsePlugin extends TfaBasePlugin implements TfaValidationInterface {
 
   /**

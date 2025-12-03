@@ -2,6 +2,8 @@
 
 namespace Drupal\tfa_test_plugins\Plugin\Tfa;
 
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\tfa\Attribute\Tfa;
 use Drupal\tfa\Plugin\TfaSendInterface;
 
 /**
@@ -10,15 +12,14 @@ use Drupal\tfa\Plugin\TfaSendInterface;
  * Provides a plugin that will return FALSE when interrogated.
  *
  * @package Drupal\tfa_test_plugins
- *
- * @Tfa(
- *    id = "tfa_test_plugins_send_false",
- *    label = @Translation("TFA Test Send Plugin - FALSE Response"),
- *    description = @Translation("TFA Test Send Plugin - FALSE Response"),
- *    helpLinks = {},
- *    setupMessages = {}
- *  )
  */
+#[Tfa(
+  "tfa_test_plugins_send_false",
+  new TranslatableMarkup("TFA Test Send Plugin - FALSE Response"),
+  new TranslatableMarkup("TFA Test Send Plugin - FALSE Response"),
+  [],
+  []
+)]
 class TfaTestSendPluginFalse extends TfaTestValidationFalsePlugin implements TfaSendInterface {
 
   /**

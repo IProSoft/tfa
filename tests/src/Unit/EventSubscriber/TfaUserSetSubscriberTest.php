@@ -223,13 +223,13 @@ class TfaUserSetSubscriberTest extends UnitTestCase {
     if ($expect_exception) {
       $this->expectException(TfaAccessDenied::class);
       $this->expectExceptionMessage('Request does not have a valid TFA verification.');
-      $this->sessionMock->expects(self::once())->method('invalidate');
+      $this->sessionMock->expects($this->once())->method('invalidate');
     }
     $fixture->rejectUserIfTfaBypassed($event);
     if ($expect_exception) {
       $this->fail('Expected exception not thrown');
     }
-    $this->sessionMock->expects(self::never())->method('invalidate');
+    $this->sessionMock->expects($this->never())->method('invalidate');
 
   }
 
@@ -272,7 +272,7 @@ class TfaUserSetSubscriberTest extends UnitTestCase {
       'expect_exception' => FALSE,
       'setup' => function (self $context) {
         $context->memoryCacheMock
-          ->expects(self::once())
+          ->expects($context->once())
           ->method('delete')
           ->with(self::identicalTo('tfa_auth_method_bypass_approved'));
       },
@@ -304,7 +304,7 @@ class TfaUserSetSubscriberTest extends UnitTestCase {
       'expect_exception' => FALSE,
       'setup' => function (self $context) {
         $context->memoryCacheMock
-          ->expects(self::once())
+          ->expects($context->once())
           ->method('delete')
           ->with(self::identicalTo('tfa_account_switcher_bypass'));
       },
@@ -393,7 +393,7 @@ class TfaUserSetSubscriberTest extends UnitTestCase {
           ->method('isTfaDisabled')
           ->willReturn(TRUE);
         $context->memoryCacheMock
-          ->expects(self::once())
+          ->expects($context->once())
           ->method('set')
           ->with(self::identicalTo('tfa_complete'), self::identicalTo(10));
       },
@@ -451,10 +451,10 @@ class TfaUserSetSubscriberTest extends UnitTestCase {
           ->method('canLoginWithoutTfa')
           ->willReturn(TRUE);
         $context->loginContextMock
-          ->expects(self::once())
+          ->expects($context->once())
           ->method('hasSkipped');
         $context->memoryCacheMock
-          ->expects(self::once())
+          ->expects($context->once())
           ->method('set')
           ->with(self::identicalTo('tfa_complete'), self::identicalTo(10));
       },

@@ -6,7 +6,9 @@ use Drupal\Component\Utility\Html;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
+use Drupal\tfa\Attribute\Tfa;
 use Drupal\tfa\Plugin\TfaLoginInterface;
 use Drupal\tfa\Plugin\TfaSetupInterface;
 use Drupal\tfa\TfaBasePlugin;
@@ -17,17 +19,17 @@ use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * Trusted browser validation class.
- *
- * @Tfa(
- *   id = "tfa_trusted_browser",
- *   label = @Translation("TFA Trusted Browser"),
- *   description = @Translation("TFA Trusted Browser Plugin"),
- *   setupMessages = {
- *    "saved" = @Translation("Browser saved."),
- *    "skipped" = @Translation("Browser not saved."),
- *   }
- * )
  */
+#[Tfa(
+  "tfa_trusted_browser",
+  new TranslatableMarkup("TFA Trusted Browser"),
+  new TranslatableMarkup("TFA Trusted Browser Plugin"),
+  [],
+  [
+    "saved" => new TranslatableMarkup("Browser saved."),
+    "skipped" => new TranslatableMarkup("Browser not saved."),
+  ]
+)]
 final class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface, TfaSetupInterface, ContainerFactoryPluginInterface {
 
   /**

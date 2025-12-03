@@ -3,18 +3,21 @@
 namespace Drupal\tfa_test_plugins\Plugin\Tfa;
 
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\tfa\Attribute\Tfa;
 use Drupal\tfa\Plugin\TfaLoginInterface;
 use Drupal\tfa\TfaBasePlugin;
 
 /**
  * A test login plugin.
- *
- * @Tfa(
- *   id = "tfa_test_login_plugin",
- *   label = @Translation("TFA Test Plugin"),
- *   description = @Translation("TFA Test Plugin"),
- * )
  */
+#[Tfa(
+  "tfa_test_login_plugin",
+  new TranslatableMarkup("TFA Test Plugin"),
+  new TranslatableMarkup("TFA Test Plugin"),
+  [],
+  []
+)]
 class TfaTestLoginPlugin extends TfaBasePlugin implements TfaLoginInterface {
 
   /**

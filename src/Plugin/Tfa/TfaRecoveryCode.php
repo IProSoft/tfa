@@ -9,10 +9,12 @@ use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\Session\AccountProxyInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\encrypt\EncryptionProfileInterface;
 use Drupal\encrypt\EncryptionProfileManagerInterface;
 use Drupal\encrypt\EncryptServiceInterface;
+use Drupal\tfa\Attribute\Tfa;
 use Drupal\tfa\Plugin\TfaSetupInterface;
 use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\tfa\TfaBasePlugin;
@@ -22,17 +24,17 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Recovery validation class for performing recovery codes validation.
- *
- * @Tfa(
- *   id = "tfa_recovery_code",
- *   label = @Translation("TFA Recovery Code"),
- *   description = @Translation("TFA Recovery Code Validation Plugin"),
- *   setupMessages = {
- *    "saved" = @Translation("Recovery codes saved."),
- *    "skipped" = @Translation("Recovery codes not saved."),
- *   }
- * )
  */
+#[Tfa(
+  "tfa_recovery_code",
+  new TranslatableMarkup("TFA Recovery Code"),
+  new TranslatableMarkup("TFA Recovery Code Validation Plugin"),
+  [],
+  [
+    "saved" => new TranslatableMarkup("Recovery codes saved."),
+    "skipped" => new TranslatableMarkup("Recovery codes not saved."),
+  ]
+ )]
 final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, TfaSetupInterface, ContainerFactoryPluginInterface {
   use TfaRandomTrait;
 
@@ -145,7 +147,13 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
    */
   public function allowUserSetupAccess(RouteMatchInterface $route, AccountInterface $account): bool {
     // Only allow user setup access to the 'show codes' if user is self.
-    return (($route->getRouteName() !== 'tfa.validation.setup') || ($this->uid === $account->id()));
+    $route_name = $route->getRouteName();
+    $is_recovery_code_view = ($route_name === 'tfa.plugin.reset' && $route->getParameter('reset') !== "1");
+    $admin_is_allowed = (
+      $route_name !== 'tfa.validation.setup'
+      && !$is_recovery_code_view
+    );
+    return (($this->uid === $account->id()) || $admin_is_allowed);
   }
 
   /**
@@ -201,7 +209,6 @@ final class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterf
    */
   public function validateRequest(#[\SensitiveParameter] string $code): bool {
     if ($this->validate($code)) {
-      $this->storeAcceptedCode($code);
       return TRUE;
     }
 

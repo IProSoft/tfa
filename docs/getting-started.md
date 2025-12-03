@@ -92,7 +92,7 @@ some of the more popular options include:
 
 * Google Authenticator (Android, iOS)
 * Microsoft Authenticator (Android, iOS)
-* Twilio Authy (Android, iOS, Windows, macOS, Linux)
+* Twilio Authy (Android, iOS)
 * FreeOTP (Android, iOS)
 * WinAuth (Windows)
 * GAuth Authenticator (Chrome browser extension and Chrome OS)

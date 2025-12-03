@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Drupal\Tests\tfa\Unit\Plugin\Tfa;
 
 use Drupal\Component\Datetime\TimeInterface;
-use Drupal\Component\Utility\Crypt;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\Form\FormState;
 use Drupal\Core\Lock\LockBackendInterface;
@@ -98,20 +97,6 @@ final class TfaTotpTest extends UnitTestCase {
    * @var int<0,max>
    */
   protected int $lastTimeWindow;
-
-  /**
-   * Was 'user.data' service called to record a code as used.
-   *
-   * @var bool
-   */
-  protected bool $calledCallbackStoreCode = FALSE;
-
-  /**
-   * Value passed to 'user.data' service for code to store.
-   *
-   * @var string
-   */
-  protected string $calledCallbackStoreCodeValue = '';
 
   /**
    * Was 'user.data' service called to store a time slice.
@@ -238,12 +223,10 @@ final class TfaTotpTest extends UnitTestCase {
     $validation_result = $plugin->validateRequest($submitted_code);
     $this->assertSame($expected_result, $validation_result);
     $this->assertSame($this->calledCallbackStoreTimeWindow, $validation_result);
-    $this->assertSame($this->calledCallbackStoreCode, $validation_result);
     if ($expected_result) {
       $expected_store_code = preg_replace('/\s+/', '', $submitted_code);
       assert(is_string($expected_store_code));
       $this->assertSame($this->calledCallbackStoreTimeWindowValue, $expected_time_window);
-      $this->assertSame('tfa_accepted_code_' . Crypt::hashBase64($expected_store_code), $this->calledCallbackStoreCodeValue);
     }
   }
 
@@ -272,12 +255,10 @@ final class TfaTotpTest extends UnitTestCase {
     $validation_result = $plugin->validateForm([], $form_state);
     $this->assertSame($expected_result, $validation_result);
     $this->assertSame($this->calledCallbackStoreTimeWindow, $validation_result);
-    $this->assertSame($this->calledCallbackStoreCode, $validation_result);
     if ($expected_result) {
       $expected_store_code = preg_replace('/\s+/', '', $submitted_code);
       assert(is_string($expected_store_code));
       $this->assertSame($this->calledCallbackStoreTimeWindowValue, $expected_time_window);
-      $this->assertSame('tfa_accepted_code_' . Crypt::hashBase64($expected_store_code), $this->calledCallbackStoreCodeValue);
     }
   }
 
@@ -287,7 +268,7 @@ final class TfaTotpTest extends UnitTestCase {
    * @return \Generator
    *   The test data.
    */
-  public function providerValidate(): \Generator {
+  public static function providerValidate(): \Generator {
 
     yield 'Successful validation' => [
       'expected_result' => TRUE,
@@ -403,26 +384,6 @@ final class TfaTotpTest extends UnitTestCase {
       },
     ];
 
-    yield 'Reject code previously stored as accepted' => [
-      'expected_result' => FALSE,
-      'submitted_code' => TOTP::createFromSecret(self::SEED)->at(self::SIMULATED_REQUEST_TIME),
-      'setup' => function (self $context) {
-        $context->replaceUserDataMock(
-          [
-            ['tfa', 3, 'tfa_totp_seed', ['seed' => base64_encode(self::SEED)]],
-            ['tfa', 3, 'tfa_totp_time_window', (string) (floor(self::SIMULATED_REQUEST_TIME / 30) - 10)],
-            [
-              'tfa',
-              3,
-              // cSpell:disable-next-line
-              'tfa_accepted_code_JPOGOpgcoSQNvVq--07anlcdCNGgSk5-amAnos3XW5g',
-              (string) self::SIMULATED_REQUEST_TIME,
-            ],
-          ]
-        );
-      },
-    ];
-
     yield 'Using a seed from the previous library (Otp\Otp)' => [
       'expected_result' => TRUE,
       'submitted_code' => '782558',
@@ -457,7 +418,6 @@ final class TfaTotpTest extends UnitTestCase {
 
     $this->assertFalse($plugin->validateSetupForm($form, $form_state));
     $this->assertFalse($this->calledCallbackStoreTimeWindow);
-    $this->assertFalse($this->calledCallbackStoreCode);
 
     // Test with an valid code.
     $this->replaceUserDataMock([]);
@@ -472,9 +432,7 @@ final class TfaTotpTest extends UnitTestCase {
 
     $this->assertTrue($plugin->validateSetupForm($form, $form_state));
     $this->assertTrue($this->calledCallbackStoreTimeWindow);
-    $this->assertTrue($this->calledCallbackStoreCode);
     $this->assertSame($this->calledCallbackStoreTimeWindowValue, 53333333);
-    $this->assertSame('tfa_accepted_code_' . Crypt::hashBase64($token->at(self::SIMULATED_REQUEST_TIME)), $this->calledCallbackStoreCodeValue);
   }
 
   /**
@@ -500,11 +458,6 @@ final class TfaTotpTest extends UnitTestCase {
         $key = $arguments[2];
         $value = $arguments[3];
         assert(is_string($key));
-        if (str_starts_with($key, 'tfa_accepted_code_')) {
-          $this->calledCallbackStoreCode = TRUE;
-          $this->calledCallbackStoreCodeValue = $key;
-          return;
-        }
 
         if ($key == 'tfa_totp_time_window') {
           $this->calledCallbackStoreTimeWindow = TRUE;

@@ -10,11 +10,13 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Lock\LockBackendInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\encrypt\EncryptionProfileInterface;
 use Drupal\encrypt\EncryptionProfileManagerInterface;
 use Drupal\encrypt\EncryptServiceInterface;
 use Drupal\encrypt\Exception\EncryptException;
+use Drupal\tfa\Attribute\Tfa;
 use Drupal\tfa\Plugin\TfaSetupInterface;
 use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\tfa\TfaBasePlugin;
@@ -26,26 +28,25 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 /**
  * TOTP validation class for performing TOTP validation.
  *
- * @Tfa(
- *   id = "tfa_totp",
- *   label = @Translation("TFA Time-based one-time password (TOTP)"),
- *   description = @Translation("TFA TOTP Validation Plugin"),
- *   helpLinks = {
- *    "Google Authenticator (Android)" = "https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2",
- *    "Google Authenticator (iOS)" = "https://apps.apple.com/us/app/google-authenticator/id388497605",
- *    "Microsoft Authenticator (Android/iOS)" = "https://www.microsoft.com/en-us/security/mobile-authenticator-app",
- *    "Twilio Authy (Android/iOS/Desktop)" = "https://authy.com",
- *    "FreeOTP (Android/iOS)" = "https://freeotp.github.io",
- *    "GAuth Authenticator (Desktop)" = "https://github.com/gbraadnl/gauth",
- *   },
- *   setupMessages = {
- *    "saved" = @Translation("Application code verified."),
- *    "skipped" = @Translation("Application codes not enabled."),
- *   }
- * )
- *
  * @property int<6> $codeLength
  */
+#[Tfa(
+  "tfa_totp",
+  new TranslatableMarkup("TFA Time-based one-time password (TOTP)"),
+  new TranslatableMarkup("TFA TOTP Validation Plugin"),
+  [
+    "Google Authenticator (Android)" => "https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2",
+    "Google Authenticator (iOS)" => "https://apps.apple.com/us/app/google-authenticator/id388497605",
+    "Microsoft Authenticator (Android/iOS)" => "https://www.microsoft.com/en-us/security/mobile-authenticator-app",
+    "Twilio Authy (Android/iOS)" => "https://authy.com",
+    "FreeOTP (Android/iOS)" => "https://freeotp.github.io",
+    "GAuth Authenticator (Desktop)" => "https://github.com/gbraadnl/gauth",
+  ],
+  [
+    "saved" => new TranslatableMarkup("Application code verified."),
+    "skipped" => new TranslatableMarkup("Application codes not enabled."),
+  ],
+)]
 final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, TfaSetupInterface, ContainerFactoryPluginInterface {
 
   /**
@@ -280,15 +281,9 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
     if (!$this->validate($values['code'])) {
       $this->lock->release($totp_validation_lock_id);
       $this->errorMessages['code'] = $this->t('Invalid application code. Please try again.');
-      if ($this->alreadyAccepted) {
-        $form_state->clearErrors();
-        $this->errorMessages['code'] = $this->t('Invalid code, it was recently used for a login. Please try a new code.');
-      }
       return FALSE;
     }
     else {
-      // Store accepted code to prevent replay attacks.
-      $this->storeAcceptedCode($values['code']);
       $this->lock->release($totp_validation_lock_id);
       return TRUE;
     }
@@ -303,7 +298,6 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
       $this->lock->wait($totp_validation_lock_id);
     }
     if ($this->validate($code)) {
-      $this->storeAcceptedCode($code);
       $this->lock->release($totp_validation_lock_id);
       return TRUE;
     }
@@ -322,34 +316,32 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
       return FALSE;
     }
 
-    if (!$this->alreadyAcceptedCode($code)) {
-      // Get OTP seed.
-      $seed = $this->getSeed();
-      if ($seed == FALSE) {
-        return FALSE;
+    // Get OTP seed.
+    $seed = $this->getSeed();
+    if ($seed == FALSE) {
+      return FALSE;
+    }
+    $validator = TOTP::createFromSecret($seed);
+    $validator->setDigits($this->codeLength);
+
+    // Get the last validated time window.
+    $last_accepted_window = $this->getUserData('tfa', 'tfa_totp_time_window', $this->uid) ?: 1;
+
+    $process_start_time = $this->time->getRequestTime();
+    for ($i = -$this->timeSkew; $i <= $this->timeSkew; $i++) {
+      $check_timestamp = max($process_start_time + ($validator->getPeriod() * $i), 0);
+      $check_time_window = (int) floor($check_timestamp / $validator->getPeriod());
+      if (!$validator->verify($code, $check_timestamp)) {
+        // Code doesn't validate try the next window.
+        continue;
       }
-      $validator = TOTP::createFromSecret($seed);
-      $validator->setDigits($this->codeLength);
 
-      // Get the last validated time window.
-      $last_accepted_window = $this->getUserData('tfa', 'tfa_totp_time_window', $this->uid) ?: 1;
-
-      $process_start_time = $this->time->getRequestTime();
-      for ($i = -$this->timeSkew; $i <= $this->timeSkew; $i++) {
-        $check_timestamp = max($process_start_time + ($validator->getPeriod() * $i), 0);
-        $check_time_window = (int) floor($check_timestamp / $validator->getPeriod());
-        if (!$validator->verify($code, $check_timestamp)) {
-          // Code doesn't validate try the next window.
-          continue;
-        }
-
-        if ($check_time_window > $last_accepted_window) {
-          // Code is newer than last accepted code.
-          $this->setUserData('tfa', ['tfa_totp_time_window' => $check_time_window], $this->uid);
-          return TRUE;
-        }
-        return FALSE;
+      if ($check_time_window > $last_accepted_window) {
+        // Code is newer than last accepted code.
+        $this->setUserData('tfa', ['tfa_totp_time_window' => $check_time_window], $this->uid);
+        return TRUE;
       }
+      return FALSE;
     }
     return FALSE;
   }
@@ -493,7 +485,6 @@ final class TfaTotp extends TfaBasePlugin implements TfaValidationInterface, Tfa
       $this->errorMessages['code'] = $this->t('Invalid application code. Please try again.');
       return FALSE;
     }
-    $this->storeAcceptedCode($form_state->getValue('code'));
     return TRUE;
   }
 

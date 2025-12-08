@@ -27,6 +27,8 @@ use PHPUnit\Framework\MockObject\Rule\InvokedCount;
  * @covers  \Drupal\tfa\TfaUserAuth
  *
  * @group tfa
+ *
+ * cSpell:ignore abcxyz
  */
 class TfaUserAuthTest extends UnitTestCase {
 
@@ -308,7 +310,7 @@ class TfaUserAuthTest extends UnitTestCase {
   /**
    * DataProvider for testTfaDisabled()
    */
-  public function providerTfaDisabled(): \Generator {
+  public static function providerTfaDisabled(): \Generator {
 
     yield 'inner fail' => [
       FALSE,
@@ -355,7 +357,7 @@ class TfaUserAuthTest extends UnitTestCase {
   /**
    * DataProvider for the LoginSkipped() test.
    */
-  public function providerLoginSkipped(): \Generator {
+  public static function providerLoginSkipped(): \Generator {
 
     yield 'Skip Prohibited' => [
       FALSE,
@@ -409,7 +411,7 @@ class TfaUserAuthTest extends UnitTestCase {
   /**
    * DataProvider for testLoginPluginAllows().
    */
-  public function providerLoginPluginAllows(): \Generator {
+  public static function providerLoginPluginAllows(): \Generator {
     yield 'Plugin allows Login, inner fail' => [
       FALSE,
       FALSE,
@@ -460,7 +462,7 @@ class TfaUserAuthTest extends UnitTestCase {
   /**
    * DataProvider for testValidatedPluginAuthentication().
    */
-  public function providerValidatedPluginAuthentication(): \Generator {
+  public static function providerValidatedPluginAuthentication(): \Generator {
 
     yield 'Default plugin allows Login, inner fail' => [
       FALSE,
@@ -537,7 +539,7 @@ class TfaUserAuthTest extends UnitTestCase {
    *
    * @dataProvider providerBypass
    */
-  public function testBypass(int|false $expected_result, InvokedCount $validate_reqeust_constrant, InvokedCount $set_force_logout_constraint, array $callback_match, string $expected_password, int|false $inner_result, \stdClass|null $bypass_result): void {
+  public function testBypass(int|false $expected_result, InvokedCount $validate_request_constraint, InvokedCount $set_force_logout_constraint, array $callback_match, string $expected_password, int|false $inner_result, \stdClass|null $bypass_result): void {
 
     $this->loginContextMock->method('isTfaDisabled')->willReturn(FALSE);
     $this->loginContextMock->method('isReady')->willReturn(TRUE);
@@ -545,7 +547,7 @@ class TfaUserAuthTest extends UnitTestCase {
     $this->innerUserAuthMock->method('authenticate')->with('tfa_user', $expected_password)->willReturn($inner_result);
     $this->loginContextMock->expects($this->never())->method('hasSkipped');
     $this->validationPluginMock->method('ready')->willReturn(TRUE);
-    $this->validationPluginMock->expects($validate_reqeust_constrant)->method('validateRequest')->with('123456')->willReturn(TRUE);
+    $this->validationPluginMock->expects($validate_request_constraint)->method('validateRequest')->with('123456')->willReturn(TRUE);
 
     $callback_list = [];
     $this->memoryCacheMock
@@ -573,12 +575,12 @@ class TfaUserAuthTest extends UnitTestCase {
   /**
    * DataProvider for testLoginPluginAllows().
    */
-  public function providerBypass(): \Generator {
+  public static function providerBypass(): \Generator {
 
     yield 'Bypass Not defined, inner fail' => [
       FALSE,
-      $this->once(),
-      $this->never(),
+      new InvokedCount(1),
+      new InvokedCount(0),
       [],
       'abcxyz',
       FALSE,
@@ -587,8 +589,8 @@ class TfaUserAuthTest extends UnitTestCase {
 
     yield 'Bypass not defined, inner success' => [
       3,
-      $this->once(),
-      $this->never(),
+      new InvokedCount(1),
+      new InvokedCount(0),
       ['tfa_complete' => 3],
       'abcxyz',
       3,
@@ -597,8 +599,8 @@ class TfaUserAuthTest extends UnitTestCase {
 
     yield 'Bypass wrong user, inner success' => [
       3,
-      $this->once(),
-      $this->never(),
+      new InvokedCount(1),
+      new InvokedCount(0),
       ['tfa_complete' => 3],
       'abcxyz',
       3,
@@ -607,8 +609,8 @@ class TfaUserAuthTest extends UnitTestCase {
 
     yield 'Bypass wrong user, inner fail' => [
       FALSE,
-      $this->once(),
-      $this->never(),
+      new InvokedCount(1),
+      new InvokedCount(0),
       [],
       'abcxyz',
       FALSE,
@@ -617,8 +619,8 @@ class TfaUserAuthTest extends UnitTestCase {
 
     yield 'Bypass correct user, inner success' => [
       3,
-      $this->never(),
-      $this->once(),
+      new InvokedCount(0),
+      new InvokedCount(1),
       ['tfa_user_auth_bypassed' => TRUE],
       'abcxyz123456',
       3,
@@ -627,8 +629,8 @@ class TfaUserAuthTest extends UnitTestCase {
 
     yield 'Bypass correct user, inner fail' => [
       FALSE,
-      $this->never(),
-      $this->once(),
+      new InvokedCount(0),
+      new InvokedCount(1),
       ['tfa_user_auth_bypassed' => TRUE],
       'abcxyz123456',
       FALSE,

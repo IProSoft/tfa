@@ -3,7 +3,7 @@
 This module requires a few dependencies to be setup before it can be configured.
 
 The following is intended as a "Quick Start" guide. You should review all
-options prior to deployin in produciton.
+options prior to deploying in production.
 
 Note: Any changes to the Encryption Method or Encrypt Key after initial
 configuration will place TFA in an undefined state. There is no encryption
@@ -13,15 +13,15 @@ encryption method or key is changed.
 ## Encryption method - [Real AES](https://www.drupal.org/project/real_aes)
 
 An encryption method module is required to be able to use the Key and Encrypt
-modules. Several encryption plugins are avalible, Real AES is not the only
+modules. Several encryption plugins are available, Real AES is not the only
 method available. For more options please see the
 [Encrypt Project Page](https://www.drupal.org/project/encrypt) or
-[Encrypt Ecosytem List](https://www.drupal.org/project/encrypt/ecosystem).
+[Encrypt Ecosystem List](https://www.drupal.org/project/encrypt/ecosystem).
 
 ## Install Key, Encrypt, and the Encryption method plugin
 
 Before proceeding to the next steps install Key, Encrypt, and your chosen
-Encrption plugin according to their instructions. With a composer install of
+Encryption plugin according to their instructions. With a composer install of
 TFA these modules should already be download to your contrib module directory
 and just need to be installed/enabled inside of Drupal.
 
@@ -77,7 +77,7 @@ Now you should be ready to configure the TFA module.
     * Encryption Profile: Select the Encryption Profile you created in the
       previous step.
     * Adjust other settings as desired.
-    * Consider slecting "Roles required to set up TFA" for some roles,
+    * Consider selecting "Roles required to set up TFA" for some roles,
       especially Administrator roles.
     * Save
 
@@ -92,7 +92,7 @@ some of the more popular options include:
 
 * Google Authenticator (Android, iOS)
 * Microsoft Authenticator (Android, iOS)
-* Twilio Authy (Android, iOS, Windows, macOS, Linux)
+* Twilio Authy (Android, iOS)
 * FreeOTP (Android, iOS)
 * WinAuth (Windows)
 * GAuth Authenticator (Chrome browser extension and Chrome OS)

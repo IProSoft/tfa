@@ -8,10 +8,6 @@ services:
     parent: default_plugin_manager
     arguments:
       - '@config.factory'
-  tfa.route_subscriber:
-    class: Drupal\tfa\Routing\TfaRouteSubscriber
-    tags:
-      - { name: event_subscriber }
   tfa.login_context_factory:
     class: Drupal\tfa\TfaLoginContextFactory
     arguments:
@@ -57,3 +53,22 @@ services:
     decorates: account_switcher
     decoration_priority: 250
     autowire: true
+  tfa.subscriber.one_time_login:
+    class: Drupal\tfa\EventSubscriber\TfaOneTimeLoginEventSubscriber
+    autowire: true
+    tags:
+      - 'event_subscriber'
+  tfa.login_form_helper:
+    class: \Drupal\tfa\Form\TfaLoginFormHelper
+    arguments:
+      - '@config.factory'
+      - '@entity_type.manager'
+      - '@tfa.login_context_factory'
+      - '@cache.tfa_memcache'
+      - '@string_translation'
+      - '@messenger'
+      - '@request_stack'
+      - '@tempstore.private'
+      - '@private_key'
+      - '@session'
+      - '@redirect.destination'

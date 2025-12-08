@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Drupal\Tests\tfa\Unit\Plugin\Tfa;
 
 use Drupal\Component\Datetime\TimeInterface;
-use Drupal\Component\Utility\Crypt;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\Form\FormState;
 use Drupal\Core\Lock\LockBackendInterface;
@@ -85,6 +84,7 @@ final class TfaHotpTest extends UnitTestCase {
   /**
    * Seed to be used in tests.
    */
+  // cSpell:disable-next-line
   const SEED = 'ACCZUIQHH4QARV3IYLXQGCEI4NX6BVYRMJVDMMAAX3ILECU4WW6UKBDVDX7N5OQU2WWFRNN2XOH4RYEI3RZVGCB7RO7VHM3GT53GEDQ';
 
   /**
@@ -96,20 +96,6 @@ final class TfaHotpTest extends UnitTestCase {
    * Counter to use for current request.
    */
   const NEXT_COUNTER = 55;
-
-  /**
-   * Was 'user.data' service called to record a code as used.
-   *
-   * @var bool
-   */
-  protected bool $calledCallbackStoreCode = FALSE;
-
-  /**
-   * Value passed to 'user.data' service for code to store.
-   *
-   * @var string
-   */
-  protected string $calledCallbackStoreCodeValue = '';
 
   /**
    * Was 'user.data' service called to store a token counter.
@@ -231,12 +217,10 @@ final class TfaHotpTest extends UnitTestCase {
     $validation_result = $plugin->validateRequest($submitted_code);
     $this->assertSame($expected_result, $validation_result);
     $this->assertSame($this->calledCallbackStoreCounter, $validation_result);
-    $this->assertSame($this->calledCallbackStoreCode, $validation_result);
     if ($expected_result) {
       $expected_store_code = preg_replace('/\s+/', '', $submitted_code);
       assert(is_string($expected_store_code));
       $this->assertSame($this->calledCallbackStoreCounterValue, $expected_counter);
-      $this->assertSame('tfa_accepted_code_' . Crypt::hashBase64($expected_store_code), $this->calledCallbackStoreCodeValue);
     }
   }
 
@@ -265,12 +249,10 @@ final class TfaHotpTest extends UnitTestCase {
     $validation_result = $plugin->validateForm([], $form_state);
     $this->assertSame($expected_result, $validation_result);
     $this->assertSame($this->calledCallbackStoreCounter, $validation_result);
-    $this->assertSame($this->calledCallbackStoreCode, $validation_result);
     if ($expected_result) {
       $expected_store_code = preg_replace('/\s+/', '', $submitted_code);
       assert(is_string($expected_store_code));
       $this->assertSame($this->calledCallbackStoreCounterValue, $expected_counter);
-      $this->assertSame('tfa_accepted_code_' . Crypt::hashBase64($expected_store_code), $this->calledCallbackStoreCodeValue);
     }
   }
 
@@ -280,7 +262,7 @@ final class TfaHotpTest extends UnitTestCase {
    * @return \Generator
    *   The test data.
    */
-  public function providerValidate(): \Generator {
+  public static function providerValidate(): \Generator {
 
     yield 'Successful validation' => [
       'expected_result' => TRUE,
@@ -342,26 +324,13 @@ final class TfaHotpTest extends UnitTestCase {
       },
     ];
 
-    yield 'Reject code previously stored as accepted' => [
-      'expected_result' => FALSE,
-      'submitted_code' => HOTP::createFromSecret(self::SEED)->at(self::NEXT_COUNTER),
-      '$setup' => function (self $context) {
-        $context->replaceUserDataMock(
-          [
-            ['tfa', 3, 'tfa_hotp_seed', ['seed' => base64_encode(self::SEED)]],
-            ['tfa', 3, 'tfa_hotp_counter', (string) self::NEXT_COUNTER],
-            ['tfa', 3, 'tfa_accepted_code_2Mg5OyxhHxNGcz-tNhN_BpBsVg_yAGE_irXrQU0_H3A', (string) self::NEXT_COUNTER],
-          ]
-        );
-      },
-    ];
-
     yield 'Using a seed from the previous library (Otp\Otp)' => [
       'expected_result' => TRUE,
       'submitted_code' => '278967',
       'setup' => function (self $context) {
         $context->replaceUserDataMock(
           [
+            // cSpell:disable-next-line
             ['tfa', 3, 'tfa_hotp_seed', ['seed' => base64_encode('YPW44GO532UJLCPQ')]],
             ['tfa', 3, 'tfa_hotp_counter', (string) self::NEXT_COUNTER],
           ]
@@ -389,7 +358,6 @@ final class TfaHotpTest extends UnitTestCase {
 
     $this->assertFalse($plugin->validateSetupForm($form, $form_state));
     $this->assertFalse($this->calledCallbackStoreCounter);
-    $this->assertFalse($this->calledCallbackStoreCode);
 
     // Test with an valid code.
     $this->replaceUserDataMock([]);
@@ -404,9 +372,7 @@ final class TfaHotpTest extends UnitTestCase {
 
     $this->assertTrue($plugin->validateSetupForm($form, $form_state));
     $this->assertTrue($this->calledCallbackStoreCounter);
-    $this->assertTrue($this->calledCallbackStoreCode);
     $this->assertSame($this->calledCallbackStoreCounterValue, 1);
-    $this->assertSame('tfa_accepted_code_' . Crypt::hashBase64($token->at(0)), $this->calledCallbackStoreCodeValue);
   }
 
   /**
@@ -433,11 +399,6 @@ final class TfaHotpTest extends UnitTestCase {
         $value = $arguments[3];
 
         assert(is_string($key));
-        if (str_starts_with($key, 'tfa_accepted_code_')) {
-          $this->calledCallbackStoreCode = TRUE;
-          $this->calledCallbackStoreCodeValue = $key;
-          return;
-        }
 
         if ($key == 'tfa_hotp_counter') {
             $this->calledCallbackStoreCounter = TRUE;

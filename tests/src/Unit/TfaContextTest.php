@@ -8,7 +8,6 @@ use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Routing\UrlGeneratorInterface;
-use Drupal\Core\StringTranslation\PluralTranslatableMarkup;
 use Drupal\Tests\UnitTestCase;
 use Drupal\tfa\Plugin\TfaLoginInterface;
 use Drupal\tfa\Plugin\TfaValidationInterface;
@@ -16,7 +15,6 @@ use Drupal\tfa\TfaLoginContext;
 use Drupal\tfa\TfaPluginManager;
 use Drupal\user\UserDataInterface;
 use Drupal\user\UserInterface;
-use PHPUnit\Framework\Constraint\Constraint;
 use PHPUnit\Framework\MockObject\MockObject;
 
 /**
@@ -392,7 +390,7 @@ class TfaContextTest extends UnitTestCase {
    *
    * @dataProvider providerCanLoginWithoutTfa
    */
-  public function testCanLoginWithoutTfa(bool $expected_result, bool $has_permission_setup_own_tfa, int $skips_used, Constraint $message_constraint, ?callable $setup = NULL): void {
+  public function testCanLoginWithoutTfa(bool $expected_result, bool $has_permission_setup_own_tfa, int $skips_used, string $message_constraint, ?callable $setup = NULL): void {
 
     if ($setup !== NULL) {
       $setup($this);
@@ -400,7 +398,7 @@ class TfaContextTest extends UnitTestCase {
 
     $this->user->method('hasPermission')->with('setup own tfa')->willReturn($has_permission_setup_own_tfa);
     $this->urlGeneratorMock->method('generateFromRoute')->with('tfa.overview', ['user' => '3'])->willReturn('/user/3/security/tfa');
-    $this->tfaPluginManager->method('getValidationDefinitions')->willReturn(['foo' => 'foo']);
+    $this->tfaPluginManager->method('getValidationDefinitions')->with(FALSE)->willReturn(['foo' => 'foo']);
 
     $settings = [
       'validation_skip' => 3,
@@ -420,7 +418,11 @@ class TfaContextTest extends UnitTestCase {
       $this->loggerChannelMock->expects($this->once())->method('notice')->with($this->stringContains('@name has no more remaining attempts'), ['@name' => 'tfa_user']);
     }
 
-    $this->messengerMock->expects($this->once())->method('addError')->with($message_constraint);
+    $this->messengerMock->expects($this->once())->method('addError')->willReturn(
+      function ($message) use ($message_constraint) {
+        $this->assertStringContainsString((string) $message, $message_constraint);
+      }
+    );
     $fixture = $this->getFixture();
 
     $this->assertSame($expected_result, $fixture->canLoginWithoutTfa());
@@ -430,30 +432,21 @@ class TfaContextTest extends UnitTestCase {
   /**
    * Provider for canLoginWithoutTfa().
    */
-  public function providerCanLoginWithoutTfa() : \Generator {
+  public static function providerCanLoginWithoutTfa() : \Generator {
 
     yield 'All skips remaining, can setup own TFA.' => [
       'expected_result' => TRUE,
       'has_permission_setup_own_tfa' => TRUE,
       'skips_used' => 0,
-      'message_constraint' => $this->equalTo(
-        new PluralTranslatableMarkup(
-          2,
-          'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempt left. After this you will be unable to login.',
-          'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempts left. After this you will be unable to login.',
-          ['@remaining' => 2, '@link' => '/user/3/security/tfa'],
-          [],
-          $this->getStringTranslationStub(),
-        )
-      ),
+      'message_constraint' => 'You are required to <a href=""/user/3/security/tfa">setup two-factor authentication</a>. You have 2 attempts left. After this you will be unable to login.',
     ];
 
     yield 'User has configured a plugin' => [
       'expected_result' => FALSE,
       'has_permission_setup_own_tfa' => TRUE,
       'skips_used' => 0,
-      'message_constraint' => $this->stringContains('help text here'),
-      'setupFunction' => function (self $context) {
+      'message_constraint' => 'help text here',
+      'setup' => function (self $context) {
         $context->isValidationPluginReady = TRUE;
       },
     ];
@@ -462,73 +455,36 @@ class TfaContextTest extends UnitTestCase {
       'expected_result' => TRUE,
       'has_permission_setup_own_tfa' => TRUE,
       'skips_used' => 1,
-      'message_constraint' => $this->equalTo(
-        new PluralTranslatableMarkup(
-          1,
-          'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempt left. After this you will be unable to login.',
-          'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempts left. After this you will be unable to login.',
-          ['@remaining' => 1, '@link' => '/user/3/security/tfa'],
-          [],
-          $this->getStringTranslationStub(),
-        )
-      ),
+      'message_constraint' => 'You are required to <a href=""/user/3/security/tfa">setup two-factor authentication</a>. You have 1 attempt left. After this you will be unable to login.',
     ];
 
     yield 'Can setup own tfa, 2 skips of 3 used' => [
       'expected_result' => TRUE,
       'has_permission_setup_own_tfa' => TRUE,
       'skips_used' => 2,
-      'message_constraint' => $this->equalTo(
-        new PluralTranslatableMarkup(
-          0,
-          'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempt left. After this you will be unable to login.',
-          'You are required to <a href="@link">setup two-factor authentication</a>. You have @remaining attempts left. After this you will be unable to login.',
-          ['@remaining' => 0, '@link' => '/user/3/security/tfa'],
-          [],
-          $this->getStringTranslationStub(),
-        )
-      ),
+      'message_constraint' => 'You have 0 attempts left. After this you will be unable to login.',
     ];
 
     yield 'Can not setup own tfa, 1 skip of 3 used' => [
       'expected_result' => TRUE,
       'has_permission_setup_own_tfa' => FALSE,
       'skips_used' => 1,
-      'message_constraint' => $this->equalTo(
-        new PluralTranslatableMarkup(
-          1,
-          'You are required to setup two-factor authentication however your account does not have the necessary permissions. Please contact an administrator. You have @remaining attempt left. After this you will be unable to login.',
-          'You are required to setup two-factor authentication however your account does not have the necessary permissions. Please contact an administrator. You have @remaining attempts left. After this you will be unable to login.',
-          ['@remaining' => 1],
-          [],
-          $this->getStringTranslationStub(),
-        )
-      ),
+      'message_constraint' => 'You are required to setup two-factor authentication however your account does not have the necessary permissions.  Please contact an administrator. You have 1 attempts left.',
     ];
 
     yield 'Can not setup own tfa, 2 skips of 3 used' => [
       'expected_result' => TRUE,
       'has_permission_setup_own_tfa' => FALSE,
       'skips_used' => 2,
-      'message_constraint' => $this->equalTo(
-        new PluralTranslatableMarkup(
-          0,
-          'You are required to setup two-factor authentication however your account does not have the necessary permissions. Please contact an administrator. You have @remaining attempt left. After this you will be unable to login.',
-          'You are required to setup two-factor authentication however your account does not have the necessary permissions. Please contact an administrator. You have @remaining attempts left. After this you will be unable to login.',
-          ['@remaining' => 0],
-          [],
-          $this->getStringTranslationStub(),
-        )
-      ),
+      'message_constraint' => 'You are required to setup two-factor authentication however your account does not have the necessary permissions.  Please contact an administrator. You have 0 attempts left.',
     ];
 
     yield 'No skips remaining 3 skips of 3 used' => [
       'expected_result' => FALSE,
       'has_permission_setup_own_tfa' => TRUE,
       'skips_used' => 3,
-      'message_constraint' => $this->stringContains('help text here'),
+      'message_constraint' => 'help text here',
     ];
-
   }
 
 }

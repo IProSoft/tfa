@@ -10,7 +10,7 @@ integrations with third-party suppliers like Authy, Duo and others.
 [Project Page](https://www.drupal.org/project/tfa)  
 [Issue Tracker](https://www.drupal.org/project/issues/tfa)  
 [Online Documentation](https://project.pages.drupalcode.org/tfa/)  
-<!-- This documentation is also avaliable in the docs/ folder -->
+<!-- This documentation is also available in the docs/ folder -->
 
 ## Requirements
 
@@ -40,7 +40,7 @@ to log in.
 
 ### Getting started
 
-Pleass see [Getting started](https://project.pages.drupalcode.org/tfa/getting-started/)
+See [Getting started](https://project.pages.drupalcode.org/tfa/getting-started/)
 for a guide on setting up TFA.
 
 ## Testing and development with TFA enabled

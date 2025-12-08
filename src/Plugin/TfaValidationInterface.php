@@ -67,7 +67,7 @@ interface TfaValidationInterface {
    *
    * @return int<0, max>
    *   This may be the expected length of the token based on internal
-   *   knowledge or may be determined by analysing the submitted password.
+   *   knowledge or may be determined by analyzing the submitted password.
    *   A 0 may be returned if no token matching an expected format can be
    *   found or if another error occurs during the process.
    */

@@ -5,13 +5,11 @@
  * Contains tfa.module.
  */
 
-use Drupal\block\BlockInterface;
 use Drupal\Component\Render\PlainTextOutput;
-use Drupal\Core\Access\AccessResult;
-use Drupal\Core\Access\AccessResultInterface;
 use Drupal\Core\Entity\EntityInterface;
-use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Url;
 use Drupal\user\UserInterface;
 
@@ -29,19 +27,6 @@ function tfa_help(string $route_name, RouteMatchInterface $route_match): string 
       ) . '</p>';
   }
   return $output;
-}
-
-/**
- * Implements hook_block_access().
- */
-function tfa_block_access(BlockInterface $block, string $operation, AccountInterface $account): AccessResultInterface {
-  // Remove access to the core user_login_block so we can replace with the TFA
-  // login block.
-  if (\Drupal::config('tfa.settings')->get('enabled') && $block->getPluginId() === 'user_login_block' && $operation != 'update' && $operation != 'delete') {
-    return AccessResult::forbidden();
-  }
-  // No opinion.
-  return AccessResult::neutral();
 }
 
 /**
@@ -120,4 +105,16 @@ function tfa_user_logout(AccountInterface $account): void {
   /** @var \Symfony\Component\HttpFoundation\Session\SessionInterface $session */
   $session = \Drupal::service('session');
   $session->remove('tfa_complete');
+}
+
+/**
+ * Implements hook_form_alter().
+ */
+function tfa_form_alter(array &$form, FormStateInterface &$form_state, string $form_id): void {
+  switch ($form_id) {
+    case 'user_login_form':
+    case 'user_login_block':
+      \Drupal::service('tfa.login_form_helper')->alterLoginForm($form);
+      break;
+  }
 }

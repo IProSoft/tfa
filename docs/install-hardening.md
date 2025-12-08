@@ -1,11 +1,11 @@
 # Install hardening
 
-## Remove unnecesssary files
-Uneecssary files may be removed in order to reduce the amount of information
-avaliable to attackers regarding the version of TFA deployed.
+## Remove unnecessary files
+Unnecessary files may be removed in order to reduce the amount of information
+available to attackers regarding the version of TFA deployed.
 
 The following paths are safe to remove:
-
+<!-- cSpell:disable -->
 ```
 docs/**
 tests/**
@@ -17,6 +17,8 @@ mkdocs.yml
 phpstan*
 README.md
 ```
+<!-- cSpell:enable -->
+
 
 Using the
 [Drupal Vendor Hardening Composer Plugin](https://www.drupal.org/docs/develop/using-composer/using-drupals-vendor-hardening-composer-pluging)

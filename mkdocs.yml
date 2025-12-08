@@ -1,4 +1,5 @@
 site_name: TFA 2.x
+# cSpell:disable
 theme:
   name: material
   features:

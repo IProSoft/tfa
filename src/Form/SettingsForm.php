@@ -115,10 +115,10 @@ final class SettingsForm extends ConfigFormBase {
     $login_plugins = $this->pluginManager->getLoginDefinitions(FALSE);
 
     // Get Send Plugins.
-    $send_plugins = $this->pluginManager->getSendDefinitions();
+    $send_plugins = $this->pluginManager->getSendDefinitions(FALSE);
 
     // Get Validation Plugins.
-    $validation_plugins = $this->pluginManager->getValidationDefinitions();
+    $validation_plugins = $this->pluginManager->getValidationDefinitions(FALSE);
     // Get validation plugin labels.
     $validation_plugins_labels = [];
     foreach ($validation_plugins as $key => $plugin) {
@@ -147,7 +147,6 @@ final class SettingsForm extends ConfigFormBase {
       '#default_value' => $config->get('enabled'),
       '#config_target' => 'tfa.settings:enabled',
       '#description' => $this->t('Enable TFA for account authentication.'),
-      '#disabled' => empty($this->encryptionProfileManager->getAllEncryptionProfiles()),
     ];
 
     $enabled_state = [
@@ -156,39 +155,66 @@ final class SettingsForm extends ConfigFormBase {
 
     /** @var \Drupal\user\RoleStorageInterface $role_storage */
     $role_storage = $this->entityTypeManager->getStorage('user_role');
+    /** @var \Drupal\user\RoleInterface $authenticated_role */
+    $authenticated_role = $role_storage->load(RoleInterface::AUTHENTICATED_ID);
+    $authenticated_role_setup_permission = $authenticated_role->hasPermission('setup own tfa');
     /** @var \Drupal\user\RoleInterface|null $roles */
     $roles = $role_storage->loadMultiple();
-    $roles_available = [];
+
+    $form['tfa_required_roles_container'] = [
+      '#type' => 'fieldset',
+      '#title' => $this->t('Roles required to set up TFA'),
+      '#description' => $this->t('Require users with these roles to set up TFA. Note: If a role does not have the "setup own tfa" permission users will be unable to configure a TFA token without administrator assistance. The account will be locked out once the skip limit is reached unless a token is configured through other methods.'),
+      '#states' => $enabled_state,
+    ];
+    $form['tfa_required_roles_container']['tfa_required_roles'] = [
+      '#type' => 'tableselect',
+      '#title' => $this->t('Roles required to set up TFA'),
+      '#header' => [
+        $this->t('Role'),
+        $this->t('Permission to set up TFA'),
+      ],
+      '#options' => [],
+      '#empty' => $this->t('No Roles found.'),
+      '#default_value' => $config->get('required_roles') ?: [],
+      '#config_target' => 'tfa.settings:required_roles',
+    ];
 
     foreach ($roles as $role) {
       if ($role->id() == RoleInterface::ANONYMOUS_ID) {
         continue;
       }
 
-      if ($role->hasPermission('setup own tfa')) {
-        $roles_available[$role->id()] = $role->label();
+      if ($authenticated_role_setup_permission && !$role->hasPermission('setup own tfa')) {
+        $form['tfa_required_roles_container']['tfa_required_roles']['#options'][$role->id()] = [
+          $role->label(),
+          $this->t('Role both has permission to "Set up TFA for account" and inherits permission from the "authenticated" role.'),
+        ];
+      }
+      elseif ($authenticated_role_setup_permission) {
+        $form['tfa_required_roles_container']['tfa_required_roles']['#options'][$role->id()] = [
+          $role->label(),
+          $this->t('Role inherits permission from the "authenticated" role.'),
+        ];
+      }
+      elseif ($role->hasPermission('setup own tfa')) {
+        $form['tfa_required_roles_container']['tfa_required_roles']['#options'][$role->id()] = [
+          $role->label(),
+          $this->t('Role has permission "Set up TFA for account"'),
+        ];
       }
       else {
-        $roles_available[$role->id()] = $this->t(
-          '@role_name - Role does not have access to configure own tokens, verify <a href=":permissions_link">permissions</a>',
-          [
-            '@role_name' => $role->label(),
-            ':permissions_link' => Url::fromRoute('user.admin_permissions', [], ['fragment' => 'module-tfa'])->toString(),
-          ]
-        );
+        $form['tfa_required_roles_container']['tfa_required_roles']['#options'][$role->id()] = [
+          $role->label(),
+          $this->t(
+            'Role does not have access to configure own tokens, verify <a href=":permissions_link">permissions</a>',
+            [
+              ':permissions_link' => Url::fromRoute('user.admin_permissions', [], ['fragment' => 'module-tfa'])->toString(),
+            ]
+          ),
+        ];
       }
     }
-
-    $form['tfa_required_roles'] = [
-      '#type' => 'checkboxes',
-      '#title' => $this->t('Roles required to set up TFA'),
-      '#options' => $roles_available,
-      '#default_value' => $config->get('required_roles'),
-      '#config_target' => 'tfa.settings:required_roles',
-      '#description' => $this->t('Require users with these roles to set up TFA.'),
-      '#states' => $enabled_state,
-      '#required' => FALSE,
-    ];
 
     $form['tfa_allowed_validation_plugins'] = [
       '#type' => 'checkboxes',
@@ -205,7 +231,7 @@ final class SettingsForm extends ConfigFormBase {
       '#type' => 'select',
       '#title' => $this->t('Default Validation plugin'),
       '#options' => $validation_plugins_labels,
-      '#default_value' => $config->get('default_validation_plugin'),
+      '#default_value' => $config->get('default_validation_plugin') ?: 'tfa_totp',
       '#config_target' => 'tfa.settings:default_validation_plugin',
       '#description' => $this->t('Plugin that will be used as the default TFA process.'),
       // Show only when TFA is enabled.
@@ -266,12 +292,10 @@ final class SettingsForm extends ConfigFormBase {
       '#type' => 'select',
       '#title' => $this->t('Encryption Profile'),
       '#options' => $encryption_profile_labels,
+      '#description' => $this->t('Encryption profiles to encrypt the secret'),
       '#default_value' => $config->get('encryption'),
       '#config_target' => 'tfa.settings:encryption',
-      '#description' => $this->t('Encryption profiles to encrypt the secret'),
-      '#states' => [
-        'visible' => [':input[name="tfa_enabled"]' => ['checked' => TRUE]],
-      ],
+      '#states' => $enabled_state,
       '#required' => TRUE,
     ];
 
@@ -481,9 +505,9 @@ final class SettingsForm extends ConfigFormBase {
     $form['help_text'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Help text'),
+      '#description' => $this->t('Text to display when a user is locked out and blocked from logging in.'),
       '#default_value' => $config->get('help_text'),
       '#config_target' => 'tfa.settings:help_text',
-      '#description' => $this->t('Text to display when a user is locked out and blocked from logging in.'),
       '#required' => TRUE,
     ];
 

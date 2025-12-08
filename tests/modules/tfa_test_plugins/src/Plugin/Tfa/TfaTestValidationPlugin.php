@@ -5,12 +5,15 @@ namespace Drupal\tfa_test_plugins\Plugin\Tfa;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
+use Drupal\Core\State\StateInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\encrypt\EncryptionProfileInterface;
 use Drupal\encrypt\EncryptionProfileManagerInterface;
 use Drupal\encrypt\EncryptServiceInterface;
 use Drupal\encrypt\Exception\EncryptException;
+use Drupal\tfa\Attribute\Tfa;
 use Drupal\tfa\Plugin\TfaSetupInterface;
 use Drupal\tfa\Plugin\TfaValidationInterface;
 use Drupal\tfa\TfaBasePlugin;
@@ -22,15 +25,14 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * TFA Test Validation Plugin.
  *
  * @package Drupal\tfa_test_plugins
- *
- * @Tfa(
- *   id = "tfa_test_plugins_validation",
- *   label = @Translation("TFA Test Validation Plugin"),
- *   description = @Translation("TFA Test Validation Plugin"),
- *   helpLinks = {},
- *   setupMessages = {}
- * )
  */
+#[Tfa(
+  "tfa_test_plugins_validation",
+  new TranslatableMarkup("TFA Test Validation Plugin"),
+  new TranslatableMarkup("TFA Test Validation Plugin"),
+  [],
+  []
+)]
 class TfaTestValidationPlugin extends TfaBasePlugin implements TfaValidationInterface, TfaSetupInterface, ContainerFactoryPluginInterface {
   use StringTranslationTrait;
 
@@ -56,6 +58,13 @@ class TfaTestValidationPlugin extends TfaBasePlugin implements TfaValidationInte
   protected EncryptServiceInterface $encryptService;
 
   /**
+   * State service.
+   *
+   * @var \Drupal\Core\State\StateInterface
+   */
+  protected StateInterface $state;
+
+  /**
    * Constructs a new Tfa plugin object.
    *
    * @param array $configuration
@@ -74,14 +83,17 @@ class TfaTestValidationPlugin extends TfaBasePlugin implements TfaValidationInte
    *   Encryption service.
    * @param \Drupal\encrypt\EncryptionProfileManagerInterface $encryption_profile_manager
    *   Encryption profile manager.
+   * @param \Drupal\Core\State\StateInterface $state
+   *   State service.
    */
-  public function __construct(array $configuration, string $plugin_id, $plugin_definition, ConfigFactoryInterface $config_factory, UserDataInterface $user_data, UserStorageInterface $user_storage, EncryptServiceInterface $encrypt_service, EncryptionProfileManagerInterface $encryption_profile_manager) {
+  public function __construct(array $configuration, string $plugin_id, $plugin_definition, ConfigFactoryInterface $config_factory, UserDataInterface $user_data, UserStorageInterface $user_storage, EncryptServiceInterface $encrypt_service, EncryptionProfileManagerInterface $encryption_profile_manager, StateInterface $state) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
 
     $this->userData = $user_data;
     $this->userStorage = $user_storage;
     $this->encryptionProfile = $encryption_profile_manager->getEncryptionProfile($config_factory->get('tfa.settings')->get('encryption'));
     $this->encryptService = $encrypt_service;
+    $this->state = $state;
   }
 
   /**
@@ -96,7 +108,8 @@ class TfaTestValidationPlugin extends TfaBasePlugin implements TfaValidationInte
       $container->get('user.data'),
       $container->get('entity_type.manager')->getStorage('user'),
       $container->get('encryption'),
-      $container->get('encrypt.encryption_profile.manager')
+      $container->get('encrypt.encryption_profile.manager'),
+      $container->get('state')
     );
   }
 
@@ -130,7 +143,11 @@ class TfaTestValidationPlugin extends TfaBasePlugin implements TfaValidationInte
    * {@inheritdoc}
    */
   public function ready(): bool {
-    return TRUE;
+    $return_value = $this->state->get('tfa.test_validation_plugin.ready', TRUE);
+    if (!is_bool($return_value)) {
+      return TRUE;
+    }
+    return $return_value;
   }
 
   /**
@@ -193,7 +210,7 @@ class TfaTestValidationPlugin extends TfaBasePlugin implements TfaValidationInte
         'expected_field' => base64_encode($encrypted),
       ],
     ];
-    $this->setUserData($this->pluginDefinition['id'], $record, $this->uid, $this->userData);
+    $this->setUserData($this->pluginDefinition['id'], $record, $this->uid);
 
     return TRUE;
   }
@@ -208,7 +225,7 @@ class TfaTestValidationPlugin extends TfaBasePlugin implements TfaValidationInte
    * @throws \Drupal\encrypt\Exception\EncryptException
    */
   public function getExpectedFieldData(): ?string {
-    $data = $this->getUserData($this->pluginDefinition['id'], 'test_data', $this->uid, $this->userData);
+    $data = $this->getUserData($this->pluginDefinition['id'], 'test_data', $this->uid);
     if (!empty($data['expected_field'])) {
       return $this->encryptService->decrypt(base64_decode($data['expected_field']), $this->encryptionProfile);
     }

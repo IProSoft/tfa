@@ -4,7 +4,7 @@ namespace Drupal\Tests\tfa\Functional;
 
 use Drupal\tfa\Plugin\Tfa\TfaRecoveryCode;
 use Drupal\tfa\TfaPluginManager;
-use Drupal\user\Entity\User;
+use Drupal\user\UserInterface;
 
 /**
  * Class TfaRecoveryCodeSetupPluginTest.
@@ -25,9 +25,9 @@ class TfaRecoveryCodePluginTest extends TfaTestBase {
   /**
    * Non-admin user account. Standard tfa user.
    *
-   * @var \Drupal\user\Entity\User
+   * @var \Drupal\user\UserInterface
    */
-  public User $userAccount;
+  public UserInterface $userAccount;
 
   /**
    * Tfa plugin manager.
@@ -70,10 +70,14 @@ class TfaRecoveryCodePluginTest extends TfaTestBase {
       ->save();
 
     $permissions = ['setup own tfa', 'disable own tfa'];
-    $this->userAccount = $this->createUser($permissions);
+    $user_account = $this->createUser($permissions);
+    assert($user_account !== FALSE);
+    $this->userAccount = $user_account;
 
     $this->tfaValidationManager = \Drupal::service('plugin.manager.tfa');
-    $this->validationPlugin = $this->tfaValidationManager->createInstance($this->validationPluginId, ['uid' => $this->userAccount->id()]);
+    $validation_plugin = $this->tfaValidationManager->createInstance($this->validationPluginId, ['uid' => $this->userAccount->id()]);
+    assert($validation_plugin instanceof TfaRecoveryCode);
+    $this->validationPlugin = $validation_plugin;
   }
 
   /**

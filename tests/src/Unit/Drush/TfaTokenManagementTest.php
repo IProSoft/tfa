@@ -14,7 +14,7 @@ use Drush\Exceptions\UserAbortException;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-require_once __DIR__ . '/../../../../../../../../vendor/drush/drush/includes/output.inc';
+require_once __DIR__ . '/../../../../vendor/drush/drush/includes/output.inc';
 
 /**
  * Tests the handling of Drush token management commands.

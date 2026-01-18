@@ -38,7 +38,7 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 // We need user_pass_rehash in the EventSubscriber.
-require_once __DIR__ . '/../../../../../../../core/modules/user/user.module';
+require_once __DIR__ . '/../../../../web/core/modules/user/user.module';
 
 /**
  *

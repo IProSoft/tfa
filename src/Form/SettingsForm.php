@@ -145,6 +145,7 @@ final class SettingsForm extends ConfigFormBase {
       '#type' => 'checkbox',
       '#title' => $this->t('Enable TFA'),
       '#default_value' => $config->get('enabled'),
+      '#config_target' => 'tfa.settings:enabled',
       '#description' => $this->t('Enable TFA for account authentication.'),
     ];
 
@@ -176,6 +177,7 @@ final class SettingsForm extends ConfigFormBase {
       '#options' => [],
       '#empty' => $this->t('No Roles found.'),
       '#default_value' => $config->get('required_roles') ?: [],
+      '#config_target' => 'tfa.settings:required_roles',
     ];
 
     foreach ($roles as $role) {
@@ -218,7 +220,8 @@ final class SettingsForm extends ConfigFormBase {
       '#type' => 'checkboxes',
       '#title' => $this->t('Allowed Validation plugins'),
       '#options' => $validation_plugins_labels,
-      '#default_value' => $config->get('allowed_validation_plugins') ?: ['tfa_totp'],
+      '#default_value' => $config->get('allowed_validation_plugins'),
+      '#config_target' => 'tfa.settings:allowed_validation_plugins',
       '#description' => $this->t('Plugins that can be setup by users for various TFA processes.'),
       // Show only when TFA is enabled.
       '#states' => $enabled_state,
@@ -229,6 +232,7 @@ final class SettingsForm extends ConfigFormBase {
       '#title' => $this->t('Default Validation plugin'),
       '#options' => $validation_plugins_labels,
       '#default_value' => $config->get('default_validation_plugin') ?: 'tfa_totp',
+      '#config_target' => 'tfa.settings:default_validation_plugin',
       '#description' => $this->t('Plugin that will be used as the default TFA process.'),
       // Show only when TFA is enabled.
       '#states' => $enabled_state,
@@ -283,12 +287,14 @@ final class SettingsForm extends ConfigFormBase {
     foreach ($encryption_profiles as $encryption_profile) {
       $encryption_profile_labels[$encryption_profile->id()] = $encryption_profile->label();
     }
+
     $form['encryption_profile'] = [
       '#type' => 'select',
       '#title' => $this->t('Encryption Profile'),
       '#options' => $encryption_profile_labels,
       '#description' => $this->t('Encryption profiles to encrypt the secret'),
       '#default_value' => $config->get('encryption'),
+      '#config_target' => 'tfa.settings:encryption',
       '#states' => $enabled_state,
       '#required' => TRUE,
     ];
@@ -305,6 +311,7 @@ final class SettingsForm extends ConfigFormBase {
       '#type' => 'number',
       '#title' => $this->t('Skip Validation'),
       '#default_value' => $skip_value ?? 3,
+      '#config_target' => 'tfa.settings:validation_skip',
       '#description' => $this->t('No. of times a user without having setup tfa validation can login.'),
       '#min' => 0,
       '#max' => 99,
@@ -317,6 +324,7 @@ final class SettingsForm extends ConfigFormBase {
       '#type' => 'checkbox',
       '#title' => $this->t('Redirect users on login to TFA Setup Page'),
       '#default_value' => $config->get('users_without_tfa_redirect') ?? FALSE,
+      '#config_target' => 'tfa.settings:users_without_tfa_redirect',
       '#description' => $this->t('If the user has the "setup own tfa" permission and has not yet configured TFA they will be redirected to the TFA overview page after login.'),
     ];
 
@@ -334,6 +342,7 @@ final class SettingsForm extends ConfigFormBase {
       '#title' => $this->t('Login plugins'),
       '#options' => $login_form_array,
       '#default_value' => ($config->get('login_plugins')) ? $config->get('login_plugins') : [],
+      '#config_target' => 'tfa.settings:login_plugins',
       '#description' => $this->t('Plugins that can allow a user to skip the TFA process. If any plugin returns true the user will not be required to follow TFA. <strong>Use with caution.</strong>'),
       '#states' => $enabled_state,
     ];
@@ -407,6 +416,7 @@ final class SettingsForm extends ConfigFormBase {
       '#type' => 'checkbox',
       '#title' => $this->t('Flood Control With UID Only'),
       '#default_value' => ($config->get('tfa_flood_uid_only')) ?: 0,
+      '#config_target' => 'tfa.settings:tfa_flood_uid_only',
       '#description' => $this->t('Flood control on the basis of uid only.'),
     ];
 
@@ -415,6 +425,7 @@ final class SettingsForm extends ConfigFormBase {
       '#type' => 'number',
       '#title' => $this->t('TFA Flood Window'),
       '#default_value' => ($config->get('tfa_flood_window')) ?: 300,
+      '#config_target' => 'tfa.settings:tfa_flood_window',
       '#description' => $this->t('TFA Flood Window.'),
       '#min' => 1,
       '#size' => 5,
@@ -426,6 +437,7 @@ final class SettingsForm extends ConfigFormBase {
       '#type' => 'number',
       '#title' => $this->t('TFA Flood Threshold'),
       '#default_value' => ($config->get('tfa_flood_threshold')) ?: 6,
+      '#config_target' => 'tfa.settings:tfa_flood_threshold',
       '#description' => $this->t('TFA Flood Threshold.'),
       '#min' => 1,
       '#size' => 2,
@@ -453,12 +465,14 @@ final class SettingsForm extends ConfigFormBase {
         '#type' => 'textfield',
         '#title' => $this->t('Subject'),
         '#default_value' => $config->get('mail.tfa_enabled_configuration.subject'),
+        '#config_target' => 'tfa.settings:mail.tfa_enabled_configuration.subject',
         '#required' => TRUE,
       ],
       'tfa_enabled_configuration_body' => [
         '#type' => 'textarea',
         '#title' => $this->t('Body'),
         '#default_value' => $config->get('mail.tfa_enabled_configuration.body'),
+        '#config_target' => 'tfa.settings:mail.tfa_enabled_configuration.body',
         '#required' => TRUE,
         '#attributes' => [
           'rows' => 10,
@@ -474,12 +488,14 @@ final class SettingsForm extends ConfigFormBase {
         '#type' => 'textfield',
         '#title' => $this->t('Subject'),
         '#default_value' => $config->get('mail.tfa_disabled_configuration.subject'),
+        '#config_target' => 'tfa.settings:mail.tfa_disabled_configuration.subject',
         '#required' => TRUE,
       ],
       'tfa_disabled_configuration_body' => [
         '#type' => 'textarea',
         '#title' => $this->t('Body'),
         '#default_value' => $config->get('mail.tfa_disabled_configuration.body'),
+        '#config_target' => 'tfa.settings:mail.tfa_disabled_configuration.body',
         '#required' => TRUE,
         '#attributes' => [
           'rows' => 10,
@@ -491,6 +507,7 @@ final class SettingsForm extends ConfigFormBase {
       '#title' => $this->t('Help text'),
       '#description' => $this->t('Text to display when a user is locked out and blocked from logging in.'),
       '#default_value' => $config->get('help_text'),
+      '#config_target' => 'tfa.settings:help_text',
       '#required' => TRUE,
     ];
 

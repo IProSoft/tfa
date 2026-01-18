@@ -62,7 +62,7 @@ tfa.settings:
       type: label
       label: 'Text to display on help page. Plain text only.'
     mail:
-      type: config_object
+      type: mapping
       label: 'Various Emails sent by TFA'
       mapping:
         # Mapping keys match expected hook_mail $key.

@@ -374,9 +374,14 @@ class TfaSetupForm extends FormBase {
           '@uid' => $account->id(),
         ]);
 
-        if ($account->getEmail()) {
-          $params = ['account' => $account];
-          $this->mailManager->mail('tfa', 'tfa_enabled_configuration', $account->getEmail(), $account->getPreferredLangcode(), $params);
+        // Don't send email for login plugins (e.g., tfa_trusted_browser)
+        // since they are not actual 2FA methods.
+        $login_plugin_definitions = $this->tfaLogin->getDefinitions();
+        if (!array_key_exists($storage['step_method'], $login_plugin_definitions)) {
+          if ($account->getEmail()) {
+            $params = ['account' => $account];
+            $this->mailManager->mail('tfa', 'tfa_enabled_configuration', $account->getEmail(), $account->getPreferredLangcode(), $params);
+          }
         }
       }
     }

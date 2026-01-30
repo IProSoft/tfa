@@ -161,11 +161,6 @@ class TfaSetupForm extends FormBase {
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state, User $user = NULL, $method = 'tfa_totp', $reset = 0) {
-    $plugin = $this->findPlugin($method);
-    $setup_plugin_id = $plugin['setupPluginId'];
-    if (!$this->tfaSetup->hasDefinition($setup_plugin_id)) {
-      throw new NotFoundHttpException("Plugin {$method} not found.");
-    }
     /** @var \Drupal\user\Entity\User $account */
     $account = $this->userStorage->load($this->currentUser()->id());
 
@@ -221,6 +216,12 @@ class TfaSetupForm extends FormBase {
 
       if (isset($storage['step_method'])) {
         $method = $storage['step_method'];
+      }
+
+      $plugin = $this->findPlugin($method);
+      $setup_plugin_id = $plugin['setupPluginId'];
+      if (!$this->tfaSetup->hasDefinition($setup_plugin_id)) {
+        throw new NotFoundHttpException("Plugin {$method} not found.");
       }
 
       // Record methods progressed.

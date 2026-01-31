@@ -317,6 +317,16 @@ parameters:
 			path: src/Form/EntryForm.php
 
 		-
+			message: "#^Cannot access offset float\\|int<min, -1>\\|int<1, max>\\|non\\-falsy\\-string\\|true on mixed\\.$#"
+			count: 1
+			path: src/Form/EntryForm.php
+
+		-
+			message: "#^Cannot access offset mixed on mixed\\.$#"
+			count: 1
+			path: src/Form/EntryForm.php
+
+		-
 			message: """
 				#^Call to deprecated method getDefinitions\\(\\) of class Drupal\\\\tfa\\\\TfaValidationPluginManager\\:
 				in tfa\\:8\\.x\\-1\\.0\\-alpha7 and is removed from tfa\\:8\\.x\\-2\\.0\\. Please
@@ -338,11 +348,6 @@ parameters:
 		-
 			message: "#^Cannot access offset 'plugins' on mixed\\.$#"
 			count: 1
-			path: src/Form/EntryForm.php
-
-		-
-			message: "#^Cannot access offset mixed on mixed\\.$#"
-			count: 2
 			path: src/Form/EntryForm.php
 
 		-
@@ -539,11 +544,6 @@ parameters:
 
 		-
 			message: "#^Cannot call method id\\(\\) on mixed\\.$#"
-			count: 1
-			path: src/Form/TfaDisableForm.php
-
-		-
-			message: "#^Deprecated in PHP 8\\.4\\: Parameter \\#3 \\$user \\(Drupal\\\\user\\\\Entity\\\\User\\) is implicitly nullable via default value null\\.$#"
 			count: 1
 			path: src/Form/TfaDisableForm.php
 
@@ -774,11 +774,6 @@ parameters:
 			path: src/Form/TfaOverviewForm.php
 
 		-
-			message: "#^Deprecated in PHP 8\\.4\\: Parameter \\#3 \\$user \\(Drupal\\\\user\\\\UserInterface\\) is implicitly nullable via default value null\\.$#"
-			count: 1
-			path: src/Form/TfaOverviewForm.php
-
-		-
 			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaOverviewForm\\:\\:create\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Form/TfaOverviewForm.php
@@ -868,11 +863,6 @@ parameters:
 		-
 			message: "#^Cannot call method id\\(\\) on Drupal\\\\user\\\\Entity\\\\User\\|null\\.$#"
 			count: 3
-			path: src/Form/TfaSetupForm.php
-
-		-
-			message: "#^Deprecated in PHP 8\\.4\\: Parameter \\#3 \\$user \\(Drupal\\\\user\\\\Entity\\\\User\\) is implicitly nullable via default value null\\.$#"
-			count: 1
 			path: src/Form/TfaSetupForm.php
 
 		-
@@ -1126,17 +1116,17 @@ parameters:
 			path: src/Plugin/TfaLogin/TfaTrustedBrowser.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaLogin\\\\TfaTrustedBrowser\\:\\:\\$allowSubdomains \\(bool\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaLogin\\\\TfaTrustedBrowser\\:\\:\\$allowSubdomains \\(bool\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaLogin/TfaTrustedBrowser.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaLogin\\\\TfaTrustedBrowser\\:\\:\\$cookieName \\(string\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaLogin\\\\TfaTrustedBrowser\\:\\:\\$cookieName \\(string\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaLogin/TfaTrustedBrowser.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaLogin\\\\TfaTrustedBrowser\\:\\:\\$expiration \\(string\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaLogin\\\\TfaTrustedBrowser\\:\\:\\$expiration \\(string\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaLogin/TfaTrustedBrowser.php
 
@@ -1341,27 +1331,27 @@ parameters:
 			path: src/Plugin/TfaValidation/TfaHotpValidation.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$counterWindow \\(int\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$counterWindow \\(int\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaHotpValidation.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$issuer \\(string\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$siteNamePrefix \\(bool\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaHotpValidation.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$namePrefix \\(string\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$namePrefix \\(string\\) does not accept mixed\\.$#"
+			count: 1
+			path: src/Plugin/TfaValidation/TfaHotpValidation.php
+
+		-
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$issuer \\(string\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaHotpValidation.php
 
 		-
 			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$namePrefix \\(string\\) on left side of \\?\\? is not nullable\\.$#"
-			count: 1
-			path: src/Plugin/TfaValidation/TfaHotpValidation.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$siteNamePrefix \\(bool\\) does not accept int\\|string\\|true\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaHotpValidation.php
 
@@ -1466,27 +1456,27 @@ parameters:
 			path: src/Plugin/TfaValidation/TfaTotpValidation.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$issuer \\(string\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/TfaValidation/TfaTotpValidation.php
-
-		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$namePrefix \\(string\\) does not accept int\\|string\\|true\\.$#"
-			count: 1
-			path: src/Plugin/TfaValidation/TfaTotpValidation.php
-
-		-
 			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$namePrefix \\(string\\) on left side of \\?\\? is not nullable\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaTotpValidation.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$siteNamePrefix \\(bool\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$timeSkew \\(int\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaTotpValidation.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$timeSkew \\(int\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$siteNamePrefix \\(bool\\) does not accept mixed\\.$#"
+			count: 1
+			path: src/Plugin/TfaValidation/TfaTotpValidation.php
+
+		-
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$namePrefix \\(string\\) does not accept mixed\\.$#"
+			count: 1
+			path: src/Plugin/TfaValidation/TfaTotpValidation.php
+
+		-
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$issuer \\(string\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaTotpValidation.php
 
@@ -1709,16 +1699,6 @@ parameters:
 			path: tests/src/Functional/TfaHotpSetupPluginTest.php
 
 		-
-			message: "#^Parameter \\#1 \\$seed of method Drupal\\\\tfa\\\\Plugin\\\\TfaSetup\\\\TfaHotpSetup\\:\\:setSeed\\(\\) expects string, array\\|bool\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaHotpSetupPluginTest.php
-
-		-
-			message: "#^Parameter \\#1 \\$str of static method ParagonIE\\\\ConstantTime\\\\Encoding\\:\\:base32DecodeUpper\\(\\) expects string, array\\|bool\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaHotpSetupPluginTest.php
-
-		-
 			message: "#^Property Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaHotpSetupPluginTest\\:\\:\\$setupPlugin \\(Drupal\\\\tfa\\\\Plugin\\\\TfaSetup\\\\TfaHotpSetup\\) does not accept object\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaHotpSetupPluginTest.php
@@ -1759,21 +1739,6 @@ parameters:
 			path: tests/src/Functional/TfaHotpValidationPluginTest.php
 
 		-
-			message: "#^Parameter \\#1 \\$seed of method Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:storeSeed\\(\\) expects string, array\\|bool\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaHotpValidationPluginTest.php
-
-		-
-			message: "#^Parameter \\#1 \\$str of static method ParagonIE\\\\ConstantTime\\\\Encoding\\:\\:base32DecodeUpper\\(\\) expects string, array\\|bool\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaHotpValidationPluginTest.php
-
-		-
-			message: "#^Property Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaHotpValidationPluginTest\\:\\:\\$seed \\(string\\) does not accept array\\|bool\\|string\\|null\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaHotpValidationPluginTest.php
-
-		-
 			message: "#^Property Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaHotpValidationPluginTest\\:\\:\\$userAccount \\(Drupal\\\\user\\\\Entity\\\\User\\) does not accept Drupal\\\\user\\\\Entity\\\\User\\|false\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaHotpValidationPluginTest.php
@@ -1800,11 +1765,6 @@ parameters:
 
 		-
 			message: "#^Method Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaHttpLoginTest\\:\\:testHttpRouteLogin\\(\\) has no return type specified\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaHttpLoginTest.php
-
-		-
-			message: "#^Parameter \\#2 \\$array of method PHPUnit\\\\Framework\\\\Assert\\:\\:assertArrayHasKey\\(\\) expects array\\|ArrayAccess, mixed given\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaHttpLoginTest.php
 
@@ -2004,16 +1964,6 @@ parameters:
 			path: tests/src/Functional/TfaTotpSetupPluginTest.php
 
 		-
-			message: "#^Parameter \\#1 \\$seed of method Drupal\\\\tfa\\\\Plugin\\\\TfaSetup\\\\TfaTotpSetup\\:\\:setSeed\\(\\) expects string, array\\|bool\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaTotpSetupPluginTest.php
-
-		-
-			message: "#^Parameter \\#1 \\$str of static method ParagonIE\\\\ConstantTime\\\\Encoding\\:\\:base32DecodeUpper\\(\\) expects string, array\\|bool\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaTotpSetupPluginTest.php
-
-		-
 			message: "#^Property Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaTotpSetupPluginTest\\:\\:\\$setupPlugin \\(Drupal\\\\tfa\\\\Plugin\\\\TfaSetup\\\\TfaTotpSetup\\) does not accept object\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaTotpSetupPluginTest.php
@@ -2050,21 +2000,6 @@ parameters:
 
 		-
 			message: "#^Parameter \\#1 \\$account of method Drupal\\\\Tests\\\\BrowserTestBase\\:\\:drupalLogin\\(\\) expects Drupal\\\\Core\\\\Session\\\\AccountInterface, Drupal\\\\user\\\\Entity\\\\User\\|false given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaTotpValidationPluginTest.php
-
-		-
-			message: "#^Parameter \\#1 \\$seed of method Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:storeSeed\\(\\) expects string, array\\|bool\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaTotpValidationPluginTest.php
-
-		-
-			message: "#^Parameter \\#1 \\$str of static method ParagonIE\\\\ConstantTime\\\\Encoding\\:\\:base32DecodeUpper\\(\\) expects string, array\\|bool\\|string\\|null given\\.$#"
-			count: 1
-			path: tests/src/Functional/TfaTotpValidationPluginTest.php
-
-		-
-			message: "#^Property Drupal\\\\Tests\\\\tfa\\\\Functional\\\\TfaTotpValidationPluginTest\\:\\:\\$seed \\(string\\) does not accept array\\|bool\\|string\\|null\\.$#"
 			count: 1
 			path: tests/src/Functional/TfaTotpValidationPluginTest.php
 

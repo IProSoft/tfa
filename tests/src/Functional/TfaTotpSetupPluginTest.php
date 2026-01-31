@@ -92,6 +92,7 @@ class TfaTotpSetupPluginTest extends TfaTestBase {
     }
 
     $seed = $result[0]->getValue();
+    $this->assertIsString($seed);
     $this->setupPlugin->setSeed($seed);
 
     // Try invalid code.

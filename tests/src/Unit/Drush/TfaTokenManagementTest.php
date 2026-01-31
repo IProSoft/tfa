@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\tfa\Unit;
 
+use Composer\InstalledVersions;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Mail\MailManagerInterface;
@@ -13,7 +14,15 @@ use Drupal\user\UserStorageInterface;
 use Drush\Exceptions\UserAbortException;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
-require_once __DIR__ . '/../../../../../../../../vendor/drush/drush/includes/output.inc';
+if (!function_exists('dt') && class_exists(InstalledVersions::class)) {
+  $drush_path = InstalledVersions::getInstallPath('drush/drush');
+  if (is_string($drush_path) && $drush_path !== '') {
+    $output_inc = $drush_path . '/includes/output.inc';
+    if (is_file($output_inc)) {
+      require_once $output_inc;
+    }
+  }
+}
 
 /**
  * Tests the handling of Drush token management commands.

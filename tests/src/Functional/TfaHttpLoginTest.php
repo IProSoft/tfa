@@ -99,6 +99,7 @@ class TfaHttpLoginTest extends TfaTestBase {
     $result = $this->loginRequest($this->nonTfaUser->getAccountName(), $this->nonTfaUser->passRaw);
     $this->assertEquals(200, $result->getStatusCode());
     $result_data = $this->serializer->decode($result->getBody(), $format);
+    $this->assertIsArray($result_data);
     $this->assertArrayHasKey('logout_token', $result_data);
 
     // Users that require TFA are rejected.

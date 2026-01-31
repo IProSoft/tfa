@@ -362,7 +362,7 @@ class EntryForm extends FormBase {
     $this->finalize();
     $this->flood->clear('tfa.failed_validation', $this->floodIdentifier);
 
-    // Get the Password reset token from the request from the request POST or GET parameter.
+    // Get the Password reset token from the request POST or GET parameter.
     $request = $this->getRequest();
     $token = $request->query->get('pass-reset-token', $request->request->get('pass-reset-token'));
 

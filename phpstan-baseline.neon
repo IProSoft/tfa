@@ -317,6 +317,16 @@ parameters:
 			path: src/Form/EntryForm.php
 
 		-
+			message: "#^Cannot access offset float\\|int<min, -1>\\|int<1, max>\\|non\\-falsy\\-string\\|true on mixed\\.$#"
+			count: 1
+			path: src/Form/EntryForm.php
+
+		-
+			message: "#^Cannot access offset mixed on mixed\\.$#"
+			count: 1
+			path: src/Form/EntryForm.php
+
+		-
 			message: """
 				#^Call to deprecated method getDefinitions\\(\\) of class Drupal\\\\tfa\\\\TfaValidationPluginManager\\:
 				in tfa\\:8\\.x\\-1\\.0\\-alpha7 and is removed from tfa\\:8\\.x\\-2\\.0\\. Please

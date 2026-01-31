@@ -117,10 +117,10 @@ class TfaTotpValidation extends TfaBasePlugin implements TfaValidationInterface,
       'issuer' => 'Drupal',
     ], $settings);
 
-    $this->timeSkew = $settings['time_skew'];
-    $this->siteNamePrefix = $settings['site_name_prefix'];
-    $this->namePrefix = $settings['name_prefix'];
-    $this->issuer = $settings['issuer'];
+    $this->timeSkew = (int) $settings['time_skew'];
+    $this->siteNamePrefix = (bool) $settings['site_name_prefix'];
+    $this->namePrefix = (string) $settings['name_prefix'];
+    $this->issuer = (string) $settings['issuer'];
     $this->alreadyAccepted = FALSE;
     $this->time = $time;
 

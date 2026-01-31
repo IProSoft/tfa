@@ -85,6 +85,7 @@ class TfaTotpValidationPluginTest extends TfaTestBase {
     }
 
     $this->seed = $result[0]->getValue();
+    $this->assertIsString($this->seed);
     $this->validationPlugin->storeSeed($this->seed);
     $edit = [
       'code' => $this->validationPlugin->auth->otp->totp(Encoding::base32DecodeUpper($this->seed)),

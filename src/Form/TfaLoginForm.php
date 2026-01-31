@@ -79,7 +79,7 @@ class TfaLoginForm extends UserLoginForm {
 
     // Similar to tfa_user_login() but not required to force user logout.
     /** @var \Drupal\user\UserInterface $user */
-    $user = $this->userStorage->load($uid);
+    $user = $this->userStorage->load((int) $uid);
     $this->setUser($user);
 
     /* Uncomment when things go wrong and you get logged out.

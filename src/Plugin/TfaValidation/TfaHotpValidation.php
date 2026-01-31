@@ -116,10 +116,10 @@ class TfaHotpValidation extends TfaBasePlugin implements TfaValidationInterface,
       'issuer' => 'Drupal',
     ], $settings);
 
-    $this->counterWindow = $settings['counter_window'];
-    $this->siteNamePrefix = $settings['site_name_prefix'];
-    $this->namePrefix = $settings['name_prefix'];
-    $this->issuer = $settings['issuer'];
+    $this->counterWindow = (int) $settings['counter_window'];
+    $this->siteNamePrefix = (bool) $settings['site_name_prefix'];
+    $this->namePrefix = (string) $settings['name_prefix'];
+    $this->issuer = (string) $settings['issuer'];
     $this->alreadyAccepted = FALSE;
     $this->time = $time;
 

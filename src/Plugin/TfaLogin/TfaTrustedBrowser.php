@@ -66,9 +66,9 @@ class TfaTrustedBrowser extends TfaBasePlugin implements TfaLoginInterface, TfaV
       'cookie_expiration' => 30,
       'cookie_name' => 'tfa-trusted-browser',
     ], $settings);
-    $this->allowSubdomains = $settings['cookie_allow_subdomains'];
-    $this->expiration = $settings['cookie_expiration'];
-    $this->cookieName = $settings['cookie_name'];
+    $this->allowSubdomains = (bool) $settings['cookie_allow_subdomains'];
+    $this->expiration = (string) $settings['cookie_expiration'];
+    $this->cookieName = (string) $settings['cookie_name'];
     $this->userData = $user_data;
   }
 

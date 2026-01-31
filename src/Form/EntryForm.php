@@ -170,7 +170,10 @@ class EntryForm extends FormBase {
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state, $uid = NULL, string $hash = '') {
-    $alternate_plugin = $this->getRequest()->get('plugin');
+    // Get the alternate_plugin from the request POST or GET.
+    $request = $this->getRequest();
+    $alternate_plugin = $request->query->get('plugin', $request->request->get('plugin'));
+
     $validation_plugin_definitions = $this->tfaValidationManager->getDefinitions();
     $user_settings = $this->userData->get('tfa', $uid, 'tfa_user_settings');
     $user_enabled_validation_plugins = $user_settings['data']['plugins'] ?? [];
@@ -358,8 +361,11 @@ class EntryForm extends FormBase {
     // @todo This could be improved with EventDispatcher.
     $this->finalize();
     $this->flood->clear('tfa.failed_validation', $this->floodIdentifier);
-    // Password reset token from the request parameter.
-    $token = $this->getRequest()->get('pass-reset-token');
+
+    // Get the Password reset token from the request from the request POST or GET parameter.
+    $request = $this->getRequest();
+    $token = $request->query->get('pass-reset-token', $request->request->get('pass-reset-token'));
+
     // Check if user is using one time login.
     if ($token) {
       $this->messenger()->addStatus($this->t('You have just used your one-time login link. It is no longer necessary to use this link to log in. Please change your password.'));

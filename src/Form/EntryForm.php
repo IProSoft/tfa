@@ -172,7 +172,12 @@ class EntryForm extends FormBase {
   public function buildForm(array $form, FormStateInterface $form_state, $uid = NULL, string $hash = '') {
     // Get the alternate_plugin from the request POST or GET.
     $request = $this->getRequest();
-    $alternate_plugin = $request->query->get('plugin', $request->request->get('plugin'));
+    $alternate_plugin_raw = $request->query->get('plugin', $request->request->get('plugin'));
+
+    $alternate_plugin = NULL;
+    if (is_string($alternate_plugin_raw) && $alternate_plugin_raw !== '') {
+      $alternate_plugin = $alternate_plugin_raw;
+    }
 
     $validation_plugin_definitions = $this->tfaValidationManager->getDefinitions();
     $user_settings = $this->userData->get('tfa', $uid, 'tfa_user_settings');
@@ -181,7 +186,7 @@ class EntryForm extends FormBase {
     // Default validation plugin, then check for enabled alternate plugin.
     $validation_plugin = $this->tfaSettings->get('default_validation_plugin');
 
-    if ($alternate_plugin && !empty($validation_plugin_definitions[$alternate_plugin]) && !empty($user_enabled_validation_plugins[$alternate_plugin])) {
+    if ($alternate_plugin !== NULL && !empty($validation_plugin_definitions[$alternate_plugin]) && !empty($user_enabled_validation_plugins[$alternate_plugin])) {
       $validation_plugin = $alternate_plugin;
       $form['#cache'] = ['max-age' => 0];
     }

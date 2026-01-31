@@ -74,12 +74,16 @@ class TfaLoginForm extends UserLoginForm {
       return;
     }
 
+    if (!is_int($uid)) {
+      return;
+    }
+
     // Regenerate the session ID to prevent against session fixation attacks.
     $this->session->migrate();
 
     // Similar to tfa_user_login() but not required to force user logout.
     /** @var \Drupal\user\UserInterface $user */
-    $user = $this->userStorage->load((int) $uid);
+    $user = $this->userStorage->load($uid);
     $this->setUser($user);
 
     /* Uncomment when things go wrong and you get logged out.

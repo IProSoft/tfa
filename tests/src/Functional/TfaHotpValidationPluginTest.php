@@ -84,8 +84,9 @@ class TfaHotpValidationPluginTest extends TfaTestBase {
       return;
     }
 
-    $this->seed = $result[0]->getValue();
-    $this->assertIsString($this->seed);
+    $seed = $result[0]->getValue();
+    $this->assertIsString($seed);
+    $this->seed = $seed;
     $this->validationPlugin->storeSeed($this->seed);
     $edit = [
       'code' => $this->validationPlugin->auth->otp->hotp(Encoding::base32DecodeUpper($this->seed), $this->validationPlugin->getHotpCounter()),

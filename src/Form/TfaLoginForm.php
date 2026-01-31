@@ -74,6 +74,10 @@ class TfaLoginForm extends UserLoginForm {
       return;
     }
 
+    if (is_string($uid) && ctype_digit($uid)) {
+      $uid = (int) $uid;
+    }
+
     if (!is_int($uid)) {
       return;
     }

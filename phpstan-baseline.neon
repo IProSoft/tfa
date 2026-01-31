@@ -1121,17 +1121,17 @@ parameters:
 			path: src/Plugin/TfaLogin/TfaTrustedBrowser.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaLogin\\\\TfaTrustedBrowser\\:\\:\\$allowSubdomains \\(bool\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaLogin\\\\TfaTrustedBrowser\\:\\:\\$allowSubdomains \\(bool\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaLogin/TfaTrustedBrowser.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaLogin\\\\TfaTrustedBrowser\\:\\:\\$cookieName \\(string\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaLogin\\\\TfaTrustedBrowser\\:\\:\\$cookieName \\(string\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaLogin/TfaTrustedBrowser.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaLogin\\\\TfaTrustedBrowser\\:\\:\\$expiration \\(string\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaLogin\\\\TfaTrustedBrowser\\:\\:\\$expiration \\(string\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaLogin/TfaTrustedBrowser.php
 
@@ -1336,22 +1336,22 @@ parameters:
 			path: src/Plugin/TfaValidation/TfaHotpValidation.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$counterWindow \\(int\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$counterWindow \\(int\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaHotpValidation.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$siteNamePrefix \\(bool\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$siteNamePrefix \\(bool\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaHotpValidation.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$namePrefix \\(string\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$namePrefix \\(string\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaHotpValidation.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$issuer \\(string\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaHotpValidation\\:\\:\\$issuer \\(string\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaHotpValidation.php
 
@@ -1464,24 +1464,24 @@ parameters:
 			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$namePrefix \\(string\\) on left side of \\?\\? is not nullable\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaTotpValidation.php
-      
+
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$timeSkew \\(int\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$timeSkew \\(int\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaTotpValidation.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$siteNamePrefix \\(bool\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$siteNamePrefix \\(bool\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaTotpValidation.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$namePrefix \\(string\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$namePrefix \\(string\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaTotpValidation.php
 
 		-
-			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$issuer \\(string\\) does not accept int\\|string\\|true\\.$#"
+			message: "#^Property Drupal\\\\tfa\\\\Plugin\\\\TfaValidation\\\\TfaTotpValidation\\:\\:\\$issuer \\(string\\) does not accept mixed\\.$#"
 			count: 1
 			path: src/Plugin/TfaValidation/TfaTotpValidation.php
 

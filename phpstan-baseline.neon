@@ -548,11 +548,6 @@ parameters:
 			path: src/Form/TfaDisableForm.php
 
 		-
-			message: "#^Deprecated in PHP 8\\.4\\: Parameter \\#3 \\$user \\(Drupal\\\\user\\\\Entity\\\\User\\) is implicitly nullable via default value null\\.$#"
-			count: 1
-			path: src/Form/TfaDisableForm.php
-
-		-
 			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaDisableForm\\:\\:cancelForm\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Form/TfaDisableForm.php
@@ -779,11 +774,6 @@ parameters:
 			path: src/Form/TfaOverviewForm.php
 
 		-
-			message: "#^Deprecated in PHP 8\\.4\\: Parameter \\#3 \\$user \\(Drupal\\\\user\\\\UserInterface\\) is implicitly nullable via default value null\\.$#"
-			count: 1
-			path: src/Form/TfaOverviewForm.php
-
-		-
 			message: "#^Method Drupal\\\\tfa\\\\Form\\\\TfaOverviewForm\\:\\:create\\(\\) has no return type specified\\.$#"
 			count: 1
 			path: src/Form/TfaOverviewForm.php
@@ -873,11 +863,6 @@ parameters:
 		-
 			message: "#^Cannot call method id\\(\\) on Drupal\\\\user\\\\Entity\\\\User\\|null\\.$#"
 			count: 3
-			path: src/Form/TfaSetupForm.php
-
-		-
-			message: "#^Deprecated in PHP 8\\.4\\: Parameter \\#3 \\$user \\(Drupal\\\\user\\\\Entity\\\\User\\) is implicitly nullable via default value null\\.$#"
-			count: 1
 			path: src/Form/TfaSetupForm.php
 
 		-

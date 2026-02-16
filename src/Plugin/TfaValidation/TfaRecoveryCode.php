@@ -87,7 +87,7 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, C
     $this->currentUser = $current_user;
 
     if (!$lock) {
-      @trigger_error('Constructing ' . __CLASS__ . ' without the lock service parameter is deprecated in TFA 8.x-1.3 and will be required before TFA 2.0.0.', E_USER_DEPRECATED);
+      @trigger_error('Constructing ' . __CLASS__ . ' without the lock service parameter is deprecated in tfa:8.x-1.3 and will be required before tfa:2.0.0. See https://www.drupal.org/node/3396512', E_USER_DEPRECATED);
       $lock = \Drupal::service('lock');
     }
     $this->lock = $lock;
@@ -132,7 +132,13 @@ class TfaRecoveryCode extends TfaBasePlugin implements TfaValidationInterface, C
    */
   public function allowUserSetupAccess(RouteMatchInterface $route, AccountInterface $account) {
     // Only allow user setup access to the 'show codes' if user is self.
-    return (($route->getRouteName() !== 'tfa.validation.setup') || ($this->uid === $account->id()));
+    $route_name = $route->getRouteName();
+    $is_recovery_code_view = ($route_name === 'tfa.plugin.reset' && $route->getParameter('reset') !== "1");
+    $admin_is_allowed = (
+      $route_name !== 'tfa.validation.setup'
+      && !$is_recovery_code_view
+    );
+    return (($this->uid === $account->id()) || $admin_is_allowed);
   }
 
   /**
